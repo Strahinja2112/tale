@@ -14,7 +14,7 @@ Make very small, focused commits often. Commit each completed step before starti
 
 ## Development focus
 
-Do not change the visual design or run builds unless the user explicitly asks. Focus on feature development for now. Use targeted non-build checks when needed.
+Visual design work is allowed when the user requests it. Do not open Chromium for visual checking or run builds unless the user explicitly asks. Use targeted non-build checks when needed.
 
 ## PWA
 
