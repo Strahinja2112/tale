@@ -4,19 +4,21 @@ import Reader from "@/components/reader";
 import { Button } from "@/components/ui/button";
 import { getBook, type StoredBook } from "@/lib/books";
 import { useParams, useRouter } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, ViewTransition, useEffect, useState } from "react";
 
 export default function Page() {
 	return (
-		<Suspense
-			fallback={
-				<p role="status" className="p-5">
-					Opening book…
-				</p>
-			}
-		>
-			<ReadPage />
-		</Suspense>
+		<ViewTransition default="page">
+			<Suspense
+				fallback={
+					<p role="status" className="p-5">
+						Opening book…
+					</p>
+				}
+			>
+				<ReadPage />
+			</Suspense>
+		</ViewTransition>
 	);
 }
 
