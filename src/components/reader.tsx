@@ -33,6 +33,8 @@ export default function Reader({
 	const reducedMotion = useReducedMotion();
 	const [error, setError] = useState("");
 	const [page, setPage] = useState("");
+	const [progress, setProgress] = useState(0);
+	const [totalPages, setTotalPages] = useState(0);
 	const [chapter, setChapter] = useState("");
 	const [size, setSize] = useState(100);
 	const { resolvedTheme, setTheme } = useTheme();
@@ -59,6 +61,8 @@ export default function Reader({
 				const source = ePub(await stored.file.arrayBuffer());
 				epub.current = source;
 				await source.ready;
+				await source.locations.generate(1600);
+				setTotalPages(source.locations.length());
 				if (cancelled || !viewer.current) return;
 				const rendered = source.renderTo(viewer.current, {
 					width: "100%",
@@ -72,6 +76,8 @@ export default function Reader({
 					const cfi = location.start?.cfi;
 					if (!cfi) return;
 					lastCfi.current = cfi;
+					const percentage = source.locations.percentageFromCfi(cfi);
+					setProgress(percentage * 100);
 					setPage(
 						`Page ${location.start.displayed.page} of ${location.start.displayed.total}`,
 					);
@@ -189,7 +195,8 @@ export default function Reader({
 				</Button>
 				<div className="min-w-0 flex-1">
 					<h1 className="truncate font-serif text-xl font-semibold">
-						{stored.title}{stored.author ? ` - ${stored.author}` : ""}
+						{stored.title}
+						{stored.author ? ` - ${stored.author}` : ""}
 					</h1>
 					{chapter && (
 						<p className="truncate text-sm text-muted-foreground">{chapter}</p>
@@ -235,40 +242,75 @@ export default function Reader({
 					/>
 				</div>
 			</div>
-			<motion.footer
-				initial={false}
-				animate={{
-					opacity: controlsVisible ? 1 : 0,
-					transform:
-						controlsVisible || reducedMotion
-							? "translateY(0px)"
-							: "translateY(100%)",
-					visibility: controlsVisible ? "visible" : "hidden",
-				}}
-				transition={{
-					duration: reducedMotion ? 0.15 : 0.2,
-					ease: [0.23, 1, 0.32, 1],
-				}}
-				className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-border bg-card/95 px-3 py-2"
-			>
-				<Button
-					variant="outline"
-					isDisabled={!ready}
-					onPress={() => void navigate(() => rendition.current!.prev())}
+			<footer className="absolute inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 px-4 pb-3 pt-2">
+				<div className="flex items-center gap-3">
+					<input
+						type="range"
+						min="0"
+						max="100"
+						step="0.1"
+						value={progress}
+						disabled={!ready || !totalPages}
+						aria-label="Book progress"
+						onChange={(event) => {
+							const percentage = Number(event.target.value);
+							setProgress(percentage);
+							void navigate(() =>
+								rendition.current!.display(
+									epub.current!.locations.cfiFromPercentage(percentage / 100),
+								),
+							);
+						}}
+						className="min-w-0 flex-1 cursor-pointer accent-primary disabled:cursor-default"
+					/>
+					<div
+						className="flex shrink-0 items-center gap-2 text-xs tabular-nums text-muted-foreground"
+						aria-live="polite"
+					>
+						<span>
+							{totalPages
+								? `${Math.min(totalPages, Math.floor((progress / 100) * totalPages) + 1)} / ${totalPages}`
+								: page}
+						</span>
+						<span>{Math.round(progress)}%</span>
+					</div>
+				</div>
+				<motion.div
+					initial={false}
+					animate={{
+						height: controlsVisible ? "auto" : 0,
+						opacity: controlsVisible ? 1 : 0,
+					}}
+					transition={{
+						duration: reducedMotion ? 0.15 : 0.2,
+						ease: [0.23, 1, 0.32, 1],
+					}}
+					className="overflow-hidden"
 				>
-					Previous
-				</Button>
-				<span className="text-center text-sm" aria-live="polite">
-					{page}
-				</span>
-				<Button
-					variant="outline"
-					isDisabled={!ready}
-					onPress={() => void navigate(() => rendition.current!.next())}
-				>
-					Next
-				</Button>
-			</motion.footer>
+					<div className="flex items-center justify-between gap-3 pt-2">
+						<Button
+							variant="outline"
+							isDisabled={!ready}
+							onPress={() => void navigate(() => rendition.current!.prev())}
+						>
+							Previous
+						</Button>
+						<span
+							className="text-center text-xs text-muted-foreground"
+							aria-live="polite"
+						>
+							{page}
+						</span>
+						<Button
+							variant="outline"
+							isDisabled={!ready}
+							onPress={() => void navigate(() => rendition.current!.next())}
+						>
+							Next
+						</Button>
+					</div>
+				</motion.div>
+			</footer>
 		</section>
 	);
 }
