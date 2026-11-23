@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
 import { getProgress, saveProgress, type StoredBook } from "@/lib/books";
 import type { NavItem } from "epubjs/types/navigation";
 import type { Location } from "epubjs/types/rendition";
@@ -149,19 +151,15 @@ export default function Reader({
 			className="fixed inset-0 z-50 flex flex-col bg-card text-card-foreground"
 		>
 			<header className="flex flex-wrap items-center gap-2 border-b border-current/15 px-3 py-2">
-				<button
-					type="button"
-					onClick={onClose}
-					className="min-h-11 rounded-lg border border-primary/70 px-3 focus-visible:outline-2"
-				>
+				<Button variant="outline" onPress={onClose}>
 					Library
-				</button>
+				</Button>
 				<h1 className="min-w-0 flex-1 truncate px-2 font-serif text-lg">
 					{stored.title}
 				</h1>
 				<label className="text-sm">
 					Chapter{" "}
-					<select
+					<NativeSelect
 						aria-label="Chapter"
 						disabled={!ready}
 						defaultValue=""
@@ -170,37 +168,34 @@ export default function Reader({
 								rendition.current!.display(event.target.value),
 							)
 						}
-						className="ml-1 max-w-40 rounded-lg border border-primary/70 bg-transparent p-2"
+						className="ml-1 inline-block max-w-40 align-middle"
 					>
 						<option value="" disabled>
 							Choose
 						</option>
 						{chapterOptions(toc)}
-					</select>
+					</NativeSelect>
 				</label>
-				<button
-					type="button"
+				<Button
+					variant="outline"
 					aria-label="Decrease text size"
-					onClick={() => setSize((value) => Math.max(75, value - 10))}
-					className="min-h-11 rounded-lg border border-primary/70 px-3"
+					onPress={() => setSize((value) => Math.max(75, value - 10))}
 				>
 					A−
-				</button>
-				<button
-					type="button"
+				</Button>
+				<Button
+					variant="outline"
 					aria-label="Increase text size"
-					onClick={() => setSize((value) => Math.min(180, value + 10))}
-					className="min-h-11 rounded-lg border border-primary/70 px-3"
+					onPress={() => setSize((value) => Math.min(180, value + 10))}
 				>
 					A+
-				</button>
-				<button
-					type="button"
-					onClick={() => setTheme(dark ? "light" : "dark")}
-					className="min-h-11 rounded-lg border border-primary/70 px-3"
+				</Button>
+				<Button
+					variant="outline"
+					onPress={() => setTheme(dark ? "light" : "dark")}
 				>
 					{dark ? "Light" : "Dark"}
-				</button>
+				</Button>
 			</header>
 			{error && (
 				<p role="alert" className="px-4 py-2 text-sm text-destructive">
@@ -214,25 +209,23 @@ export default function Reader({
 			)}
 			<div ref={viewer} className="min-h-0 flex-1" />
 			<footer className="flex items-center justify-between gap-3 border-t border-current/15 px-3 py-2">
-				<button
-					type="button"
-					disabled={!ready}
-					onClick={() => void navigate(() => rendition.current!.prev())}
-					className="min-h-11 rounded-lg border border-primary/70 px-4 disabled:opacity-50"
+				<Button
+					variant="outline"
+					isDisabled={!ready}
+					onPress={() => void navigate(() => rendition.current!.prev())}
 				>
 					Previous
-				</button>
+				</Button>
 				<span className="text-center text-sm" aria-live="polite">
 					{page}
 				</span>
-				<button
-					type="button"
-					disabled={!ready}
-					onClick={() => void navigate(() => rendition.current!.next())}
-					className="min-h-11 rounded-lg border border-primary/70 px-4 disabled:opacity-50"
+				<Button
+					variant="outline"
+					isDisabled={!ready}
+					onPress={() => void navigate(() => rendition.current!.next())}
 				>
 					Next
-				</button>
+				</Button>
 			</footer>
 		</section>
 	);
