@@ -3,15 +3,8 @@
 import Reader from "@/components/reader";
 import { Button } from "@/components/ui/button";
 import BookTile from "@/features/library/components/book-tile";
-import {
-	addBook,
-	listBooks,
-	listProgressIds,
-	removeBook,
-	saveCover,
-	type StoredBook,
-} from "@/lib/books";
-import { readEpubMetadata } from "@/lib/epub-metadata";
+import { useLibrary } from "@/features/library/hooks/use-library";
+import type { StoredBook } from "@/lib/books";
 import { cn } from "@/lib/utils";
 import {
 	Add01Icon,
@@ -21,96 +14,27 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTheme } from "next-themes";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 export default function Home() {
 	const { resolvedTheme, setTheme } = useTheme();
-	const [books, setBooks] = useState<StoredBook[]>([]);
-	const [progressIds, setProgressIds] = useState<Set<IDBValidKey>>(new Set());
-	const [loading, setLoading] = useState(true);
+	const {
+		books,
+		progressIds,
+		loading,
+		busy,
+		message,
+		refresh,
+		importBook,
+		removeBook,
+	} = useLibrary();
 	const [active, setActive] = useState<StoredBook | null>(null);
-	const [busy, setBusy] = useState(false);
-	const [message, setMessage] = useState("");
 	const input = useRef<HTMLInputElement>(null);
-	const coverJobs = useRef(new Set<string>());
 
-	async function refresh() {
+	async function handleImport(file?: File) {
 		try {
-			const [storedBooks, savedIds] = await Promise.all([
-				listBooks(),
-				listProgressIds(),
-			]);
-			setBooks(storedBooks);
-			setProgressIds(new Set(savedIds));
-		} catch (error) {
-			setMessage(
-				error instanceof Error ? error.message : "Could not open your library.",
-			);
+			await importBook(file);
 		} finally {
-			setLoading(false);
-		}
-	}
-
-	useEffect(() => {
-		void refresh();
-	}, []);
-
-	useEffect(() => {
-		for (const book of books) {
-			if (book.cover !== undefined || coverJobs.current.has(book.id)) continue;
-			coverJobs.current.add(book.id);
-			void readEpubMetadata(book.file)
-				.then(async ({ cover }) => {
-					await saveCover(book.id, cover);
-					setBooks((current) =>
-						current.map((item) =>
-							item.id === book.id ? { ...item, cover } : item,
-						),
-					);
-				})
-				.catch(() => {
-					setBooks((current) =>
-						current.map((item) =>
-							item.id === book.id ? { ...item, cover: null } : item,
-						),
-					);
-				})
-				.finally(() => coverJobs.current.delete(book.id));
-		}
-	}, [books]);
-
-	async function importBook(file?: File) {
-		if (!file) return;
-		setBusy(true);
-		setMessage("");
-		try {
-			if (!file.name.toLowerCase().endsWith(".epub") || file.size < 4)
-				throw new Error("Choose an EPUB file.");
-			const data = await file.arrayBuffer();
-			const signature = new Uint8Array(data, 0, 4);
-			if (
-				signature[0] !== 0x50 ||
-				signature[1] !== 0x4b ||
-				signature[2] !== 0x03 ||
-				signature[3] !== 0x04
-			)
-				throw new Error("This file is not a valid EPUB archive.");
-			const metadata = await readEpubMetadata(file);
-			await addBook(
-				file,
-				metadata.title || file.name.replace(/\.epub$/i, ""),
-				metadata.author,
-				metadata.cover,
-			);
-			await refresh();
-			setMessage(`Added ${file.name}.`);
-			void navigator.storage?.persist?.().catch(() => {});
-		} catch (error) {
-			setMessage(
-				error instanceof Error ? error.message : "Could not import this EPUB.",
-			);
-		} finally {
-			setBusy(false);
 			if (input.current) input.current.value = "";
 		}
 	}
@@ -122,14 +46,7 @@ export default function Home() {
 			)
 		)
 			return;
-		try {
-			await removeBook(book.id);
-			await refresh();
-		} catch (error) {
-			setMessage(
-				error instanceof Error ? error.message : "Could not remove this book.",
-			);
-		}
+		await removeBook(book.id);
 	}
 
 	if (active)
@@ -195,7 +112,7 @@ export default function Home() {
 							accept=".epub,application/epub+zip"
 							className="sr-only"
 							disabled={busy}
-							onChange={(event) => void importBook(event.target.files?.[0])}
+							onChange={(event) => void handleImport(event.target.files?.[0])}
 						/>
 					</label>
 				</div>

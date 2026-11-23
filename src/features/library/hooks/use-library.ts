@@ -1,0 +1,114 @@
+"use client";
+
+import {
+	addBook,
+	listBooks,
+	listProgressIds,
+	removeBook as removeStoredBook,
+	saveCover,
+	type StoredBook,
+} from "@/lib/books";
+import { readEpubMetadata } from "@/lib/epub-metadata";
+import { useEffect, useRef, useState } from "react";
+
+export function useLibrary() {
+	const [books, setBooks] = useState<StoredBook[]>([]);
+	const [progressIds, setProgressIds] = useState<Set<IDBValidKey>>(new Set());
+	const [loading, setLoading] = useState(true);
+	const [busy, setBusy] = useState(false);
+	const [message, setMessage] = useState("");
+	const coverJobs = useRef(new Set<string>());
+
+	async function refresh() {
+		try {
+			const [storedBooks, savedIds] = await Promise.all([
+				listBooks(),
+				listProgressIds(),
+			]);
+			setBooks(storedBooks);
+			setProgressIds(new Set(savedIds));
+		} catch (error) {
+			setMessage(
+				error instanceof Error ? error.message : "Could not open your library.",
+			);
+		} finally {
+			setLoading(false);
+		}
+	}
+
+	useEffect(() => {
+		void refresh();
+	}, []);
+
+	useEffect(() => {
+		for (const book of books) {
+			if (book.cover !== undefined || coverJobs.current.has(book.id)) continue;
+			coverJobs.current.add(book.id);
+			void readEpubMetadata(book.file)
+				.then(async ({ cover }) => {
+					await saveCover(book.id, cover);
+					setBooks((current) =>
+						current.map((item) =>
+							item.id === book.id ? { ...item, cover } : item,
+						),
+					);
+				})
+				.catch(() => {
+					setBooks((current) =>
+						current.map((item) =>
+							item.id === book.id ? { ...item, cover: null } : item,
+						),
+					);
+				})
+				.finally(() => coverJobs.current.delete(book.id));
+		}
+	}, [books]);
+
+	async function importBook(file?: File) {
+		if (!file) return;
+		setBusy(true);
+		setMessage("");
+		try {
+			if (!file.name.toLowerCase().endsWith(".epub") || file.size < 4)
+				throw new Error("Choose an EPUB file.");
+			const data = await file.arrayBuffer();
+			const signature = new Uint8Array(data, 0, 4);
+			if (
+				signature[0] !== 0x50 ||
+				signature[1] !== 0x4b ||
+				signature[2] !== 0x03 ||
+				signature[3] !== 0x04
+			)
+				throw new Error("This file is not a valid EPUB archive.");
+			const metadata = await readEpubMetadata(file);
+			await addBook(
+				file,
+				metadata.title || file.name.replace(/\.epub$/i, ""),
+				metadata.author,
+				metadata.cover,
+			);
+			await refresh();
+			setMessage(`Added ${file.name}.`);
+			void navigator.storage?.persist?.().catch(() => {});
+		} catch (error) {
+			setMessage(
+				error instanceof Error ? error.message : "Could not import this EPUB.",
+			);
+		} finally {
+			setBusy(false);
+		}
+	}
+
+	async function removeBook(id: string) {
+		try {
+			await removeStoredBook(id);
+			await refresh();
+		} catch (error) {
+			setMessage(
+				error instanceof Error ? error.message : "Could not remove this book.",
+			);
+		}
+	}
+
+	return { books, progressIds, loading, busy, message, refresh, importBook, removeBook };
+}
