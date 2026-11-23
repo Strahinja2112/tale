@@ -3,6 +3,7 @@
 import { getProgress, saveProgress, type StoredBook } from "@/lib/books";
 import type { NavItem } from "epubjs/types/navigation";
 import type { Location } from "epubjs/types/rendition";
+import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
 type Rendition = ReturnType<
@@ -27,17 +28,20 @@ export default function Reader({
 	const [page, setPage] = useState("");
 	const [toc, setToc] = useState<NavItem[]>([]);
 	const [size, setSize] = useState(100);
-	const [dark, setDark] = useState(false);
+	const { resolvedTheme, setTheme } = useTheme();
+	const dark = resolvedTheme === "dark";
 
 	useEffect(() => {
 		try {
 			const saved = JSON.parse(localStorage.getItem("tale-reader") || "{}");
 			setSize(Math.max(75, Math.min(180, Number(saved.size) || 100)));
-			setDark(Boolean(saved.dark));
+			if (typeof saved.dark === "boolean" && !localStorage.getItem("theme")) {
+				setTheme(saved.dark ? "dark" : "light");
+			}
 		} catch {
 			/* Ignore damaged local preferences. */
 		}
-	}, []);
+	}, [setTheme]);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -107,14 +111,14 @@ export default function Reader({
 		const rendered = rendition.current;
 		if (!rendered) return;
 		rendered.themes.fontSize(`${size}%`);
-		rendered.themes.override("color", dark ? "#eee9df" : "#252b28", true);
+		rendered.themes.override("color", dark ? "#eaf3ee" : "#17231f", true);
 		rendered.themes.override(
 			"background-color",
-			dark ? "#1b211e" : "#ffffff",
+			dark ? "#192722" : "#f3f6f5",
 			true,
 		);
 		try {
-			localStorage.setItem("tale-reader", JSON.stringify({ size, dark }));
+			localStorage.setItem("tale-reader", JSON.stringify({ size }));
 		} catch {
 			/* Reading still works without saved preferences. */
 		}
@@ -141,13 +145,13 @@ export default function Reader({
 	return (
 		<section
 			aria-label={`Reading ${stored.title}`}
-			className={`fixed inset-0 z-50 flex flex-col ${dark ? "bg-[#1b211e] text-[#eee9df]" : "bg-white text-[#252b28]"}`}
+			className="fixed inset-0 z-50 flex flex-col bg-card text-card-foreground"
 		>
 			<header className="flex flex-wrap items-center gap-2 border-b border-current/15 px-3 py-2">
 				<button
 					type="button"
 					onClick={onClose}
-					className="min-h-11 rounded-lg border border-current/30 px-3 focus-visible:outline-2"
+					className="min-h-11 rounded-lg border border-primary/70 px-3 focus-visible:outline-2"
 				>
 					Library
 				</button>
@@ -165,7 +169,7 @@ export default function Reader({
 								rendition.current!.display(event.target.value),
 							)
 						}
-						className="ml-1 max-w-40 rounded-lg border border-current/30 bg-transparent p-2"
+						className="ml-1 max-w-40 rounded-lg border border-primary/70 bg-transparent p-2"
 					>
 						<option value="" disabled>
 							Choose
@@ -177,7 +181,7 @@ export default function Reader({
 					type="button"
 					aria-label="Decrease text size"
 					onClick={() => setSize((value) => Math.max(75, value - 10))}
-					className="min-h-11 rounded-lg border border-current/30 px-3"
+					className="min-h-11 rounded-lg border border-primary/70 px-3"
 				>
 					A−
 				</button>
@@ -185,20 +189,20 @@ export default function Reader({
 					type="button"
 					aria-label="Increase text size"
 					onClick={() => setSize((value) => Math.min(180, value + 10))}
-					className="min-h-11 rounded-lg border border-current/30 px-3"
+					className="min-h-11 rounded-lg border border-primary/70 px-3"
 				>
 					A+
 				</button>
 				<button
 					type="button"
-					onClick={() => setDark((value) => !value)}
-					className="min-h-11 rounded-lg border border-current/30 px-3"
+					onClick={() => setTheme(dark ? "light" : "dark")}
+					className="min-h-11 rounded-lg border border-primary/70 px-3"
 				>
 					{dark ? "Light" : "Dark"}
 				</button>
 			</header>
 			{error && (
-				<p role="alert" className="px-4 py-2 text-sm text-red-500">
+				<p role="alert" className="px-4 py-2 text-sm text-destructive">
 					{error}
 				</p>
 			)}
@@ -213,7 +217,7 @@ export default function Reader({
 					type="button"
 					disabled={!ready}
 					onClick={() => void navigate(() => rendition.current!.prev())}
-					className="min-h-11 rounded-lg border border-current/30 px-4 disabled:opacity-50"
+					className="min-h-11 rounded-lg border border-primary/70 px-4 disabled:opacity-50"
 				>
 					Previous
 				</button>
@@ -224,7 +228,7 @@ export default function Reader({
 					type="button"
 					disabled={!ready}
 					onClick={() => void navigate(() => rendition.current!.next())}
-					className="min-h-11 rounded-lg border border-current/30 px-4 disabled:opacity-50"
+					className="min-h-11 rounded-lg border border-primary/70 px-4 disabled:opacity-50"
 				>
 					Next
 				</button>

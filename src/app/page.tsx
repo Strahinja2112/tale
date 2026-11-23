@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { addBook, listBooks, removeBook, saveCover, type StoredBook } from "@/lib/books";
 import { readEpubMetadata } from "@/lib/epub-metadata";
 import Reader from "@/components/reader";
+import { useTheme } from "next-themes";
 
 function BookCover({ book }: { book: StoredBook }) {
   const [url, setUrl] = useState<string>();
@@ -21,6 +22,7 @@ function BookCover({ book }: { book: StoredBook }) {
 }
 
 export default function Home() {
+  const { resolvedTheme, setTheme } = useTheme();
   const [books, setBooks] = useState<StoredBook[]>([]);
   const [active, setActive] = useState<StoredBook | null>(null);
   const [busy, setBusy] = useState(false);
@@ -86,10 +88,15 @@ export default function Home() {
           <h1 className="mt-2 font-serif text-4xl tracking-tight sm:text-5xl">Your library</h1>
           <p className="mt-3 text-muted-foreground">A quiet place for the books you bring.</p>
         </div>
-        <label className="inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:opacity-85">
-          {busy ? "Adding…" : "Add EPUB"}
-          <input ref={input} type="file" accept=".epub,application/epub+zip" className="sr-only" disabled={busy} onChange={(event) => void importBook(event.target.files?.[0])} />
-        </label>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")} className="min-h-11 rounded-lg border border-primary/70 px-4 text-sm hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring">
+            {resolvedTheme === "dark" ? "Light mode" : "Dark mode"}
+          </button>
+          <label className="inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:opacity-85">
+            {busy ? "Adding…" : "Add EPUB"}
+            <input ref={input} type="file" accept=".epub,application/epub+zip" className="sr-only" disabled={busy} onChange={(event) => void importBook(event.target.files?.[0])} />
+          </label>
+        </div>
       </header>
       <p role="status" aria-live="polite" className="mt-5 min-h-6 text-sm text-muted-foreground">{message}</p>
       {books.length ? (
@@ -101,7 +108,7 @@ export default function Home() {
               <p className="mt-1 text-sm text-muted-foreground">{book.author || "Unknown author"}</p>
               <div className="mt-5 flex gap-2">
                 <button type="button" onClick={() => setActive(book)} className="min-h-11 rounded-lg bg-primary px-4 text-sm text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring">Read</button>
-                <button type="button" onClick={() => void deleteBook(book)} className="min-h-11 rounded-lg border px-4 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring">Remove</button>
+                <button type="button" onClick={() => void deleteBook(book)} className="min-h-11 rounded-lg border border-primary/70 px-4 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring">Remove</button>
               </div>
             </li>
           ))}

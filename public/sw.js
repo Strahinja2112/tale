@@ -1,4 +1,4 @@
-const CACHE = "tale-shell-v1";
+const CACHE = "tale-shell-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
