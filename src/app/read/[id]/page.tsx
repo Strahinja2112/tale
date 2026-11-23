@@ -1,6 +1,7 @@
 "use client";
 
 import Reader from "@/components/reader";
+import { BookLoader } from "@/components/book-loader";
 import { Button } from "@/components/ui/button";
 import { getBook, type StoredBook } from "@/lib/books";
 import { useParams, useRouter } from "next/navigation";
@@ -10,11 +11,7 @@ export default function Page() {
 	return (
 		<ViewTransition default="page">
 			<Suspense
-				fallback={
-					<p role="status" className="p-5">
-						Opening book…
-					</p>
-				}
+				fallback={<LoadingScreen />}
 			>
 				<ReadPage />
 			</Suspense>
@@ -47,15 +44,22 @@ function ReadPage() {
 	if (book) {
 		return <Reader book={book} onClose={() => router.push("/")} />;
 	}
+	if (!error) return <LoadingScreen />;
 
 	return (
 		<main className="p-5">
-			<p role={error ? "alert" : "status"}>{error || "Opening book…"}</p>
-			{error && (
-				<Button onPress={() => router.push("/")} className="mt-4">
-					Back to library
-				</Button>
-			)}
+			<p role="alert">{error}</p>
+			<Button onPress={() => router.push("/")} className="mt-4">
+				Back to library
+			</Button>
+		</main>
+	);
+}
+
+function LoadingScreen() {
+	return (
+		<main className="grid min-h-svh place-items-center bg-background text-muted-foreground">
+			<BookLoader />
 		</main>
 	);
 }

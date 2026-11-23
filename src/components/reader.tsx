@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { BookLoader } from "@/components/book-loader";
 import { getProgress, saveProgress, type StoredBook } from "@/lib/books";
 import {
 	ArrowLeft01Icon,
@@ -217,9 +218,9 @@ export default function Reader({
 				</p>
 			)}
 			{!ready && !error && (
-				<p role="status" className="px-4 py-2 text-sm">
-					Opening book…
-				</p>
+				<div className="absolute inset-0 z-30 grid place-items-center bg-card">
+					<BookLoader />
+				</div>
 			)}
 			<div className="absolute inset-0">
 				<div ref={viewer} className="pointer-events-none size-full" />
