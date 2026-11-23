@@ -10,28 +10,28 @@ Tale is a personal library for EPUBs the reader imports. The interface should ma
 
 ## Foundations
 
-| Part | Direction | Current implementation |
-| --- | --- | --- |
-| Color | Near-black plum ground, slightly lighter violet surfaces, soft lavender text. Book covers carry the strongest color. Use brighter violet and a little coral sparingly for interaction and feedback. No cream. | Shared shadcn tokens in `src/app/globals.css`; dark background is `#181623`. A related light theme remains available. |
-| Type | Expressive serif for the library heading and book titles; clean sans serif for controls and metadata. Keep book text in its own adjustable reading style. | Fraunces and Figtree are loaded in `src/app/layout.tsx` and exposed as `font-serif` and `font-sans`. EPUB content keeps its own typography unless the reader explicitly changes it. |
-| Shape | Rounded covers and panels, restrained borders, very soft depth. Covers should feel like the main objects on the shelf. | The shared radius token is `1rem`; use it consistently rather than giving every element a new radius. |
-| Spacing | Compact mobile controls, generous space around headings and cover groups. The reader is quieter than the library. | Layout work is pending. |
-| Icons | One consistent, thin-stroke icon set for navigation and actions. Icons support clear labels. | Choose from the icon library already installed in the app when adding or replacing icons. |
+| Part    | Direction                                                                                                                                                                                                     | Current implementation                                                                                                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Color   | Near-black plum ground, slightly lighter violet surfaces, soft lavender text. Book covers carry the strongest color. Use brighter violet and a little coral sparingly for interaction and feedback. No cream. | Shared shadcn tokens in `src/app/globals.css`; dark background is `#181623`. A related light theme remains available.                                                               |
+| Type    | Expressive serif for the library heading and book titles; clean sans serif for controls and metadata. Keep book text in its own adjustable reading style.                                                     | Fraunces and Figtree are loaded in `src/app/layout.tsx` and exposed as `font-serif` and `font-sans`. EPUB content keeps its own typography unless the reader explicitly changes it. |
+| Shape   | Rounded covers and panels, restrained borders, very soft depth. Covers should feel like the main objects on the shelf.                                                                                        | The shared radius token is `1rem`; use it consistently rather than giving every element a new radius.                                                                               |
+| Spacing | Compact mobile controls, generous space around headings and cover groups. The reader is quieter than the library.                                                                                             | Layout work is pending.                                                                                                                                                             |
+| Icons   | One consistent, thin-stroke icon set for navigation and actions. Icons support clear labels.                                                                                                                  | Choose from the icon library already installed in the app when adding or replacing icons.                                                                                           |
 
 ### Token rules
 
 Use the existing shadcn semantic variables and their Tailwind classes throughout the app. Avoid page-specific hex values for ordinary surfaces and controls.
 
-| Purpose | Token / class |
-| --- | --- |
-| App canvas and main text | `background` / `foreground`, `bg-background`, `text-foreground` |
-| Raised content and book panels | `card` / `card-foreground`, `bg-card` |
-| Menus and overlays | `popover` / `popover-foreground` |
-| Main action and selected control | `primary` / `primary-foreground` |
-| Quiet controls and supporting panels | `secondary`, `muted`, `muted-foreground` |
-| Hover or selected surface | `accent` / `accent-foreground` |
-| Dividers, inputs, keyboard focus | `border`, `input`, `ring` |
-| Errors and destructive actions | `destructive` |
+| Purpose                              | Token / class                                                   |
+| ------------------------------------ | --------------------------------------------------------------- |
+| App canvas and main text             | `background` / `foreground`, `bg-background`, `text-foreground` |
+| Raised content and book panels       | `card` / `card-foreground`, `bg-card`                           |
+| Menus and overlays                   | `popover` / `popover-foreground`                                |
+| Main action and selected control     | `primary` / `primary-foreground`                                |
+| Quiet controls and supporting panels | `secondary`, `muted`, `muted-foreground`                        |
+| Hover or selected surface            | `accent` / `accent-foreground`                                  |
+| Dividers, inputs, keyboard focus     | `border`, `input`, `ring`                                       |
+| Errors and destructive actions       | `destructive`                                                   |
 
 The dark theme is the visual reference; the light theme should keep the same hierarchy, typography, and component behavior. Check text and control contrast in both. The EPUB iframe must receive reader colors from these same tokens so it does not become an unrelated surface.
 
@@ -39,7 +39,7 @@ The dark theme is the visual reference; the light theme should keep the same hie
 
 ### Library
 
-Lead with **Your library** and a clear **Add EPUB** action. When a book has saved progress, show a **Continue reading** section first. Put the rest of the imported books in a cover-led shelf. The section names describe real local data; do not add the reference's *Recommended* section without a recommendation feature.
+Lead with **Your library** and a clear **Add EPUB** action. When a book has saved progress, show a **Continue reading** section first. Put the rest of the imported books in a cover-led shelf. The section names describe real local data; do not add the reference's _Recommended_ section without a recommendation feature.
 
 Let actual EPUB covers dominate each item. Keep their aspect ratio, and place title and author beneath. A missing cover gets a restrained typographic fallback. Keep **Read** and **Remove** available without laying controls over cover art. Long titles and author names must wrap without breaking the grid.
 

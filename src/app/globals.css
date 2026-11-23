@@ -9,7 +9,8 @@
 	--color-foreground: var(--foreground);
 	--font-sans: var(--font-figtree), Arial, Helvetica, sans-serif;
 	--font-mono: ui-monospace, SFMono-Regular, monospace;
-	--font-serif: var(--font-fraunces), Georgia, Cambria, "Times New Roman", serif;
+	--font-serif:
+		var(--font-fraunces), Georgia, Cambria, "Times New Roman", serif;
 	--font-heading: var(--font-serif);
 	--color-sidebar-ring: var(--sidebar-ring);
 	--color-sidebar-border: var(--sidebar-border);
@@ -74,7 +75,7 @@
 	--chart-3: #d38a58;
 	--chart-4: #5588b7;
 	--chart-5: #648f8a;
-	--radius: 1rem;
+	--radius: 0.5rem;
 	--sidebar: #f0ecf5;
 	--sidebar-foreground: #251b34;
 	--sidebar-primary: #694493;

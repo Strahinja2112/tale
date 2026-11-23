@@ -46,3 +46,7 @@ turns do not rewrite the file. Use the existing UI components where they help.
 
 Browser storage can be cleared or evicted. Tell users to retain their original
 EPUBs; cross-device sync and backup are outside this MVP.
+
+## Features to add later on in dev cycle
+
+- Reader will not always finish on the end of the page so it would be good to add higlighting a specific word that the reader read last so he/she can know exactly where to pick it up at
