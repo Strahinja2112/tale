@@ -1,15 +1,15 @@
 "use client";
 
-import { useTheme } from "next-themes";
-import { Toaster as Sonner, type ToasterProps } from "sonner";
-import { HugeiconsIcon } from "@hugeicons/react";
 import {
+	Alert02Icon,
 	CheckmarkCircle02Icon,
 	InformationCircleIcon,
-	Alert02Icon,
-	MultiplicationSignCircleIcon,
 	Loading03Icon,
+	MultiplicationSignCircleIcon,
 } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { useTheme } from "next-themes";
+import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 const Toaster = ({ ...props }: ToasterProps) => {
 	const { theme = "system" } = useTheme();
@@ -24,6 +24,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
 					"--normal-text": "var(--popover-foreground)",
 					"--normal-border": "var(--border)",
 					"--border-radius": "var(--radius)",
+					"--toast-icon-margin-end": "12px",
 				} as React.CSSProperties
 			}
 			icons={{
@@ -31,37 +32,43 @@ const Toaster = ({ ...props }: ToasterProps) => {
 					<HugeiconsIcon
 						icon={CheckmarkCircle02Icon}
 						strokeWidth={2}
-						className="size-4"
+						className="size-6 shrink-0"
 					/>
 				),
 				info: (
 					<HugeiconsIcon
 						icon={InformationCircleIcon}
 						strokeWidth={2}
-						className="size-4"
+						className="size-6 shrink-0"
 					/>
 				),
 				warning: (
 					<HugeiconsIcon
 						icon={Alert02Icon}
 						strokeWidth={2}
-						className="size-4"
+						className="size-6 shrink-0"
 					/>
 				),
 				error: (
 					<HugeiconsIcon
 						icon={MultiplicationSignCircleIcon}
 						strokeWidth={2}
-						className="size-4"
+						className="size-6 shrink-0"
 					/>
 				),
 				loading: (
 					<HugeiconsIcon
 						icon={Loading03Icon}
 						strokeWidth={2}
-						className="size-4 animate-spin"
+						className="size-6 shrink-0 animate-spin"
 					/>
 				),
+			}}
+			toastOptions={{
+				classNames: {
+					title: "text-base",
+					description: "text-sm",
+				},
 			}}
 			{...props}
 		/>
