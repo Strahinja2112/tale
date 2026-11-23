@@ -117,6 +117,8 @@ export default function Reader({
 				const navigation = await source.loaded.navigation;
 				tocRef.current = navigation.toc;
 				setReady(true);
+				// Keep epub.js yielding between sections without its default 100 ms delay.
+				Object.assign(source.locations, { pause: 0 });
 				void source.locations
 					.generate(1600)
 					.then(() => {
