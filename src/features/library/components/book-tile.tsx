@@ -74,43 +74,37 @@ export default function BookTile({
 						{book.author || "Unknown author"}
 					</span>
 				</button>
-				<DrawerContent className="rounded-t-3xl px-5 pb-8 pt-2">
-					<DrawerHeader className="px-0 pb-4">
-						<DrawerTitle className="font-serif text-2xl">
+				<DrawerContent className="px-4 pb-4 pt-4">
+					<DrawerHeader className="pb-3">
+						<DrawerTitle className="font-serif text-xl">
 							{book.title}
 						</DrawerTitle>
 						<DrawerDescription>
 							{book.author || "Unknown author"}
 						</DrawerDescription>
 					</DrawerHeader>
-					<div className="divide-y divide-border rounded-2xl border border-border">
-						<p className="px-4 py-3 text-sm">
-							Reading goal{" "}
-							<span className="float-right text-muted-foreground">
-								Coming soon
-							</span>
+					<div className="divide-y divide-border/70">
+						<p className="flex min-h-11 items-center justify-between gap-4 py-2 text-sm">
+							Reading goal
+							<span className="text-muted-foreground">Coming soon</span>
 						</p>
-						<p className="px-4 py-3 text-sm">
-							Book notes{" "}
-							<span className="float-right text-muted-foreground">
-								Coming soon
-							</span>
+						<p className="flex min-h-11 items-center justify-between gap-4 py-2 text-sm">
+							Book notes
+							<span className="text-muted-foreground">Coming soon</span>
 						</p>
-						<p className="px-4 py-3 text-sm">
-							Audio options{" "}
-							<span className="float-right text-muted-foreground">
-								Coming soon
-							</span>
+						<p className="flex min-h-11 items-center justify-between gap-4 py-2 text-sm">
+							Audio options
+							<span className="text-muted-foreground">Coming soon</span>
 						</p>
 					</div>
-					<div className="mt-5 grid grid-cols-2 gap-3">
+					<div className="mt-3 grid grid-cols-2 gap-2">
 						<button
 							type="button"
 							onClick={() => {
 								setSettingsOpen(false);
 								onRead();
 							}}
-							className="min-h-12 rounded-xl bg-primary px-4 font-medium text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-ring"
+							className="min-h-11 rounded-xl bg-primary px-4 font-medium text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-ring"
 						>
 							Read now
 						</button>
@@ -120,7 +114,7 @@ export default function BookTile({
 								setSettingsOpen(false);
 								onRemove();
 							}}
-							className="min-h-12 rounded-xl border border-border px-4 font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+							className="min-h-11 rounded-xl border border-border px-4 font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
 						>
 							Remove book
 						</button>
