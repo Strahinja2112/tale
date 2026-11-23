@@ -128,7 +128,7 @@ export default function Home() {
 				<>
 					{continuing.length > 0 && (
 						<section
-							className="relative left-1/2 mt-16 w-screen -translate-x-1/2 bg-card"
+							className="relative left-1/2 mt-8 w-screen -translate-x-1/2 bg-card"
 							aria-labelledby="continue-heading"
 						>
 							<div className="mx-auto max-w-6xl px-5 py-5 sm:px-8 sm:py-6">
@@ -153,7 +153,7 @@ export default function Home() {
 						</section>
 					)}
 					{remaining.length > 0 && (
-						<section className="mt-16" aria-labelledby="books-heading">
+						<section className="mt-8" aria-labelledby="books-heading">
 							<h2 id="books-heading" className="mb-4 text-lg font-semibold">
 								Your books
 							</h2>
