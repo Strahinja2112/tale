@@ -2,6 +2,7 @@ export type StoredBook = {
   id: string;
   title: string;
   author?: string;
+  cover?: Blob | null;
   file: File;
   addedAt: number;
 };
@@ -39,17 +40,34 @@ export async function listBooks(): Promise<StoredBook[]> {
   } finally { db.close(); }
 }
 
-export async function addBook(file: File, title: string, author?: string): Promise<void> {
+export async function addBook(file: File, title: string, author?: string, cover?: Blob | null): Promise<void> {
   const db = await database();
   try {
     const existing = await request<StoredBook[]>(db.transaction(BOOKS).objectStore(BOOKS).getAll());
     if (existing.some((book) => book.file.name === file.name && book.file.size === file.size)) {
       throw new Error("This EPUB is already in your library.");
     }
-    const book: StoredBook = { id: crypto.randomUUID(), title, author, file, addedAt: Date.now() };
+    const book: StoredBook = { id: crypto.randomUUID(), title, author, cover: cover ?? null, file, addedAt: Date.now() };
     await new Promise<void>((resolve, reject) => {
       const transaction = db.transaction(BOOKS, "readwrite");
       transaction.objectStore(BOOKS).add(book);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  } finally { db.close(); }
+}
+
+export async function saveCover(id: string, cover: Blob | null): Promise<void> {
+  const db = await database();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(BOOKS, "readwrite");
+      const store = transaction.objectStore(BOOKS);
+      const lookup = store.get(id);
+      lookup.onsuccess = () => {
+        if (lookup.result) store.put({ ...lookup.result, cover });
+      };
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error);

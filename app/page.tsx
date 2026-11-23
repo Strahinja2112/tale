@@ -1,8 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { addBook, listBooks, removeBook, type StoredBook } from "@/lib/books";
+import { addBook, listBooks, removeBook, saveCover, type StoredBook } from "@/lib/books";
+import { readEpubMetadata } from "@/lib/epub-metadata";
 import Reader from "@/components/reader";
+
+function BookCover({ book }: { book: StoredBook }) {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    if (!book.cover) { setUrl(undefined); return; }
+    const objectUrl = URL.createObjectURL(book.cover);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [book.cover]);
+  return (
+    <div className="flex h-44 items-center justify-center overflow-hidden rounded-lg bg-muted px-5 text-center font-serif text-xl text-foreground">
+      {url ? <img src={url} alt="" className="h-full w-full object-contain" /> : book.title}
+    </div>
+  );
+}
 
 export default function Home() {
   const [books, setBooks] = useState<StoredBook[]>([]);
@@ -10,6 +26,7 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const coverJobs = useRef(new Set<string>());
 
   async function refresh() {
     try { setBooks(await listBooks()); }
@@ -17,6 +34,19 @@ export default function Home() {
   }
 
   useEffect(() => { void refresh(); }, []);
+
+  useEffect(() => {
+    for (const book of books) {
+      if (book.cover !== undefined || coverJobs.current.has(book.id)) continue;
+      coverJobs.current.add(book.id);
+      void readEpubMetadata(book.file).then(async ({ cover }) => {
+        await saveCover(book.id, cover);
+        setBooks((current) => current.map((item) => item.id === book.id ? { ...item, cover } : item));
+      }).catch(() => {
+        setBooks((current) => current.map((item) => item.id === book.id ? { ...item, cover: null } : item));
+      }).finally(() => coverJobs.current.delete(book.id));
+    }
+  }, [books]);
 
   async function importBook(file?: File) {
     if (!file) return;
@@ -27,13 +57,8 @@ export default function Home() {
       const data = await file.arrayBuffer();
       const signature = new Uint8Array(data, 0, 4);
       if (signature[0] !== 0x50 || signature[1] !== 0x4b || signature[2] !== 0x03 || signature[3] !== 0x04) throw new Error("This file is not a valid EPUB archive.");
-      const { default: ePub } = await import("epubjs");
-      const parsed = ePub(data);
-      try {
-        await parsed.ready;
-        const metadata = await parsed.loaded.metadata;
-        await addBook(file, metadata.title?.trim() || file.name.replace(/\.epub$/i, ""), metadata.creator?.trim());
-      } finally { parsed.destroy(); }
+      const metadata = await readEpubMetadata(file);
+      await addBook(file, metadata.title || file.name.replace(/\.epub$/i, ""), metadata.author, metadata.cover);
       await refresh();
       setMessage(`Added ${file.name}.`);
       void navigator.storage?.persist?.().catch(() => {});
@@ -71,7 +96,7 @@ export default function Home() {
         <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {books.map((book) => (
             <li key={book.id} className="rounded-2xl border bg-card p-5 shadow-sm">
-              <div className="flex h-44 items-center justify-center rounded-lg bg-muted px-5 text-center font-serif text-xl text-foreground">{book.title}</div>
+              <BookCover book={book} />
               <h2 className="mt-5 break-words font-serif text-xl">{book.title}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{book.author || "Unknown author"}</p>
               <div className="mt-5 flex gap-2">
