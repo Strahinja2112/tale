@@ -1,10 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { NativeSelect } from "@/components/ui/native-select";
 import { getProgress, saveProgress, type StoredBook } from "@/lib/books";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import type { NavItem } from "epubjs/types/navigation";
 import type { Location } from "epubjs/types/rendition";
+import { motion, useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
@@ -25,10 +27,13 @@ export default function Reader({
 	const epub = useRef<EpubBook | null>(null);
 	const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const lastCfi = useRef<string | null>(null);
+	const tocRef = useRef<NavItem[]>([]);
 	const [ready, setReady] = useState(false);
+	const [controlsVisible, setControlsVisible] = useState(true);
+	const reducedMotion = useReducedMotion();
 	const [error, setError] = useState("");
 	const [page, setPage] = useState("");
-	const [toc, setToc] = useState<NavItem[]>([]);
+	const [chapter, setChapter] = useState("");
 	const [size, setSize] = useState(100);
 	const { resolvedTheme, setTheme } = useTheme();
 	const dark = resolvedTheme === "dark";
@@ -70,6 +75,16 @@ export default function Reader({
 					setPage(
 						`Page ${location.start.displayed.page} of ${location.start.displayed.total}`,
 					);
+					const href = location.start.href.split("#")[0];
+					const findChapter = (items: NavItem[]): string => {
+						for (const item of items) {
+							if (item.href.split("#")[0] === href) return item.label.trim();
+							const nested = findChapter(item.subitems || []);
+							if (nested) return nested;
+						}
+						return "";
+					};
+					setChapter(findChapter(tocRef.current));
 					if (saveTimer.current) clearTimeout(saveTimer.current);
 					saveTimer.current = setTimeout(() => {
 						void saveProgress(stored.id, cfi).catch(() =>
@@ -85,7 +100,7 @@ export default function Reader({
 				}
 				if (cancelled) return;
 				const navigation = await source.loaded.navigation;
-				setToc(navigation.toc);
+				tocRef.current = navigation.toc;
 				setReady(true);
 			} catch (cause) {
 				if (!cancelled)
@@ -114,7 +129,11 @@ export default function Reader({
 		if (!rendered) return;
 		rendered.themes.fontSize(`${size}%`);
 		const theme = getComputedStyle(document.documentElement);
-		rendered.themes.override("color", theme.getPropertyValue("--card-foreground").trim(), true);
+		rendered.themes.override(
+			"color",
+			theme.getPropertyValue("--card-foreground").trim(),
+			true,
+		);
 		rendered.themes.override(
 			"background-color",
 			theme.getPropertyValue("--card").trim(),
@@ -135,68 +154,48 @@ export default function Reader({
 		}
 	}
 
-	function chapterOptions(items: NavItem[], depth = 0): React.ReactNode[] {
-		return items.flatMap((item) => [
-			<option key={item.href} value={item.href}>
-				{"— ".repeat(depth)}
-				{item.label.trim()}
-			</option>,
-			...chapterOptions(item.subitems || [], depth + 1),
-		]);
-	}
-
 	return (
 		<section
 			aria-label={`Reading ${stored.title}`}
 			className="fixed inset-0 z-50 flex flex-col bg-card text-card-foreground"
 		>
-			<header className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
-				<Button variant="outline" onPress={onClose}>
-					Library
-				</Button>
-				<h1 className="min-w-0 flex-1 truncate px-2 font-serif text-lg">
-					{stored.title}
-				</h1>
-				<label className="text-sm">
-					Chapter{" "}
-					<NativeSelect
-						aria-label="Chapter"
-						disabled={!ready}
-						defaultValue=""
-						onChange={(event) =>
-							void navigate(() =>
-								rendition.current!.display(event.target.value),
-							)
-						}
-						className="ml-1 inline-block max-w-40 align-middle"
-					>
-						<option value="" disabled>
-							Choose
-						</option>
-						{chapterOptions(toc)}
-					</NativeSelect>
-				</label>
+			<motion.header
+				initial={false}
+				animate={{
+					opacity: controlsVisible ? 1 : 0,
+					transform:
+						controlsVisible || reducedMotion
+							? "translateY(0px)"
+							: "translateY(-100%)",
+					visibility: controlsVisible ? "visible" : "hidden",
+				}}
+				transition={{
+					duration: reducedMotion ? 0.15 : 0.2,
+					ease: [0.23, 1, 0.32, 1],
+				}}
+				className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-center gap-2 border-b border-border bg-card/95 px-3 py-2"
+			>
 				<Button
-					variant="outline"
-					aria-label="Decrease text size"
-					onPress={() => setSize((value) => Math.max(75, value - 10))}
+					variant="ghost"
+					size="icon"
+					aria-label="Back to library"
+					onPress={onClose}
 				>
-					A−
+					<HugeiconsIcon
+						icon={ArrowLeft01Icon}
+						strokeWidth={1.8}
+						className="size-5"
+					/>
 				</Button>
-				<Button
-					variant="outline"
-					aria-label="Increase text size"
-					onPress={() => setSize((value) => Math.min(180, value + 10))}
-				>
-					A+
-				</Button>
-				<Button
-					variant="outline"
-					onPress={() => setTheme(dark ? "light" : "dark")}
-				>
-					{dark ? "Light" : "Dark"}
-				</Button>
-			</header>
+				<div className="min-w-0 flex-1">
+					<h1 className="truncate font-serif text-xl font-semibold">
+						{stored.title}
+					</h1>
+					{chapter && (
+						<p className="truncate text-sm text-muted-foreground">{chapter}</p>
+					)}
+				</div>
+			</motion.header>
 			{error && (
 				<p role="alert" className="px-4 py-2 text-sm text-destructive">
 					{error}
@@ -207,8 +206,51 @@ export default function Reader({
 					Opening book…
 				</p>
 			)}
-			<div ref={viewer} className="min-h-0 flex-1" />
-			<footer className="flex items-center justify-between gap-3 border-t border-border px-3 py-2">
+			<div className="absolute inset-0">
+				<div ref={viewer} className="size-full" />
+				<div className="absolute inset-0 z-10 grid grid-cols-[25%_50%_25%]">
+					<button
+						type="button"
+						aria-label="Previous page"
+						disabled={!ready}
+						onClick={() => void navigate(() => rendition.current!.prev())}
+						className="cursor-w-resize disabled:cursor-default"
+					/>
+					<button
+						type="button"
+						aria-label={
+							controlsVisible
+								? "Hide reading controls"
+								: "Show reading controls"
+						}
+						onClick={() => setControlsVisible((visible) => !visible)}
+						className="cursor-pointer"
+					/>
+					<button
+						type="button"
+						aria-label="Next page"
+						disabled={!ready}
+						onClick={() => void navigate(() => rendition.current!.next())}
+						className="cursor-e-resize disabled:cursor-default"
+					/>
+				</div>
+			</div>
+			<motion.footer
+				initial={false}
+				animate={{
+					opacity: controlsVisible ? 1 : 0,
+					transform:
+						controlsVisible || reducedMotion
+							? "translateY(0px)"
+							: "translateY(100%)",
+					visibility: controlsVisible ? "visible" : "hidden",
+				}}
+				transition={{
+					duration: reducedMotion ? 0.15 : 0.2,
+					ease: [0.23, 1, 0.32, 1],
+				}}
+				className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-border bg-card/95 px-3 py-2"
+			>
 				<Button
 					variant="outline"
 					isDisabled={!ready}
@@ -226,7 +268,7 @@ export default function Reader({
 				>
 					Next
 				</Button>
-			</footer>
+			</motion.footer>
 		</section>
 	);
 }

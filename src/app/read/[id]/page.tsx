@@ -42,7 +42,9 @@ function ReadPage() {
 		};
 	}, [id]);
 
-	if (book) return <Reader book={book} onClose={() => router.push("/")} />;
+	if (book) {
+		return <Reader book={book} onClose={() => router.push("/")} />;
+	}
 
 	return (
 		<main className="p-5">
