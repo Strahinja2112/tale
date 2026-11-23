@@ -1,49 +1,60 @@
-# EPUB MVP implementation plan
+# EPUB MVP plan
 
-## Scope
+## Starting point
 
-Import DRM-free EPUB files, keep a local library, read comfortably, resume at
-the saved location, and reopen offline. No accounts, sync, audio, annotations,
-or storefront in this phase.
+The repo already has Next.js 16, TypeScript, Tailwind, shadcn components, and a
+Git history. `app/page.tsx` is still the starter screen. There is no library,
+EPUB reader, local book storage, or PWA setup yet. Preserve the existing theme
+provider and the uncommitted `app/layout.tsx` work.
 
-## Ordered small commits
+## Product decision
 
-1. **Scaffold Vite + React.** Keep one placeholder screen and development/build scripts.
-2. **Library shell.** Add responsive library and empty states, accessible import control,
-   and navigation between library and reader. No fake books or inactive buttons.
-3. **Local book storage.** Add IndexedDB persistence for file blobs and metadata.
-   Store reading progress separately so page turns do not rewrite whole books.
-   Handle blocked/unavailable storage and quota errors without losing existing books.
-4. **EPUB import.** Choose and integrate an EPUB renderer after checking maintenance,
-   licensing, mobile support, and untrusted-content isolation. Extract title,
-   author and cover; validate files and report unsupported/DRM-protected books.
-   Prevent duplicate imports and clean up temporary URLs on failure.
-5. **Library actions.** Open and remove books, with deletion confirmation.
-   Verify books survive reload and deleting one leaves other books intact.
-6. **Reader.** Render content with scripts disabled, chapter navigation, and
-   previous/next controls. Handle loading and rendering failures with a way back.
-   Check images, long chapters, and narrow screens using representative EPUBs.
-7. **Resume.** Persist the renderer's stable location marker per book, restore it
-   on reopen, and handle invalid markers. Check switching books and closing quickly.
-8. **Preferences.** Add text sizing and light/dark themes; save preferences locally.
-   Preserve the current reading location when appearance or viewport changes.
-9. **PWA.** Add manifest, installation icons and versioned service-worker caching
-   for the app shell. Keep book files in IndexedDB. Provide safe update behavior.
-10. **Acceptance checks.** Verify import → read → close → reopen offline → resume
-    on desktop and actual iPhone/Android devices. Cover invalid files, storage failures,
-    deletion, keyboard navigation, focus visibility and app upgrades.
+The first release is a personal reader for DRM-free EPUBs. Books and progress
+stay in the browser on each device. Vercel serves the app; it does not receive
+book files. Audio, accounts, sync, annotations, search, and a catalog come later.
 
-Each implementation commit includes its focused checks. Avoid introducing routing,
-global state libraries, backend services or a UI framework before they are needed.
+Use epub.js for the first reader implementation, after checking it against a
+few real EPUBs on mobile. Run it only in a client component. Save the imported
+file in IndexedDB and save its EPUB CFI progress in a separate record, so page
+turns do not rewrite the file. Use the existing UI components where they help.
 
-## Done when
+## Small commits, in order
 
-A reader can install the app, import several EPUBs, read and change chapters,
-customize text, close the app, and reliably resume offline. Errors are visible
-and recoverable. Books never leave the device through an app upload.
+1. **App identity and library shell.** Replace the starter page and metadata.
+   Show a responsive empty library, an Add EPUB control, and a useful storage
+   warning. No decorative controls without behavior.
+2. **Local persistence.** Add a small IndexedDB layer for book files, metadata,
+   and per-book progress. Handle unavailable storage and quota errors. Keep
+   file reads and writes in the browser.
+3. **Import and library actions.** Validate `.epub` files, extract title and
+   author with epub.js, store the file, list imported books, and allow confirmed
+   deletion. Reject invalid or unsupported EPUBs without changing other books.
+4. **Reader.** Add a reader route and client-only epub.js rendering. Include
+   next/previous page, table of contents, loading and error states, and a clear
+   way back to the library. Keep book scripts disabled.
+5. **Resume and preferences.** Save the CFI after navigation and when leaving;
+   restore it on reopen, falling back to the beginning if invalid. Add text
+   size and light/dark reading themes, preserving location through changes.
+6. **Install and offline use.** Add a web manifest, icons, and a service worker
+   that caches the app shell and reader assets. Keep EPUBs in IndexedDB. Check
+   update behavior so a new deployment does not strand an installed reader.
+7. **Acceptance pass.** Check the full workflow on desktop and real iPhone and
+   Android devices. Fix only issues found in the MVP workflow.
 
-## Limits to communicate
+Each commit should be reviewable on its own and include a focused check for any
+nontrivial logic. Run the project build after each functional slice. Do not add
+a backend, auth, or a global state library for this phase.
 
-Browser storage can be cleared or evicted: users must retain original EPUBs.
-DRM and fixed-layout EPUB support depend on the renderer and must be documented
-once evaluated. Audio will be planned after the ebook workflow is usable.
+## Release check
+
+- Import several DRM-free EPUBs; titles and authors appear after reload.
+- Read and navigate chapters on narrow and wide screens.
+- Close and reopen a book at the saved passage, including while offline.
+- Change text size and theme without losing position.
+- Remove one book without affecting others.
+- Invalid books and storage failures show a recoverable error.
+- Install the PWA and reopen an imported book with the network disabled.
+- Keyboard controls, focus visibility, and touch targets remain usable.
+
+Browser storage can be cleared or evicted. Tell users to retain their original
+EPUBs; cross-device sync and backup are outside this MVP.
