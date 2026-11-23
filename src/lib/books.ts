@@ -81,6 +81,12 @@ export async function getProgress(id: string): Promise<string | undefined> {
   finally { db.close(); }
 }
 
+export async function listProgressIds(): Promise<IDBValidKey[]> {
+  const db = await database();
+  try { return await request<IDBValidKey[]>(db.transaction(PROGRESS).objectStore(PROGRESS).getAllKeys()); }
+  finally { db.close(); }
+}
+
 export async function saveProgress(id: string, cfi: string): Promise<void> {
   const db = await database();
   try {
