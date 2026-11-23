@@ -4,9 +4,23 @@ import Reader from "@/components/reader";
 import { Button } from "@/components/ui/button";
 import { getBook, type StoredBook } from "@/lib/books";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
-export default function ReadPage() {
+export default function Page() {
+	return (
+		<Suspense
+			fallback={
+				<p role="status" className="p-5">
+					Opening book…
+				</p>
+			}
+		>
+			<ReadPage />
+		</Suspense>
+	);
+}
+
+function ReadPage() {
 	const { id } = useParams<{ id: string }>();
 	const router = useRouter();
 	const [book, setBook] = useState<StoredBook | null>(null);
