@@ -1,20 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useAppShell } from "@/features/library/app-shell-context";
 import BookTile from "@/features/library/components/book-tile";
 import type { StoredBook } from "@/lib/books";
 import { useLibrary } from "@/lib/hooks/use-library";
 import { cn } from "@/lib/utils";
-import {
-	Add01Icon,
-	BookHeadphonesIcon,
-	BookOpen01Icon,
-	Search01Icon,
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 const headlines = [
 	"Your own little bookshelf.",
@@ -26,13 +20,12 @@ const headlines = [
 
 export default function Home() {
 	const router = useRouter();
+	const { fileInput, searchOpen } = useAppShell();
 	const reducedMotion = useReducedMotion();
 	const { books, progressIds, loading, busy, message, importBook, removeBook } =
 		useLibrary();
 	const [headline, setHeadline] = useState<string | null>(null);
-	const [searchOpen, setSearchOpen] = useState(false);
 	const [query, setQuery] = useState("");
-	const input = useRef<HTMLInputElement>(null);
 
 	useEffect(() => {
 		const frame = requestAnimationFrame(() => {
@@ -45,7 +38,7 @@ export default function Home() {
 		try {
 			await importBook(file);
 		} finally {
-			if (input.current) input.current.value = "";
+			if (fileInput.current) fileInput.current.value = "";
 		}
 	}
 
@@ -68,7 +61,7 @@ export default function Home() {
 	const remaining = matches.filter((book) => !progressIds.has(book.id));
 
 	return (
-		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pb-28 sm:px-8 sm:pb-10">
+		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 sm:px-8 sm:pb-10">
 			<header>
 				<motion.h1
 					className={cn(
@@ -105,7 +98,7 @@ export default function Home() {
 					</label>
 				</div> */}
 				<input
-					ref={input}
+					ref={fileInput}
 					type="file"
 					accept=".epub,application/epub+zip"
 					className="sr-only"
@@ -184,69 +177,11 @@ export default function Home() {
 					<p className="mt-3 text-muted-foreground">
 						Add an EPUB to start your collection.
 					</p>
-					<Button onPress={() => input.current?.click()} className="mt-6">
+					<Button onPress={() => fileInput.current?.click()} className="mt-6">
 						Add EPUB
 					</Button>
 				</section>
 			)}
-			<nav
-				aria-label="Library actions"
-				className="fixed inset-x-0 bottom-0 rounded-t-2xl z-40 bg-linear-to-b from-transparent backdrop-blur-[2px] via-background to-background px-5 pb-4 pt-3 sm:hidden"
-			>
-				<div className="mx-auto flex max-w-sm items-center justify-around">
-					<button
-						type="button"
-						aria-current="page"
-						onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-primary transition-colors hover:bg-accent/70 focus-visible:outline-2 focus-visible:outline-ring"
-					>
-						<HugeiconsIcon
-							icon={BookOpen01Icon}
-							strokeWidth={1.7}
-							className="size-5"
-						/>
-						Read
-					</button>
-					<button
-						type="button"
-						disabled
-						aria-label="Listen, audio books coming soon"
-						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-muted-foreground opacity-60"
-					>
-						<HugeiconsIcon
-							icon={BookHeadphonesIcon}
-							strokeWidth={1.7}
-							className="size-5"
-						/>
-						Listen
-					</button>
-					<button
-						type="button"
-						onClick={() => input.current?.click()}
-						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-					>
-						<HugeiconsIcon
-							icon={Add01Icon}
-							strokeWidth={1.7}
-							className="size-5"
-						/>
-						Add book
-					</button>
-					<button
-						type="button"
-						onClick={() => setSearchOpen((open) => !open)}
-						aria-expanded={searchOpen}
-						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-					>
-						<HugeiconsIcon
-							icon={Search01Icon}
-							strokeWidth={1.7}
-							className="size-5"
-						/>
-						Search
-					</button>
-				</div>
-			</nav>
 		</main>
 	);
 }
