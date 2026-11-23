@@ -1,69 +1,93 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { addBook, listBooks, removeBook, type StoredBook } from "@/lib/books";
+import Reader from "@/components/reader";
 
 export default function Home() {
+  const [books, setBooks] = useState<StoredBook[]>([]);
+  const [active, setActive] = useState<StoredBook | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+
+  async function refresh() {
+    try { setBooks(await listBooks()); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not open your library."); }
+  }
+
+  useEffect(() => { void refresh(); }, []);
+
+  async function importBook(file?: File) {
+    if (!file) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      if (!file.name.toLowerCase().endsWith(".epub") || file.size < 4) throw new Error("Choose an EPUB file.");
+      const data = await file.arrayBuffer();
+      const signature = new Uint8Array(data, 0, 4);
+      if (signature[0] !== 0x50 || signature[1] !== 0x4b || signature[2] !== 0x03 || signature[3] !== 0x04) throw new Error("This file is not a valid EPUB archive.");
+      const { default: ePub } = await import("epubjs");
+      const parsed = ePub(data);
+      try {
+        await parsed.ready;
+        const metadata = await parsed.loaded.metadata;
+        await addBook(file, metadata.title?.trim() || file.name.replace(/\.epub$/i, ""), metadata.creator?.trim());
+      } finally { parsed.destroy(); }
+      await refresh();
+      setMessage(`Added ${file.name}.`);
+      void navigator.storage?.persist?.().catch(() => {});
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not import this EPUB.");
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  }
+
+  async function deleteBook(book: StoredBook) {
+    if (!window.confirm(`Remove “${book.title}” and its reading progress from this device?`)) return;
+    try { await removeBook(book.id); await refresh(); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not remove this book."); }
+  }
+
+  if (active) return <Reader book={active} onClose={() => { setActive(null); void refresh(); }} />;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 py-10 sm:px-8">
+      <header className="flex flex-wrap items-center justify-between gap-5 border-b pb-8">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">Tale</p>
+          <h1 className="mt-2 font-serif text-4xl tracking-tight sm:text-5xl">Your library</h1>
+          <p className="mt-3 text-muted-foreground">A quiet place for the books you bring.</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        <label className="inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:opacity-85">
+          {busy ? "Adding…" : "Add EPUB"}
+          <input ref={input} type="file" accept=".epub,application/epub+zip" className="sr-only" disabled={busy} onChange={(event) => void importBook(event.target.files?.[0])} />
+        </label>
+      </header>
+      <p role="status" aria-live="polite" className="mt-5 min-h-6 text-sm text-muted-foreground">{message}</p>
+      {books.length ? (
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {books.map((book) => (
+            <li key={book.id} className="rounded-2xl border bg-card p-5 shadow-sm">
+              <div className="flex h-44 items-center justify-center rounded-lg bg-muted px-5 text-center font-serif text-xl text-foreground">{book.title}</div>
+              <h2 className="mt-5 break-words font-serif text-xl">{book.title}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{book.author || "Unknown author"}</p>
+              <div className="mt-5 flex gap-2">
+                <button type="button" onClick={() => setActive(book)} className="min-h-11 rounded-lg bg-primary px-4 text-sm text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring">Read</button>
+                <button type="button" onClick={() => void deleteBook(book)} className="min-h-11 rounded-lg border px-4 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring">Remove</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <section className="mt-8 rounded-2xl border border-dashed px-6 py-16 text-center">
+          <h2 className="font-serif text-2xl">Your shelf is ready.</h2>
+          <p className="mt-3 text-muted-foreground">Add an EPUB to start your collection.</p>
+        </section>
+      )}
+      <p className="mt-auto pt-12 text-sm text-muted-foreground">Books stay on this device. Keep your original files: browser data can be cleared.</p>
+    </main>
   );
 }
