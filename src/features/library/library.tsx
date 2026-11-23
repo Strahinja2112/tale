@@ -16,6 +16,14 @@ const headlines = [
 	"Your books, right where you left them.",
 	"The stories you keep close.",
 	"A shelf for stories you love.",
+	"The stories that stay with you.",
+	"Your next chapter starts here.",
+	"A little world of your own.",
+	"Books worth coming back to.",
+	"Pick up where you left off.",
+	"A home for every story.",
+	"Keep your favorite worlds close.",
+	"One more chapter, whenever you like.",
 ];
 
 export default function Home() {
