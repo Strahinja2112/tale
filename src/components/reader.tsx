@@ -111,10 +111,11 @@ export default function Reader({
 		const rendered = rendition.current;
 		if (!rendered) return;
 		rendered.themes.fontSize(`${size}%`);
-		rendered.themes.override("color", dark ? "#eaf3ee" : "#17231f", true);
+		const theme = getComputedStyle(document.documentElement);
+		rendered.themes.override("color", theme.getPropertyValue("--card-foreground").trim(), true);
 		rendered.themes.override(
 			"background-color",
-			dark ? "#192722" : "#f3f6f5",
+			theme.getPropertyValue("--card").trim(),
 			true,
 		);
 		try {
