@@ -19,7 +19,7 @@ export default function SettingsDrawer() {
 	const dark = resolvedTheme === "dark";
 
 	return (
-		<Drawer open={open} onOpenChange={setOpen} showSwipeHandle>
+		<Drawer open={open} onOpenChange={setOpen}>
 			<Button
 				variant="ghost"
 				size="icon"
@@ -28,16 +28,16 @@ export default function SettingsDrawer() {
 			>
 				<HugeiconsIcon icon={Settings02Icon} strokeWidth={1.7} className="size-5" />
 			</Button>
-			<DrawerContent className="rounded-t-3xl px-5 pb-8 pt-2">
-				<DrawerHeader className="px-0 pb-5">
-					<DrawerTitle className="font-serif text-2xl">Settings</DrawerTitle>
-					<DrawerDescription>Make this space yours.</DrawerDescription>
+			<DrawerContent className="px-4 pb-5 pt-4">
+				<DrawerHeader className="pb-2">
+					<DrawerTitle className="text-lg font-semibold">Settings</DrawerTitle>
+					<DrawerDescription className="sr-only">App settings.</DrawerDescription>
 				</DrawerHeader>
-				<div className="divide-y divide-border rounded-2xl border border-border">
-					<div className="flex min-h-16 items-center justify-between gap-4 px-4 py-3">
+				<div className="divide-y divide-border/70">
+					<div className="flex min-h-11 items-center justify-between gap-4 py-2">
 						<span className="text-sm font-medium">Appearance</span>
 						<Button
-							variant="outline"
+							variant="ghost"
 							size="sm"
 							onPress={() => setTheme(dark ? "light" : "dark")}
 							aria-label={`Switch to ${dark ? "light" : "dark"} mode`}
@@ -45,11 +45,11 @@ export default function SettingsDrawer() {
 							{dark ? "Dark" : "Light"}
 						</Button>
 					</div>
-					<div className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 text-sm">
+					<div className="flex min-h-11 items-center justify-between gap-4 py-2 text-sm">
 						<span>Reading defaults</span>
 						<span className="text-muted-foreground">Coming soon</span>
 					</div>
-					<div className="flex min-h-14 items-center justify-between gap-4 px-4 py-3 text-sm">
+					<div className="flex min-h-11 items-center justify-between gap-4 py-2 text-sm">
 						<span>Storage &amp; sync</span>
 						<span className="text-muted-foreground">Coming soon</span>
 					</div>
