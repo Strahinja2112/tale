@@ -22,7 +22,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
 		//@ts-expect-error nebitno za sad
 		<AppShellContext.Provider value={{ fileInput, searchOpen }}>
 			<div className="flex flex-1 flex-col pb-24 sm:pb-0">
-				<div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-2 sm:px-8 sm:py-8">
+				<div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-5 sm:px-8 sm:py-8">
 					<span
 						className="flex size-10 items-center justify-center rounded-full bg-accent font-serif text-xl text-accent-foreground"
 						aria-label="Tale"
