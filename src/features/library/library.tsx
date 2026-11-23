@@ -128,7 +128,7 @@ export default function Home() {
 				<>
 					{continuing.length > 0 && (
 						<section
-							className="mt-16"
+							className="mt-16 rounded-[1.75rem] bg-card p-5 sm:p-6"
 							aria-labelledby="continue-heading"
 						>
 							<h2
