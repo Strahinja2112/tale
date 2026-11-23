@@ -67,7 +67,7 @@ On phones, use a cover shelf and controls that are easy to reach with a thumb. O
 Make small, focused commits as required by `AGENTS.md`.
 
 1. **Foundations — done:** define the dark and light shadcn color tokens, set Figtree and Fraunces, and use the dark theme by default.
-2. **Shared controls:** align buttons, inputs, focus rings, panels, and icon treatment with the tokens. Reuse existing components where they fit.
+2. **Shared controls — done:** library and reader buttons, the chapter select, focus styles, panels, and dividers use shared components and semantic tokens. Apply the same treatment when icons are introduced.
 3. **Library:** build the cover-led layout and real Continue reading section, including empty and missing-cover states.
 4. **Reader:** simplify the toolbar and navigation, align the EPUB canvas with the theme, and check that position survives appearance changes.
 5. **Visual review:** compare phone and desktop renders with the reference, then check contrast, overflow, focus, loading, and error states.
