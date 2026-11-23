@@ -151,16 +151,16 @@ export default function Home() {
 						)}
 					>
 						{busy ? "Adding…" : "Audio"}
-						<input
-							ref={input}
-							type="file"
-							accept=".epub,application/epub+zip"
-							className="sr-only"
-							disabled={busy}
-							onChange={(event) => void handleImport(event.target.files?.[0])}
-						/>
 					</label>
 				</div> */}
+				<input
+					ref={input}
+					type="file"
+					accept=".epub,application/epub+zip"
+					className="sr-only"
+					disabled={busy}
+					onChange={(event) => void handleImport(event.target.files?.[0])}
+				/>
 			</header>
 			<p
 				role="status"
