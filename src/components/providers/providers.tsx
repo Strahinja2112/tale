@@ -11,7 +11,7 @@ export default function Providers({ children }: PropsWithChildren) {
 			disableTransitionOnChange
 		>
 			{children}
-			<Toaster position="bottom-center" />
+			<Toaster position="top-center" />
 		</ThemeProvider>
 	);
 }

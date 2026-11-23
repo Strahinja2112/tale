@@ -30,6 +30,7 @@ export function useLibrary() {
 		} catch (error) {
 			toast.error(
 				error instanceof Error ? error.message : "Could not open your library.",
+				{ description: "Refresh the page and try again." },
 			);
 		} finally {
 			setLoading(false);
@@ -89,11 +90,13 @@ export function useLibrary() {
 			await refresh();
 			toast.success(
 				`Added ${metadata.title || file.name.replace(/\.epub$/i, "")}.`,
+				{ description: "Your book is ready in your library." },
 			);
 			void navigator.storage?.persist?.().catch(() => {});
 		} catch (error) {
 			toast.error(
 				error instanceof Error ? error.message : "Could not import this EPUB.",
+				{ description: "Check the file and try importing it again." },
 			);
 		} finally {
 			setBusy(false);
@@ -104,10 +107,13 @@ export function useLibrary() {
 		try {
 			await removeStoredBook(id);
 			await refresh();
-			toast.success("Book removed.");
+			toast.success("Book removed.", {
+				description: "It has been removed from your library.",
+			});
 		} catch (error) {
 			toast.error(
 				error instanceof Error ? error.message : "Could not remove this book.",
+				{ description: "Please try again." },
 			);
 		}
 	}
