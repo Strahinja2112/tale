@@ -11,3 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Commits
 
 Make very small, focused commits often. Commit each completed step before starting the next one.
+
+## PWA
+
+Ignore all the stuff for the pwa unless i tell you otherwise, we are leaving the PWA for the end of the dev cycle
