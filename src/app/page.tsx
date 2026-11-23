@@ -14,7 +14,7 @@ import { readEpubMetadata } from "@/lib/epub-metadata";
 import { cn } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
 
-function BookCover({ book }: { book: StoredBook }) {
+function BookCover({ book, compact = false }: { book: StoredBook; compact?: boolean }) {
 	const [url, setUrl] = useState<string>();
 	useEffect(() => {
 		if (!book.cover) {
@@ -26,7 +26,7 @@ function BookCover({ book }: { book: StoredBook }) {
 		return () => URL.revokeObjectURL(objectUrl);
 	}, [book.cover]);
 	return (
-		<div className="flex aspect-[2/3] w-full items-center justify-center overflow-hidden rounded-xl bg-muted p-4 text-center font-serif text-xl text-foreground">
+		<div className={cn("flex w-full items-center justify-center overflow-hidden rounded-2xl bg-muted text-center font-serif text-xl text-foreground", compact ? "aspect-[3/4]" : "aspect-[2/3]", !url && "p-4")}>
 			{url ? (
 				<img src={url} alt="" className="h-full w-full object-contain" />
 			) : (
@@ -48,28 +48,26 @@ function BookTile({
 	continued?: boolean;
 }) {
 	return (
-		<li className={continued ? "w-36 shrink-0 sm:w-40" : "min-w-0"}>
+		<li className={continued ? "w-28 shrink-0 sm:w-32" : "min-w-0"}>
 			<button
 				type="button"
 				onClick={onRead}
 				aria-label={`${continued ? "Continue" : "Read"} ${book.title}`}
 				className="group block w-full rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 			>
-				<BookCover book={book} />
-				<span className="mt-3 line-clamp-2 break-words font-serif text-lg leading-snug group-hover:underline">
+				<BookCover book={book} compact={continued} />
+				<span className={cn("mt-3 line-clamp-2 break-words leading-snug group-hover:underline", continued ? "text-sm font-medium" : "font-serif text-lg")}>
 					{book.title}
 				</span>
-				<span className="mt-1 block truncate text-sm text-muted-foreground">
+				<span className={cn("mt-1 block truncate text-muted-foreground", continued ? "text-xs" : "text-sm")}>
 					{book.author || "Unknown author"}
 				</span>
-				<span className="mt-2 block text-sm font-medium text-primary">
-					{continued ? "Continue reading" : "Read book"}
-				</span>
+				{!continued && <span className="mt-2 block text-sm font-medium text-primary">Read book</span>}
 			</button>
 			<Button
 				variant="ghost"
 				onPress={onRemove}
-				className="-ml-4 mt-1 text-muted-foreground hover:text-destructive"
+				className="-ml-4 text-muted-foreground hover:text-destructive"
 			>
 				Remove
 			</Button>
