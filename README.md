@@ -9,6 +9,8 @@ pnpm install
 pnpm dev
 ```
 
+Install the pre-commit hook once per clone with `pnpm hooks:install`.
+
 Open http://localhost:3000. Build with `pnpm build`. The reader is client-side; no account or server database is required.
 
 ## Use

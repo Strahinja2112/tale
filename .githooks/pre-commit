@@ -1,0 +1,19 @@
+#!/bin/bash
+set -eu
+
+files=$(mktemp)
+trap 'rm -f "$files"' EXIT
+git diff --cached --name-only --diff-filter=ACMR -z > "$files"
+[ -s "$files" ] || exit 0
+
+# Abort before formatting if any staged path also has unstaged tracked changes.
+while IFS= read -r -d '' file; do
+  if ! git diff --quiet -- "$file"; then
+    printf 'Cannot commit: staged file has unstaged changes: %s\n' "$file" >&2
+    exit 1
+  fi
+done < "$files"
+
+xargs -0 pnpm exec prettier --write -- < "$files"
+xargs -0 git add -- < "$files"
+pnpm build

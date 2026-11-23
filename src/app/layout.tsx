@@ -10,9 +10,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
 	return (
-		<html lang="en" className="h-full antialiased font-sans" suppressHydrationWarning>
+		<html
+			lang="en"
+			className="h-full antialiased font-sans"
+			suppressHydrationWarning
+		>
 			<body className="min-h-full flex flex-col">
-				<Providers>{children}<ServiceWorker /></Providers>
+				<Providers>
+					{children}
+					<ServiceWorker />
+				</Providers>
 			</body>
 		</html>
 	);
