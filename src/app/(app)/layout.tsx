@@ -1,23 +1,19 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { AppShellContext } from "@/features/library/app-shell-context";
+import SettingsDrawer from "@/features/settings/settings-drawer";
 import {
 	Add01Icon,
 	BookHeadphonesIcon,
 	BookOpen01Icon,
-	Moon02Icon,
 	Search01Icon,
-	Sun02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, type PropsWithChildren } from "react";
 
 export default function AppLayout({ children }: PropsWithChildren) {
-	const { resolvedTheme, setTheme } = useTheme();
 	const pathname = usePathname();
 	const fileInput = useRef<HTMLInputElement>(null);
 	const [searchOpen, setSearchOpen] = useState(false);
@@ -32,24 +28,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
 					>
 						SP
 					</span>
-					<Button
-						variant="ghost"
-						size="icon"
-						aria-label={
-							resolvedTheme === "dark"
-								? "Switch to light mode"
-								: "Switch to dark mode"
-						}
-						onPress={() =>
-							setTheme(resolvedTheme === "dark" ? "light" : "dark")
-						}
-					>
-						<HugeiconsIcon
-							icon={resolvedTheme === "dark" ? Sun02Icon : Moon02Icon}
-							strokeWidth={1.7}
-							className="size-5"
-						/>
-					</Button>
+					<SettingsDrawer />
 				</div>
 				{children}
 			</div>

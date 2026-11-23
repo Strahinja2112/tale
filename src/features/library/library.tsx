@@ -128,16 +128,16 @@ export default function Home() {
 				<>
 					{continuing.length > 0 && (
 						<section
-							className="mt-8 rounded-[1.75rem] bg-card p-5 sm:p-6"
+							className="mt-8"
 							aria-labelledby="continue-heading"
 						>
 							<h2
 								id="continue-heading"
-								className="mb-4 text-base font-medium text-muted-foreground"
+								className="mb-4 text-lg font-semibold"
 							>
 								Continue reading
 							</h2>
-							<ul className="flex gap-4 overflow-x-auto pb-1">
+							<ul className="flex gap-4 overflow-x-auto pb-2">
 								{continuing.map((book) => (
 									<BookTile
 										key={book.id}
@@ -151,10 +151,10 @@ export default function Home() {
 						</section>
 					)}
 					{remaining.length > 0 && (
-						<section className="mt-9" aria-labelledby="books-heading">
+						<section className="mt-8" aria-labelledby="books-heading">
 							<h2
 								id="books-heading"
-								className="mb-4 text-base font-medium text-muted-foreground"
+								className="mb-4 text-lg font-semibold"
 							>
 								Your books
 							</h2>

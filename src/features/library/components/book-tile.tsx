@@ -33,7 +33,7 @@ export default function BookTile({
 	}
 
 	return (
-		<li className={continued ? "w-28 shrink-0 sm:w-32" : "min-w-0"}>
+		<li className={continued ? "w-40 shrink-0 sm:w-48 lg:w-52" : "min-w-0"}>
 			<Drawer open={settingsOpen} onOpenChange={setSettingsOpen}>
 				<button
 					type="button"
@@ -61,16 +61,14 @@ export default function BookTile({
 					<BookCover book={book} compact={false} />
 					<span
 						className={cn(
-							"mt-3 line-clamp-2 wrap-break-word leading-snug group-hover:underline",
-							continued ? "text-sm font-medium" : "font-serif text-lg",
+							"mt-3 line-clamp-2 wrap-break-word font-serif text-lg leading-snug group-hover:underline",
 						)}
 					>
 						{book.title}
 					</span>
 					<span
 						className={cn(
-							"mt-1 block truncate text-muted-foreground",
-							continued ? "text-xs" : "text-sm",
+							"mt-1 block truncate text-sm text-muted-foreground",
 						)}
 					>
 						{book.author || "Unknown author"}
