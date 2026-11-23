@@ -8,7 +8,7 @@ import { useLibrary } from "@/lib/hooks/use-library";
 import { cn } from "@/lib/utils";
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 const headlines = [
 	"Your own little bookshelf.",
@@ -25,6 +25,30 @@ const headlines = [
 	"Keep your favorite worlds close.",
 	"One more chapter, whenever you like.",
 ];
+
+function Reveal({ children, delay }: { children: ReactNode; delay: number }) {
+	const reducedMotion = useReducedMotion();
+
+	return (
+		<motion.div
+			initial={{
+				opacity: 0,
+				transform: reducedMotion ? "translateY(0px)" : "translateY(12px)",
+			}}
+			animate={{
+				opacity: 1,
+				transform: "translateY(0px)",
+			}}
+			transition={{
+				duration: reducedMotion ? 0.15 : 0.6,
+				delay: reducedMotion ? 0 : delay,
+				ease: [0.23, 1, 0.32, 1],
+			}}
+		>
+			{children}
+		</motion.div>
+	);
+}
 
 export default function Home() {
 	const router = useRouter();
@@ -92,6 +116,11 @@ export default function Home() {
 				>
 					{headline ?? headlines[0]}
 				</motion.h1>
+				<Reveal delay={0.16}>
+					<p className="mt-4 text-base text-muted-foreground">
+						Open a book. Make yourself at home.
+					</p>
+				</Reveal>
 				{/* <div className="mt-8 grid grid-cols-2 rounded-2xl border border-border bg-card/50 p-1">
 					<span className="flex min-h-11 items-center justify-center rounded-xl bg-primary text-sm font-medium text-primary-foreground">
 						Books
@@ -135,59 +164,65 @@ export default function Home() {
 			{loading ? null : books.length ? (
 				<>
 					{continuing.length > 0 && (
-						<section
-							className="relative left-1/2 mt-8 w-screen -translate-x-1/2 bg-card"
-							aria-labelledby="continue-heading"
-						>
-							<div className="mx-auto max-w-6xl px-5 py-5 sm:px-8 sm:py-6">
-								<h2
-									id="continue-heading"
-									className="mb-4 text-lg font-semibold"
-								>
-									Continue reading
+						<Reveal delay={0.28}>
+							<section
+								className="relative left-1/2 mt-8 w-screen -translate-x-1/2 bg-card"
+								aria-labelledby="continue-heading"
+							>
+								<div className="mx-auto max-w-6xl px-5 py-5 sm:px-8 sm:py-6">
+									<h2
+										id="continue-heading"
+										className="mb-4 text-lg font-semibold"
+									>
+										Continue reading
+									</h2>
+									<ul className="flex gap-4 overflow-x-auto pb-2">
+										{continuing.map((book) => (
+											<BookTile
+												key={book.id}
+												book={book}
+												continued
+												onRead={() => router.push(`/read/${book.id}`)}
+												onRemove={() => void deleteBook(book)}
+											/>
+										))}
+									</ul>
+								</div>
+							</section>
+						</Reveal>
+					)}
+					{remaining.length > 0 && (
+						<Reveal delay={continuing.length ? 0.36 : 0.28}>
+							<section className="mt-8" aria-labelledby="books-heading">
+								<h2 id="books-heading" className="mb-4 text-lg font-semibold">
+									Your books
 								</h2>
-								<ul className="flex gap-4 overflow-x-auto pb-2">
-									{continuing.map((book) => (
+								<ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
+									{remaining.map((book) => (
 										<BookTile
 											key={book.id}
 											book={book}
-											continued
 											onRead={() => router.push(`/read/${book.id}`)}
 											onRemove={() => void deleteBook(book)}
 										/>
 									))}
 								</ul>
-							</div>
-						</section>
-					)}
-					{remaining.length > 0 && (
-						<section className="mt-8" aria-labelledby="books-heading">
-							<h2 id="books-heading" className="mb-4 text-lg font-semibold">
-								Your books
-							</h2>
-							<ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
-								{remaining.map((book) => (
-									<BookTile
-										key={book.id}
-										book={book}
-										onRead={() => router.push(`/read/${book.id}`)}
-										onRemove={() => void deleteBook(book)}
-									/>
-								))}
-							</ul>
-						</section>
+							</section>
+						</Reveal>
 					)}
 				</>
 			) : (
-				<section className="mt-8 rounded-xl border border-dashed border-border px-6 py-16 text-center">
-					<h2 className="font-serif text-2xl">Your shelf is ready.</h2>
-					<p className="mt-3 text-muted-foreground">
-						Add an EPUB to start your collection.
-					</p>
-					<Button onPress={() => fileInput.current?.click()} className="mt-6">
-						Add EPUB
-					</Button>
-				</section>
+				<Reveal delay={0.28}>
+					<section className="mt-8 rounded-xl border border-dashed border-border px-6 py-16 text-center">
+						<h2 className="font-serif text-2xl">Your shelf is ready.</h2>
+						<p className="mt-3 text-muted-foreground">
+							Add an EPUB to start your collection.
+						</p>
+						<Button onPress={() => fileInput.current?.click()} className="mt-6">
+							Add EPUB
+						</Button>
+					</section>
+				</Reveal>
 			)}
 		</main>
 	);
