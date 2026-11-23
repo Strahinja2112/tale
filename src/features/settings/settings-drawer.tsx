@@ -28,7 +28,10 @@ export default function SettingsDrawer() {
 			>
 				<HugeiconsIcon icon={Settings02Icon} strokeWidth={1.7} className="size-5" />
 			</Button>
-			<DrawerContent className="rounded-t-3xl px-5 pb-8 pt-2">
+			<DrawerContent
+				className="rounded-t-3xl rounded-b-none px-5 pb-8 pt-2"
+				style={{ "--drawer-inset": "0px" } as React.CSSProperties}
+			>
 				<DrawerHeader className="px-0 pb-5">
 					<DrawerTitle className="font-serif text-2xl">Settings</DrawerTitle>
 					<DrawerDescription>Make this space yours.</DrawerDescription>
