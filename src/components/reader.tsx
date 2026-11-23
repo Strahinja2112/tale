@@ -63,6 +63,7 @@ export default function Reader({
 
 	useEffect(() => {
 		let cancelled = false;
+		let locationsReady = false;
 		async function open() {
 			try {
 				const { default: ePub } = await import("epubjs");
@@ -70,8 +71,6 @@ export default function Reader({
 				const source = ePub(await stored.file.arrayBuffer());
 				epub.current = source;
 				await source.ready;
-				await source.locations.generate(1600);
-				setTotalPages(source.locations.length());
 				if (cancelled || !viewer.current) return;
 				const rendered = source.renderTo(viewer.current, {
 					width: "100%",
@@ -85,8 +84,9 @@ export default function Reader({
 					const cfi = location.start?.cfi;
 					if (!cfi) return;
 					lastCfi.current = cfi;
-					const percentage = source.locations.percentageFromCfi(cfi);
-					setProgress(percentage * 100);
+					if (locationsReady) {
+						setProgress(source.locations.percentageFromCfi(cfi) * 100);
+					}
 					setPage(
 						`Page ${location.start.displayed.page} of ${location.start.displayed.total}`,
 					);
@@ -117,6 +117,21 @@ export default function Reader({
 				const navigation = await source.loaded.navigation;
 				tocRef.current = navigation.toc;
 				setReady(true);
+				void source.locations
+					.generate(1600)
+					.then(() => {
+						if (cancelled) return;
+						locationsReady = true;
+						setTotalPages(source.locations.length());
+						if (lastCfi.current) {
+							setProgress(
+								source.locations.percentageFromCfi(lastCfi.current) * 100,
+							);
+						}
+					})
+					.catch(() => {
+						// Keep the book readable if page indexing fails.
+					});
 			} catch (cause) {
 				if (!cancelled)
 					setError(
@@ -313,8 +328,9 @@ export default function Reader({
 							variant="ghost"
 							size="sm"
 							className="h-14 flex-col gap-1 px-1"
-							isDisabled
-							aria-label="Decrease text size, coming soon"
+							isDisabled={!ready || size <= 75}
+							onPress={() => setSize((current) => Math.max(75, current - 10))}
+							aria-label={`Decrease text size, currently ${size}%`}
 						>
 							<HugeiconsIcon icon={TextFontIcon} className="size-5" />
 							<span className="text-xs">Text −</span>
@@ -323,8 +339,9 @@ export default function Reader({
 							variant="ghost"
 							size="sm"
 							className="h-14 flex-col gap-1 px-1"
-							isDisabled
-							aria-label="Increase text size, coming soon"
+							isDisabled={!ready || size >= 180}
+							onPress={() => setSize((current) => Math.min(180, current + 10))}
+							aria-label={`Increase text size, currently ${size}%`}
 						>
 							<HugeiconsIcon icon={TextFontIcon} className="size-5" />
 							<span className="text-xs">Text +</span>
@@ -343,8 +360,8 @@ export default function Reader({
 							variant="ghost"
 							size="sm"
 							className="h-14 flex-col gap-1 px-1"
-							isDisabled
-							aria-label="Theme, coming soon"
+							onPress={() => setTheme(dark ? "light" : "dark")}
+							aria-label={`Switch to ${dark ? "light" : "dark"} reader theme`}
 						>
 							<HugeiconsIcon icon={Moon02Icon} className="size-5 dark:hidden" />
 							<HugeiconsIcon
