@@ -26,7 +26,7 @@ export default function BookTile({
 				<BookCover book={book} compact={false} />
 				<span
 					className={cn(
-						"mt-3 line-clamp-2 break-words leading-snug group-hover:underline",
+						"mt-3 line-clamp-2 wrap-break-word leading-snug group-hover:underline",
 						continued ? "text-sm font-medium" : "font-serif text-lg",
 					)}
 				>
@@ -40,11 +40,6 @@ export default function BookTile({
 				>
 					{book.author || "Unknown author"}
 				</span>
-				{!continued && (
-					<span className="mt-2 block text-sm font-medium text-primary">
-						Read book
-					</span>
-				)}
 			</button>
 		</li>
 	);
