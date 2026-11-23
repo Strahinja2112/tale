@@ -250,9 +250,9 @@ export default function Home() {
 			) : books.length ? (
 				<>
 					{continuing.length > 0 && (
-						<section className="mt-8 rounded-2xl bg-card p-5 sm:p-7" aria-labelledby="continue-heading">
-							<h2 id="continue-heading" className="mb-5 font-serif text-2xl">Continue reading</h2>
-							<ul className="flex gap-5 overflow-x-auto pb-2">
+						<section className="mt-8 rounded-[1.75rem] bg-card p-5 sm:p-6" aria-labelledby="continue-heading">
+							<h2 id="continue-heading" className="mb-4 text-base font-medium text-muted-foreground">Continue reading</h2>
+							<ul className="flex gap-4 overflow-x-auto pb-1">
 								{continuing.map((book) => (
 									<BookTile key={book.id} book={book} continued onRead={() => setActive(book)} onRemove={() => void deleteBook(book)} />
 								))}
@@ -260,8 +260,8 @@ export default function Home() {
 						</section>
 					)}
 					{remaining.length > 0 && (
-						<section className="mt-10" aria-labelledby="books-heading">
-							<h2 id="books-heading" className="mb-5 font-serif text-2xl">Your books</h2>
+						<section className="mt-9" aria-labelledby="books-heading">
+							<h2 id="books-heading" className="mb-4 text-base font-medium text-muted-foreground">Your books</h2>
 							<ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
 								{remaining.map((book) => (
 									<BookTile key={book.id} book={book} onRead={() => setActive(book)} onRemove={() => void deleteBook(book)} />
