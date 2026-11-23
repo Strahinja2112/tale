@@ -189,7 +189,7 @@ export default function Reader({
 				</Button>
 				<div className="min-w-0 flex-1">
 					<h1 className="truncate font-serif text-xl font-semibold">
-						{stored.title}
+						{stored.title}{stored.author ? ` - ${stored.author}` : ""}
 					</h1>
 					{chapter && (
 						<p className="truncate text-sm text-muted-foreground">{chapter}</p>
@@ -207,7 +207,7 @@ export default function Reader({
 				</p>
 			)}
 			<div className="absolute inset-0">
-				<div ref={viewer} className="size-full" />
+				<div ref={viewer} className="pointer-events-none size-full" />
 				<div className="absolute inset-0 z-10 grid grid-cols-[25%_50%_25%]">
 					<button
 						type="button"
