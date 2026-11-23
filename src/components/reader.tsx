@@ -2,8 +2,16 @@
 
 import { Button } from "@/components/ui/button";
 import { getProgress, saveProgress, type StoredBook } from "@/lib/books";
-import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import {
+	ArrowLeft01Icon,
+	BookOpen01Icon,
+	Moon02Icon,
+	Search01Icon,
+	Sun02Icon,
+	TextFontIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { cn } from "cn";
 import type { NavItem } from "epubjs/types/navigation";
 import type { Location } from "epubjs/types/rendition";
 import { motion, useReducedMotion } from "motion/react";
@@ -242,8 +250,10 @@ export default function Reader({
 					/>
 				</div>
 			</div>
-			<footer className="absolute inset-x-0 bottom-0 z-20 border-t border-border bg-card/95 px-4 pb-3 pt-2">
-				<div className="flex items-center gap-3">
+			<footer className="absolute inset-x-0 bottom-0 z-20 bg-card/95 px-4 py-2">
+				<div
+					className={cn("flex items-center gap-3", controlsVisible && " pb-2")}
+				>
 					<input
 						type="range"
 						min="0"
@@ -287,26 +297,60 @@ export default function Reader({
 					}}
 					className="overflow-hidden"
 				>
-					<div className="flex items-center justify-between gap-3 pt-2">
+					<div className="grid grid-cols-5 border-t border-border pt-2">
 						<Button
-							variant="outline"
-							isDisabled={!ready}
-							onPress={() => void navigate(() => rendition.current!.prev())}
+							variant="ghost"
+							size="sm"
+							className="h-14 flex-col gap-1 px-1"
+							isDisabled
+							aria-label="Search, coming soon"
 						>
-							Previous
+							<HugeiconsIcon icon={Search01Icon} className="size-5" />
+							<span className="text-xs">Search</span>
 						</Button>
-						<span
-							className="text-center text-xs text-muted-foreground"
-							aria-live="polite"
-						>
-							{page}
-						</span>
 						<Button
-							variant="outline"
-							isDisabled={!ready}
-							onPress={() => void navigate(() => rendition.current!.next())}
+							variant="ghost"
+							size="sm"
+							className="h-14 flex-col gap-1 px-1"
+							isDisabled
+							aria-label="Decrease text size, coming soon"
 						>
-							Next
+							<HugeiconsIcon icon={TextFontIcon} className="size-5" />
+							<span className="text-xs">Text −</span>
+						</Button>
+						<Button
+							variant="ghost"
+							size="sm"
+							className="h-14 flex-col gap-1 px-1"
+							isDisabled
+							aria-label="Increase text size, coming soon"
+						>
+							<HugeiconsIcon icon={TextFontIcon} className="size-5" />
+							<span className="text-xs">Text +</span>
+						</Button>
+						<Button
+							variant="ghost"
+							size="sm"
+							className="h-14 flex-col gap-1 px-1"
+							isDisabled
+							aria-label="Chapters, coming soon"
+						>
+							<HugeiconsIcon icon={BookOpen01Icon} className="size-5" />
+							<span className="text-xs">Chapters</span>
+						</Button>
+						<Button
+							variant="ghost"
+							size="sm"
+							className="h-14 flex-col gap-1 px-1"
+							isDisabled
+							aria-label="Theme, coming soon"
+						>
+							<HugeiconsIcon icon={Moon02Icon} className="size-5 dark:hidden" />
+							<HugeiconsIcon
+								icon={Sun02Icon}
+								className="hidden size-5 dark:block"
+							/>
+							<span className="text-xs">Theme</span>
 						</Button>
 					</div>
 				</motion.div>
