@@ -1,11 +1,13 @@
 # EPUB MVP plan
 
-## Starting point
+## Current status
 
-The repo already has Next.js 16, TypeScript, Tailwind, shadcn components, and a
-Git history. `app/page.tsx` is still the starter screen. There is no library,
-EPUB reader, local book storage, or PWA setup yet. Preserve the existing theme
-provider and the uncommitted `app/layout.tsx` work.
+The Next.js app now has a local EPUB library, epub.js reader, chapter and page
+navigation, saved CFI progress, text size and theme controls, a manifest, icons,
+and service-worker caching. The production build passes with `next build --webpack`.
+The app has not yet been exercised in a browser or on a phone in this session.
+The sample EPUB was moved out of `public/` into ignored `.local/epub/`, but an
+earlier Git commit still contains it.
 
 ## Product decision
 
@@ -18,32 +20,18 @@ few real EPUBs on mobile. Run it only in a client component. Save the imported
 file in IndexedDB and save its EPUB CFI progress in a separate record, so page
 turns do not rewrite the file. Use the existing UI components where they help.
 
-## Small commits, in order
+## Remaining work
 
-1. **App identity and library shell.** Replace the starter page and metadata.
-   Show a responsive empty library, an Add EPUB control, and a useful storage
-   warning. No decorative controls without behavior.
-2. **Local persistence.** Add a small IndexedDB layer for book files, metadata,
-   and per-book progress. Handle unavailable storage and quota errors. Keep
-   file reads and writes in the browser.
-3. **Import and library actions.** Validate `.epub` files, extract title and
-   author with epub.js, store the file, list imported books, and allow confirmed
-   deletion. Reject invalid or unsupported EPUBs without changing other books.
-4. **Reader.** Add a reader route and client-only epub.js rendering. Include
-   next/previous page, table of contents, loading and error states, and a clear
-   way back to the library. Keep book scripts disabled.
-5. **Resume and preferences.** Save the CFI after navigation and when leaving;
-   restore it on reopen, falling back to the beginning if invalid. Add text
-   size and light/dark reading themes, preserving location through changes.
-6. **Install and offline use.** Add a web manifest, icons, and a service worker
-   that caches the app shell and reader assets. Keep EPUBs in IndexedDB. Check
-   update behavior so a new deployment does not strand an installed reader.
-7. **Acceptance pass.** Check the full workflow on desktop and real iPhone and
-   Android devices. Fix only issues found in the MVP workflow.
-
-Each commit should be reviewable on its own and include a focused check for any
-nontrivial logic. Run the project build after each functional slice. Do not add
-a backend, auth, or a global state library for this phase.
+1. Test the complete import → read → close → reopen → resume workflow with the
+   local sample and at least one other DRM-free EPUB. Fix any EPUB compatibility
+   or layout issues found.
+2. Test PWA installation and offline reopening on desktop, iPhone, and Android.
+   Verify that the book and reader assets load after a fresh app restart.
+3. Review invalid import, duplicate import, storage quota, deletion, keyboard
+   focus, and narrow-screen controls. Fix any failures before release.
+4. If publishing the GitHub repository, remove the sample EPUB from repository
+   history if redistribution rights are absent. Its deletion from the current
+   tree does not erase earlier commits.
 
 ## Release check
 
