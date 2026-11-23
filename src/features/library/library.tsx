@@ -128,7 +128,7 @@ export default function Home() {
 				<>
 					{continuing.length > 0 && (
 						<section
-							className="mt-8"
+							className="mt-16"
 							aria-labelledby="continue-heading"
 						>
 							<h2
