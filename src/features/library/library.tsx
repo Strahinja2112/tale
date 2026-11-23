@@ -128,34 +128,33 @@ export default function Home() {
 				<>
 					{continuing.length > 0 && (
 						<section
-							className="mt-16 bg-card"
+							className="relative left-1/2 mt-16 w-screen -translate-x-1/2 bg-card"
 							aria-labelledby="continue-heading"
 						>
-							<h2
-								id="continue-heading"
-								className="mb-4 text-lg font-semibold"
-							>
-								Continue reading
-							</h2>
-							<ul className="flex gap-4 overflow-x-auto pb-2">
-								{continuing.map((book) => (
-									<BookTile
-										key={book.id}
-										book={book}
-										continued
-										onRead={() => router.push(`/read/${book.id}`)}
-										onRemove={() => void deleteBook(book)}
-									/>
-								))}
-							</ul>
+							<div className="mx-auto max-w-6xl px-5 py-5 sm:px-8 sm:py-6">
+								<h2
+									id="continue-heading"
+									className="mb-4 text-lg font-semibold"
+								>
+									Continue reading
+								</h2>
+								<ul className="flex gap-4 overflow-x-auto pb-2">
+									{continuing.map((book) => (
+										<BookTile
+											key={book.id}
+											book={book}
+											continued
+											onRead={() => router.push(`/read/${book.id}`)}
+											onRemove={() => void deleteBook(book)}
+										/>
+									))}
+								</ul>
+							</div>
 						</section>
 					)}
 					{remaining.length > 0 && (
 						<section className="mt-16" aria-labelledby="books-heading">
-							<h2
-								id="books-heading"
-								className="mb-4 text-lg font-semibold"
-							>
+							<h2 id="books-heading" className="mb-4 text-lg font-semibold">
 								Your books
 							</h2>
 							<ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
