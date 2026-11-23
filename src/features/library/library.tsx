@@ -151,7 +151,7 @@ export default function Home() {
 						</section>
 					)}
 					{remaining.length > 0 && (
-						<section className="mt-8" aria-labelledby="books-heading">
+						<section className="mt-16" aria-labelledby="books-heading">
 							<h2
 								id="books-heading"
 								className="mb-4 text-lg font-semibold"
