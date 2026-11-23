@@ -3,13 +3,15 @@
 import Reader from "@/components/reader";
 import { Button } from "@/components/ui/button";
 import BookTile from "@/features/library/components/book-tile";
-import { useLibrary } from "@/features/library/hooks/use-library";
 import type { StoredBook } from "@/lib/books";
+import { useLibrary } from "@/lib/hooks/use-library";
 import { cn } from "@/lib/utils";
 import {
 	Add01Icon,
+	BookHeadphonesIcon,
 	BookOpen01Icon,
 	Moon02Icon,
+	Search01Icon,
 	Sun02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -38,6 +40,8 @@ export default function Home() {
 	} = useLibrary();
 	const [active, setActive] = useState<StoredBook | null>(null);
 	const [headline, setHeadline] = useState<string | null>(null);
+	const [searchOpen, setSearchOpen] = useState(false);
+	const [query, setQuery] = useState("");
 	const input = useRef<HTMLInputElement>(null);
 
 	useEffect(() => {
@@ -76,8 +80,13 @@ export default function Home() {
 			/>
 		);
 
-	const continuing = books.filter((book) => progressIds.has(book.id));
-	const remaining = books.filter((book) => !progressIds.has(book.id));
+	const matches = books.filter((book) =>
+		`${book.title} ${book.author}`
+			.toLowerCase()
+			.includes(query.trim().toLowerCase()),
+	);
+	const continuing = matches.filter((book) => progressIds.has(book.id));
+	const remaining = matches.filter((book) => !progressIds.has(book.id));
 
 	return (
 		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pb-28 pt-7 sm:px-8 sm:pb-10">
@@ -116,7 +125,7 @@ export default function Home() {
 				>
 					{headline ?? headlines[0]}
 				</h1>
-				<div className="mt-8 grid grid-cols-2 rounded-2xl border border-border bg-card/50 p-1">
+				{/* <div className="mt-8 grid grid-cols-2 rounded-2xl border border-border bg-card/50 p-1">
 					<span className="flex min-h-11 items-center justify-center rounded-xl bg-primary text-sm font-medium text-primary-foreground">
 						Books
 					</span>
@@ -136,7 +145,7 @@ export default function Home() {
 							onChange={(event) => void handleImport(event.target.files?.[0])}
 						/>
 					</label>
-				</div>
+				</div> */}
 			</header>
 			<p
 				role="status"
@@ -145,6 +154,17 @@ export default function Home() {
 			>
 				{message}
 			</p>
+			{searchOpen && (
+				<input
+					autoFocus
+					type="search"
+					value={query}
+					onChange={(event) => setQuery(event.target.value)}
+					placeholder="Search books"
+					aria-label="Search books"
+					className="mt-4 h-12 rounded-xl border border-border bg-card px-4 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+				/>
+			)}
 			{loading ? (
 				<p className="mt-8 text-muted-foreground">Opening your library…</p>
 			) : books.length ? (
@@ -210,21 +230,36 @@ export default function Home() {
 				className="fixed inset-x-0 bottom-0 rounded-t-2xl z-40 bg-linear-to-b from-transparent backdrop-blur-[2px] via-background to-background px-5 pb-4 pt-3 sm:hidden"
 			>
 				<div className="mx-auto flex max-w-sm items-center justify-around">
-					<span
+					<button
+						type="button"
 						aria-current="page"
-						className="flex min-h-11 flex-col items-center justify-center gap-1 px-3 text-xs text-primary"
+						onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-primary transition-colors hover:bg-accent/70 focus-visible:outline-2 focus-visible:outline-ring"
 					>
 						<HugeiconsIcon
 							icon={BookOpen01Icon}
 							strokeWidth={1.7}
 							className="size-5"
 						/>
-						Library
-					</span>
+						Read
+					</button>
+					<button
+						type="button"
+						disabled
+						aria-label="Listen, audio books coming soon"
+						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-muted-foreground opacity-60"
+					>
+						<HugeiconsIcon
+							icon={BookHeadphonesIcon}
+							strokeWidth={1.7}
+							className="size-5"
+						/>
+						Listen
+					</button>
 					<button
 						type="button"
 						onClick={() => input.current?.click()}
-						className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl px-3 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
 					>
 						<HugeiconsIcon
 							icon={Add01Icon}
@@ -235,17 +270,16 @@ export default function Home() {
 					</button>
 					<button
 						type="button"
-						onClick={() =>
-							setTheme(resolvedTheme === "dark" ? "light" : "dark")
-						}
-						className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl px-3 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+						onClick={() => setSearchOpen((open) => !open)}
+						aria-expanded={searchOpen}
+						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
 					>
 						<HugeiconsIcon
-							icon={resolvedTheme === "dark" ? Sun02Icon : Moon02Icon}
+							icon={Search01Icon}
 							strokeWidth={1.7}
 							className="size-5"
 						/>
-						Theme
+						Search
 					</button>
 				</div>
 			</nav>
