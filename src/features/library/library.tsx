@@ -14,15 +14,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTheme } from "next-themes";
-import { useEffect, useRef, useState } from "react";
-
-const headlines = [
-	"Your own little bookshelf.",
-	"A quiet corner for your books.",
-	"Your books, right where you left them.",
-	"The stories you keep close.",
-	"A shelf for stories you love.",
-];
+import { useRef, useState } from "react";
 
 export default function Home() {
 	const { resolvedTheme, setTheme } = useTheme();
@@ -37,16 +29,7 @@ export default function Home() {
 		removeBook,
 	} = useLibrary();
 	const [active, setActive] = useState<StoredBook | null>(null);
-	const [headline, setHeadline] = useState(headlines[0]);
 	const input = useRef<HTMLInputElement>(null);
-
-	useEffect(() => {
-		// Pick after hydration so the server and first client render agree.
-		const frame = requestAnimationFrame(() => {
-			setHeadline(headlines[Math.floor(Math.random() * headlines.length)]);
-		});
-		return () => cancelAnimationFrame(frame);
-	}, []);
 
 	async function handleImport(file?: File) {
 		try {
@@ -110,7 +93,7 @@ export default function Home() {
 					</Button>
 				</div>
 				<h1 className="mt-8 max-w-[13ch] font-serif text-[clamp(2.75rem,10vw,5rem)] leading-[1.05] tracking-[-0.035em]">
-					{headline}
+					Your own little bookshelf.
 				</h1>
 				<div className="mt-8 grid grid-cols-2 rounded-2xl border border-border bg-card/50 p-1">
 					<span className="flex min-h-11 items-center justify-center rounded-xl bg-primary text-sm font-medium text-primary-foreground">
