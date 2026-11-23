@@ -40,6 +40,12 @@ export async function listBooks(): Promise<StoredBook[]> {
   } finally { db.close(); }
 }
 
+export async function getBook(id: string): Promise<StoredBook | undefined> {
+  const db = await database();
+  try { return await request<StoredBook | undefined>(db.transaction(BOOKS).objectStore(BOOKS).get(id)); }
+  finally { db.close(); }
+}
+
 export async function addBook(file: File, title: string, author?: string, cover?: Blob | null): Promise<void> {
   const db = await database();
   try {

@@ -1,6 +1,5 @@
 "use client";
 
-import Reader from "@/components/reader";
 import { Button } from "@/components/ui/button";
 import BookTile from "@/features/library/components/book-tile";
 import type { StoredBook } from "@/lib/books";
@@ -10,13 +9,11 @@ import {
 	Add01Icon,
 	BookHeadphonesIcon,
 	BookOpen01Icon,
-	Moon02Icon,
 	Search01Icon,
-	Sun02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
-import { useTheme } from "next-themes";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const headlines = [
@@ -28,19 +25,10 @@ const headlines = [
 ];
 
 export default function Home() {
-	const { resolvedTheme, setTheme } = useTheme();
+	const router = useRouter();
 	const reducedMotion = useReducedMotion();
-	const {
-		books,
-		progressIds,
-		loading,
-		busy,
-		message,
-		refresh,
-		importBook,
-		removeBook,
-	} = useLibrary();
-	const [active, setActive] = useState<StoredBook | null>(null);
+	const { books, progressIds, loading, busy, message, importBook, removeBook } =
+		useLibrary();
 	const [headline, setHeadline] = useState<string | null>(null);
 	const [searchOpen, setSearchOpen] = useState(false);
 	const [query, setQuery] = useState("");
@@ -71,17 +59,6 @@ export default function Home() {
 		await removeBook(book.id);
 	}
 
-	if (active)
-		return (
-			<Reader
-				book={active}
-				onClose={() => {
-					setActive(null);
-					void refresh();
-				}}
-			/>
-		);
-
 	const matches = books.filter((book) =>
 		`${book.title} ${book.author}`
 			.toLowerCase()
@@ -91,34 +68,8 @@ export default function Home() {
 	const remaining = matches.filter((book) => !progressIds.has(book.id));
 
 	return (
-		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pb-28 pt-7 sm:px-8 sm:pb-10">
+		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pb-28 sm:px-8 sm:pb-10">
 			<header>
-				<div className="flex items-center justify-between">
-					<span
-						className="flex size-10 items-center justify-center rounded-full bg-accent font-serif text-xl text-accent-foreground"
-						aria-label="Tale"
-					>
-						SP
-					</span>
-					<Button
-						variant="ghost"
-						size="icon"
-						aria-label={
-							resolvedTheme === "dark"
-								? "Switch to light mode"
-								: "Switch to dark mode"
-						}
-						onPress={() =>
-							setTheme(resolvedTheme === "dark" ? "light" : "dark")
-						}
-					>
-						<HugeiconsIcon
-							icon={resolvedTheme === "dark" ? Sun02Icon : Moon02Icon}
-							strokeWidth={1.7}
-							className="size-5"
-						/>
-					</Button>
-				</div>
 				<motion.h1
 					className={cn(
 						"mt-8 max-w-[13ch] font-serif text-[clamp(2.75rem,10vw,5rem)] leading-[1.05] tracking-[-0.035em]",
@@ -199,7 +150,7 @@ export default function Home() {
 										key={book.id}
 										book={book}
 										continued
-										onRead={() => setActive(book)}
+										onRead={() => router.push(`/read/${book.id}`)}
 										onRemove={() => void deleteBook(book)}
 									/>
 								))}
@@ -219,7 +170,7 @@ export default function Home() {
 									<BookTile
 										key={book.id}
 										book={book}
-										onRead={() => setActive(book)}
+										onRead={() => router.push(`/read/${book.id}`)}
 										onRemove={() => void deleteBook(book)}
 									/>
 								))}
