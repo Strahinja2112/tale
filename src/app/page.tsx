@@ -1,7 +1,9 @@
 "use client";
 
 import Reader from "@/components/reader";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { Moon02Icon, Sun02Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import {
 	addBook,
 	listBooks,
@@ -12,6 +14,7 @@ import {
 } from "@/lib/books";
 import { readEpubMetadata } from "@/lib/epub-metadata";
 import { cn } from "@/lib/utils";
+import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
 function BookCover({ book, compact = false }: { book: StoredBook; compact?: boolean }) {
@@ -76,6 +79,7 @@ function BookTile({
 }
 
 export default function Home() {
+	const { resolvedTheme, setTheme } = useTheme();
 	const [books, setBooks] = useState<StoredBook[]>([]);
 	const [progressIds, setProgressIds] = useState<Set<IDBValidKey>>(new Set());
 	const [loading, setLoading] = useState(true);
@@ -198,24 +202,27 @@ export default function Home() {
 	const remaining = books.filter((book) => !progressIds.has(book.id));
 
 	return (
-		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 py-10 sm:px-8">
-			<header className="flex flex-wrap items-center justify-between gap-5 border-b pb-8">
-				<div>
-					<p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-						Tale
-					</p>
-					<h1 className="mt-2 font-serif text-4xl tracking-tight sm:text-5xl">
-						Your library
-					</h1>
-					<p className="mt-3 text-muted-foreground">
-						A quiet place for the books you bring.
-					</p>
+		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pb-10 pt-7 sm:px-8">
+			<header>
+				<div className="flex items-center justify-between">
+					<span className="flex size-10 items-center justify-center rounded-full bg-accent font-serif text-xl text-accent-foreground" aria-label="Tale">T</span>
+					<Button
+						variant="ghost"
+						size="icon"
+						aria-label={resolvedTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+						onPress={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+					>
+						<HugeiconsIcon icon={resolvedTheme === "dark" ? Sun02Icon : Moon02Icon} strokeWidth={1.7} className="size-5" />
+					</Button>
 				</div>
-				<div className="flex items-center gap-2">
+				<h1 className="mt-8 max-w-[13ch] font-serif text-[clamp(2.75rem,10vw,5rem)] leading-[1.05] tracking-[-0.035em]">
+					Make your<br />E-Bookshelf!
+				</h1>
+				<div className="mt-8 grid grid-cols-2 rounded-2xl border border-border bg-card/50 p-1">
+					<span className="flex min-h-11 items-center justify-center rounded-xl bg-primary text-sm font-medium text-primary-foreground">Books</span>
 					<label
 						className={cn(
-							buttonVariants({ size: "lg" }),
-							"cursor-pointer focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
+							"flex min-h-11 cursor-pointer items-center justify-center rounded-xl text-sm font-medium text-foreground hover:bg-accent focus-within:ring-[3px] focus-within:ring-ring/50",
 							busy && "pointer-events-none opacity-50",
 						)}
 					>
@@ -234,7 +241,7 @@ export default function Home() {
 			<p
 				role="status"
 				aria-live="polite"
-				className="mt-5 min-h-6 text-sm text-muted-foreground"
+				className="mt-4 text-sm text-muted-foreground empty:hidden"
 			>
 				{message}
 			</p>
@@ -272,7 +279,7 @@ export default function Home() {
 					<Button onPress={() => input.current?.click()} className="mt-6">Add EPUB</Button>
 				</section>
 			)}
-			<p className="mt-auto pt-12 text-sm text-muted-foreground">
+			<p className="mt-10 text-xs text-muted-foreground">
 				Books stay on this device. Keep your original files: browser data can be
 				cleared.
 			</p>
