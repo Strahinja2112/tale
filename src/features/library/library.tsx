@@ -269,7 +269,7 @@ export default function Home() {
 			)}
 			<nav
 				aria-label="Library actions"
-				className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-5 pb-4 pt-3 sm:hidden"
+				className="fixed inset-x-0 bottom-0 rounded-t-2xl z-40 bg-linear-to-b from-transparent to-background px-5 pb-4 pt-3 sm:hidden"
 			>
 				<div className="mx-auto flex max-w-sm items-center justify-around">
 					<span
