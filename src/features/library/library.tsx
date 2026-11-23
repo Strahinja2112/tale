@@ -15,6 +15,7 @@ import {
 	Sun02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
@@ -28,6 +29,7 @@ const headlines = [
 
 export default function Home() {
 	const { resolvedTheme, setTheme } = useTheme();
+	const reducedMotion = useReducedMotion();
 	const {
 		books,
 		progressIds,
@@ -117,14 +119,27 @@ export default function Home() {
 						/>
 					</Button>
 				</div>
-				<h1
+				<motion.h1
 					className={cn(
 						"mt-8 max-w-[13ch] font-serif text-[clamp(2.75rem,10vw,5rem)] leading-[1.05] tracking-[-0.035em]",
 						!headline && "invisible",
 					)}
+					initial={false}
+					animate={{
+						opacity: headline ? 1 : 0,
+						filter: headline || reducedMotion ? "blur(0px)" : "blur(6px)",
+						transform:
+							headline || reducedMotion
+								? "translateY(0px)"
+								: "translateY(12px)",
+					}}
+					transition={{
+						duration: reducedMotion ? 0.15 : 0.6,
+						ease: [0.23, 1, 0.32, 1],
+					}}
 				>
 					{headline ?? headlines[0]}
-				</h1>
+				</motion.h1>
 				{/* <div className="mt-8 grid grid-cols-2 rounded-2xl border border-border bg-card/50 p-1">
 					<span className="flex min-h-11 items-center justify-center rounded-xl bg-primary text-sm font-medium text-primary-foreground">
 						Books
