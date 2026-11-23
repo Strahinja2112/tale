@@ -180,9 +180,7 @@ export default function Home() {
 					className="mt-4 h-12 rounded-xl border border-border bg-card px-4 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 				/>
 			)}
-			{loading ? (
-				<p className="mt-8 text-muted-foreground">Opening your library…</p>
-			) : books.length ? (
+			{loading ? null : books.length ? (
 				<>
 					{continuing.length > 0 && (
 						<section
