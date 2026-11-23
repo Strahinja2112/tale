@@ -42,13 +42,13 @@ function BookCover({
 	return (
 		<div
 			className={cn(
-				"flex w-full items-center justify-center overflow-hidden rounded-2xl bg-muted text-center font-serif text-xl text-foreground",
+				"flex w-full items-center justify-center overflow-hidden rounded-lg bg-muted text-center font-serif text-xl text-foreground",
 				compact ? "aspect-[3/4]" : "aspect-[2/3]",
 				!url && "p-4",
 			)}
 		>
 			{url ? (
-				<img src={url} alt="" className="h-full w-full object-contain" />
+				<img src={url} alt="" className="h-full w-full object-cover" />
 			) : (
 				book.title
 			)}
@@ -75,8 +75,8 @@ function BookTile({
 				aria-label={`${continued ? "Continue" : "Read"} ${book.title}`}
 				className="group block w-full rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 			>
-				<BookCover book={book} compact={continued} />
-				<span
+				<BookCover book={book} compact={false} />
+				{/* <span
 					className={cn(
 						"mt-3 line-clamp-2 break-words leading-snug group-hover:underline",
 						continued ? "text-sm font-medium" : "font-serif text-lg",
@@ -96,15 +96,8 @@ function BookTile({
 					<span className="mt-2 block text-sm font-medium text-primary">
 						Read book
 					</span>
-				)}
+				)} */}
 			</button>
-			<Button
-				variant="ghost"
-				onPress={onRemove}
-				className="-ml-4 text-muted-foreground hover:text-destructive"
-			>
-				Remove
-			</Button>
 		</li>
 	);
 }
@@ -353,10 +346,6 @@ export default function Home() {
 					</Button>
 				</section>
 			)}
-			<p className="mt-10 text-xs text-muted-foreground">
-				Books stay on this device. Keep your original files: browser data can be
-				cleared.
-			</p>
 			<nav
 				aria-label="Library actions"
 				className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-5 pb-4 pt-3 sm:hidden"
