@@ -26,7 +26,7 @@ function BookCover({ book }: { book: StoredBook }) {
 		return () => URL.revokeObjectURL(objectUrl);
 	}, [book.cover]);
 	return (
-		<div className="flex h-44 items-center justify-center overflow-hidden rounded-lg bg-muted px-5 text-center font-serif text-xl text-foreground">
+		<div className="flex h-44 items-center justify-center overflow-hidden rounded-xl bg-muted px-5 text-center font-serif text-xl text-foreground">
 			{url ? (
 				<img src={url} alt="" className="h-full w-full object-contain" />
 			) : (
@@ -193,7 +193,7 @@ export default function Home() {
 					{books.map((book) => (
 						<li
 							key={book.id}
-							className="rounded-2xl border bg-card p-5 shadow-sm"
+							className="rounded-xl border border-border bg-card p-5"
 						>
 							<BookCover book={book} />
 							<h2 className="mt-5 break-words font-serif text-xl">
@@ -217,7 +217,7 @@ export default function Home() {
 					))}
 				</ul>
 			) : (
-				<section className="mt-8 rounded-2xl border border-dashed px-6 py-16 text-center">
+			<section className="mt-8 rounded-xl border border-dashed border-border px-6 py-16 text-center">
 					<h2 className="font-serif text-2xl">Your shelf is ready.</h2>
 					<p className="mt-3 text-muted-foreground">
 						Add an EPUB to start your collection.

@@ -150,7 +150,7 @@ export default function Reader({
 			aria-label={`Reading ${stored.title}`}
 			className="fixed inset-0 z-50 flex flex-col bg-card text-card-foreground"
 		>
-			<header className="flex flex-wrap items-center gap-2 border-b border-current/15 px-3 py-2">
+			<header className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
 				<Button variant="outline" onPress={onClose}>
 					Library
 				</Button>
@@ -208,7 +208,7 @@ export default function Reader({
 				</p>
 			)}
 			<div ref={viewer} className="min-h-0 flex-1" />
-			<footer className="flex items-center justify-between gap-3 border-t border-current/15 px-3 py-2">
+			<footer className="flex items-center justify-between gap-3 border-t border-border px-3 py-2">
 				<Button
 					variant="outline"
 					isDisabled={!ready}
