@@ -1,6 +1,7 @@
 "use client";
 
 import Reader from "@/components/reader";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
 	addBook,
 	listBooks,
@@ -9,6 +10,7 @@ import {
 	type StoredBook,
 } from "@/lib/books";
 import { readEpubMetadata } from "@/lib/epub-metadata";
+import { cn } from "@/lib/utils";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
@@ -160,7 +162,13 @@ export default function Home() {
 					</p>
 				</div>
 				<div className="flex items-center gap-2">
-					<label className="inline-flex min-h-11 cursor-pointer items-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:opacity-85">
+					<label
+						className={cn(
+							buttonVariants({ size: "lg" }),
+							"cursor-pointer focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
+							busy && "pointer-events-none opacity-50",
+						)}
+					>
 						{busy ? "Adding…" : "Add EPUB"}
 						<input
 							ref={input}
@@ -195,20 +203,15 @@ export default function Home() {
 								{book.author || "Unknown author"}
 							</p>
 							<div className="mt-5 flex gap-2">
-								<button
-									type="button"
-									onClick={() => setActive(book)}
-									className="min-h-11 rounded-lg bg-primary px-4 text-sm text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring"
-								>
+								<Button onPress={() => setActive(book)}>
 									Read
-								</button>
-								<button
-									type="button"
-									onClick={() => void deleteBook(book)}
-									className="min-h-11 rounded-lg border border-primary/70 px-4 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+								</Button>
+								<Button
+									variant="destructive"
+									onPress={() => void deleteBook(book)}
 								>
 									Remove
-								</button>
+								</Button>
 							</div>
 						</li>
 					))}
