@@ -9,6 +9,7 @@ import {
 	type StoredBook,
 } from "@/lib/books";
 import { readEpubMetadata } from "@/lib/epub-metadata";
+import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 
 export function useLibrary() {
@@ -16,7 +17,6 @@ export function useLibrary() {
 	const [progressIds, setProgressIds] = useState<Set<IDBValidKey>>(new Set());
 	const [loading, setLoading] = useState(true);
 	const [busy, setBusy] = useState(false);
-	const [message, setMessage] = useState("");
 	const coverJobs = useRef(new Set<string>());
 
 	async function refresh() {
@@ -28,7 +28,7 @@ export function useLibrary() {
 			setBooks(storedBooks);
 			setProgressIds(new Set(savedIds));
 		} catch (error) {
-			setMessage(
+			toast.error(
 				error instanceof Error ? error.message : "Could not open your library.",
 			);
 		} finally {
@@ -67,7 +67,6 @@ export function useLibrary() {
 	async function importBook(file?: File) {
 		if (!file) return;
 		setBusy(true);
-		setMessage("");
 		try {
 			if (!file.name.toLowerCase().endsWith(".epub") || file.size < 4)
 				throw new Error("Choose an EPUB file.");
@@ -88,10 +87,12 @@ export function useLibrary() {
 				metadata.cover,
 			);
 			await refresh();
-			setMessage(`Added ${file.name}.`);
+			toast.success(
+				`Added ${metadata.title || file.name.replace(/\.epub$/i, "")}.`,
+			);
 			void navigator.storage?.persist?.().catch(() => {});
 		} catch (error) {
-			setMessage(
+			toast.error(
 				error instanceof Error ? error.message : "Could not import this EPUB.",
 			);
 		} finally {
@@ -103,12 +104,13 @@ export function useLibrary() {
 		try {
 			await removeStoredBook(id);
 			await refresh();
+			toast.success("Book removed.");
 		} catch (error) {
-			setMessage(
+			toast.error(
 				error instanceof Error ? error.message : "Could not remove this book.",
 			);
 		}
 	}
 
-	return { books, progressIds, loading, busy, message, refresh, importBook, removeBook };
+	return { books, progressIds, loading, busy, refresh, importBook, removeBook };
 }

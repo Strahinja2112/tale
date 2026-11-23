@@ -54,7 +54,7 @@ export default function Home() {
 	const router = useRouter();
 	const { fileInput, searchOpen } = useAppShell();
 	const reducedMotion = useReducedMotion();
-	const { books, progressIds, loading, busy, message, importBook, removeBook } =
+	const { books, progressIds, loading, busy, importBook, removeBook } =
 		useLibrary();
 	const [headline, setHeadline] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
@@ -143,24 +143,6 @@ export default function Home() {
 					onChange={(event) => void handleImport(event.target.files?.[0])}
 				/>
 			</header>
-			<p
-				role="status"
-				aria-live="polite"
-				className="mt-4 text-sm text-muted-foreground empty:hidden"
-			>
-				{message}
-			</p>
-			{searchOpen && (
-				<input
-					autoFocus
-					type="search"
-					value={query}
-					onChange={(event) => setQuery(event.target.value)}
-					placeholder="Search books"
-					aria-label="Search books"
-					className="mt-4 h-12 rounded-xl border border-border bg-card px-4 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-				/>
-			)}
 			{loading ? null : books.length ? (
 				<>
 					{continuing.length > 0 && (
