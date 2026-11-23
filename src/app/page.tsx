@@ -5,13 +5,13 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import {
 	addBook,
 	listBooks,
+	listProgressIds,
 	removeBook,
 	saveCover,
 	type StoredBook,
 } from "@/lib/books";
 import { readEpubMetadata } from "@/lib/epub-metadata";
 import { cn } from "@/lib/utils";
-import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
 function BookCover({ book }: { book: StoredBook }) {
@@ -26,7 +26,7 @@ function BookCover({ book }: { book: StoredBook }) {
 		return () => URL.revokeObjectURL(objectUrl);
 	}, [book.cover]);
 	return (
-		<div className="flex h-44 items-center justify-center overflow-hidden rounded-xl bg-muted px-5 text-center font-serif text-xl text-foreground">
+		<div className="flex aspect-[2/3] w-full items-center justify-center overflow-hidden rounded-xl bg-muted p-4 text-center font-serif text-xl text-foreground">
 			{url ? (
 				<img src={url} alt="" className="h-full w-full object-contain" />
 			) : (
@@ -36,9 +36,51 @@ function BookCover({ book }: { book: StoredBook }) {
 	);
 }
 
+function BookTile({
+	book,
+	onRead,
+	onRemove,
+	continued = false,
+}: {
+	book: StoredBook;
+	onRead: () => void;
+	onRemove: () => void;
+	continued?: boolean;
+}) {
+	return (
+		<li className={continued ? "w-36 shrink-0 sm:w-40" : "min-w-0"}>
+			<button
+				type="button"
+				onClick={onRead}
+				aria-label={`${continued ? "Continue" : "Read"} ${book.title}`}
+				className="group block w-full rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+			>
+				<BookCover book={book} />
+				<span className="mt-3 line-clamp-2 break-words font-serif text-lg leading-snug group-hover:underline">
+					{book.title}
+				</span>
+				<span className="mt-1 block truncate text-sm text-muted-foreground">
+					{book.author || "Unknown author"}
+				</span>
+				<span className="mt-2 block text-sm font-medium text-primary">
+					{continued ? "Continue reading" : "Read book"}
+				</span>
+			</button>
+			<Button
+				variant="ghost"
+				onPress={onRemove}
+				className="-ml-4 mt-1 text-muted-foreground hover:text-destructive"
+			>
+				Remove
+			</Button>
+		</li>
+	);
+}
+
 export default function Home() {
-	const { resolvedTheme, setTheme } = useTheme();
 	const [books, setBooks] = useState<StoredBook[]>([]);
+	const [progressIds, setProgressIds] = useState<Set<IDBValidKey>>(new Set());
+	const [loading, setLoading] = useState(true);
 	const [active, setActive] = useState<StoredBook | null>(null);
 	const [busy, setBusy] = useState(false);
 	const [message, setMessage] = useState("");
@@ -47,11 +89,18 @@ export default function Home() {
 
 	async function refresh() {
 		try {
-			setBooks(await listBooks());
+			const [storedBooks, savedIds] = await Promise.all([
+				listBooks(),
+				listProgressIds(),
+			]);
+			setBooks(storedBooks);
+			setProgressIds(new Set(savedIds));
 		} catch (error) {
 			setMessage(
 				error instanceof Error ? error.message : "Could not open your library.",
 			);
+		} finally {
+			setLoading(false);
 		}
 	}
 
@@ -147,6 +196,9 @@ export default function Home() {
 			/>
 		);
 
+	const continuing = books.filter((book) => progressIds.has(book.id));
+	const remaining = books.filter((book) => !progressIds.has(book.id));
+
 	return (
 		<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 py-10 sm:px-8">
 			<header className="flex flex-wrap items-center justify-between gap-5 border-b pb-8">
@@ -188,40 +240,38 @@ export default function Home() {
 			>
 				{message}
 			</p>
-			{books.length ? (
-				<ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					{books.map((book) => (
-						<li
-							key={book.id}
-							className="rounded-xl border border-border bg-card p-5"
-						>
-							<BookCover book={book} />
-							<h2 className="mt-5 break-words font-serif text-xl">
-								{book.title}
-							</h2>
-							<p className="mt-1 text-sm text-muted-foreground">
-								{book.author || "Unknown author"}
-							</p>
-							<div className="mt-5 flex gap-2">
-								<Button onPress={() => setActive(book)}>
-									Read
-								</Button>
-								<Button
-									variant="destructive"
-									onPress={() => void deleteBook(book)}
-								>
-									Remove
-								</Button>
-							</div>
-						</li>
-					))}
-				</ul>
+			{loading ? (
+				<p className="mt-8 text-muted-foreground">Opening your library…</p>
+			) : books.length ? (
+				<>
+					{continuing.length > 0 && (
+						<section className="mt-8 rounded-2xl bg-card p-5 sm:p-7" aria-labelledby="continue-heading">
+							<h2 id="continue-heading" className="mb-5 font-serif text-2xl">Continue reading</h2>
+							<ul className="flex gap-5 overflow-x-auto pb-2">
+								{continuing.map((book) => (
+									<BookTile key={book.id} book={book} continued onRead={() => setActive(book)} onRemove={() => void deleteBook(book)} />
+								))}
+							</ul>
+						</section>
+					)}
+					{remaining.length > 0 && (
+						<section className="mt-10" aria-labelledby="books-heading">
+							<h2 id="books-heading" className="mb-5 font-serif text-2xl">Your books</h2>
+							<ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
+								{remaining.map((book) => (
+									<BookTile key={book.id} book={book} onRead={() => setActive(book)} onRemove={() => void deleteBook(book)} />
+								))}
+							</ul>
+						</section>
+					)}
+				</>
 			) : (
 			<section className="mt-8 rounded-xl border border-dashed border-border px-6 py-16 text-center">
 					<h2 className="font-serif text-2xl">Your shelf is ready.</h2>
 					<p className="mt-3 text-muted-foreground">
 						Add an EPUB to start your collection.
 					</p>
+					<Button onPress={() => input.current?.click()} className="mt-6">Add EPUB</Button>
 				</section>
 			)}
 			<p className="mt-auto pt-12 text-sm text-muted-foreground">
