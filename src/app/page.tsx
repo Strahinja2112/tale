@@ -2,7 +2,12 @@
 
 import Reader from "@/components/reader";
 import { Button } from "@/components/ui/button";
-import { Moon02Icon, Sun02Icon } from "@hugeicons/core-free-icons";
+import {
+	Add01Icon,
+	BookOpen01Icon,
+	Moon02Icon,
+	Sun02Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
 	addBook,
@@ -202,7 +207,7 @@ export default function Home() {
 	const remaining = books.filter((book) => !progressIds.has(book.id));
 
 	return (
-		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pb-10 pt-7 sm:px-8">
+		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pb-28 pt-7 sm:px-8 sm:pb-10">
 			<header>
 				<div className="flex items-center justify-between">
 					<span className="flex size-10 items-center justify-center rounded-full bg-accent font-serif text-xl text-accent-foreground" aria-label="Tale">T</span>
@@ -283,6 +288,48 @@ export default function Home() {
 				Books stay on this device. Keep your original files: browser data can be
 				cleared.
 			</p>
+			<nav
+				aria-label="Library actions"
+				className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-5 pb-4 pt-3 sm:hidden"
+			>
+				<div className="mx-auto flex max-w-sm items-center justify-around">
+					<span
+						aria-current="page"
+						className="flex min-h-11 flex-col items-center justify-center gap-1 px-3 text-xs text-primary"
+					>
+						<HugeiconsIcon
+							icon={BookOpen01Icon}
+							strokeWidth={1.7}
+							className="size-5"
+						/>
+						Library
+					</span>
+					<button
+						type="button"
+						onClick={() => input.current?.click()}
+						className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl px-3 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+					>
+						<HugeiconsIcon
+							icon={Add01Icon}
+							strokeWidth={1.7}
+							className="size-5"
+						/>
+						Add book
+					</button>
+					<button
+						type="button"
+						onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+						className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl px-3 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+					>
+						<HugeiconsIcon
+							icon={resolvedTheme === "dark" ? Sun02Icon : Moon02Icon}
+							strokeWidth={1.7}
+							className="size-5"
+						/>
+						Theme
+					</button>
+				</div>
+			</nav>
 		</main>
 	);
 }
