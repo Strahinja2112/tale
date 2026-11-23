@@ -262,7 +262,7 @@ export default function Home() {
 					</Button>
 				</div>
 				<h1 className="mt-8 max-w-[13ch] font-serif text-[clamp(2.75rem,10vw,5rem)] leading-[1.05] tracking-[-0.035em]">
-					Make your E-Bookshelf!
+					Your own little bookshelf.
 				</h1>
 				<div className="mt-8 grid grid-cols-2 rounded-2xl border border-border bg-card/50 p-1">
 					<span className="flex min-h-11 items-center justify-center rounded-xl bg-primary text-sm font-medium text-primary-foreground">
