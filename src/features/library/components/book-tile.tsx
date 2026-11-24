@@ -41,10 +41,12 @@ export default function BookTile({
 			<Drawer open={settingsOpen} onOpenChange={setSettingsOpen}>
 				<button
 					type="button"
-					onPointerDown={() => {
+					onPointerDown={(event) => {
 						longPressed.current = false;
+						const touch = event.pointerType !== "mouse";
 						pressTimer.current = setTimeout(() => {
 							longPressed.current = true;
+							if (touch) navigator.vibrate?.(20);
 							setSettingsOpen(true);
 						}, 500);
 					}}
