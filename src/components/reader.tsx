@@ -41,7 +41,6 @@ export default function Reader({ book: stored, onClose }: Props) {
 	const [controlsVisible, setControlsVisible] = useState(true);
 	const reducedMotion = useReducedMotion();
 	const [error, setError] = useState("");
-	const [page, setPage] = useState("");
 	const [progress, setProgress] = useState(0);
 	const [totalPages, setTotalPages] = useState(0);
 	const [chapter, setChapter] = useState("");
@@ -89,9 +88,6 @@ export default function Reader({ book: stored, onClose }: Props) {
 						lastPercentage.current = source.locations.percentageFromCfi(cfi) * 100;
 						setProgress(lastPercentage.current);
 					}
-					setPage(
-						`Page ${location.start.displayed.page} of ${location.start.displayed.total}`,
-					);
 					const href = location.start.href.split("#")[0];
 					const findChapter = (items: NavItem[]): string => {
 						for (const item of items) {
@@ -273,40 +269,41 @@ export default function Reader({ book: stored, onClose }: Props) {
 				</div>
 			</div>
 			<footer className="absolute inset-x-0 bottom-0 z-20 bg-card/95 px-4 py-2">
-				<div
-					className={cn("flex items-center gap-3", controlsVisible && " pb-2")}
-				>
-					<input
-						type="range"
-						min="0"
-						max="100"
-						step="0.1"
-						value={progress}
-						disabled={!ready || !totalPages}
-						aria-label="Book progress"
-						onChange={(event) => {
-							const percentage = Number(event.target.value);
-							setProgress(percentage);
-							void navigate(() =>
-								rendition.current!.display(
-									epub.current!.locations.cfiFromPercentage(percentage / 100),
-								),
-							);
-						}}
-						className="min-w-0 flex-1 cursor-pointer accent-primary disabled:cursor-default"
-					/>
+				{totalPages > 0 && (
 					<div
-						className="flex shrink-0 items-center gap-2 text-xs tabular-nums text-muted-foreground"
-						aria-live="polite"
+						className={cn(
+							"flex items-center gap-3",
+							controlsVisible && " pb-2",
+						)}
 					>
-						<span>
-							{totalPages
-								? `${Math.min(totalPages, Math.floor((progress / 100) * totalPages) + 1)} / ${totalPages}`
-								: page}
-						</span>
-						<span>{Math.round(progress)}%</span>
+						<input
+							type="range"
+							min="0"
+							max="100"
+							step="0.1"
+							value={progress}
+							disabled={!ready || !totalPages}
+							aria-label="Book progress"
+							onChange={(event) => {
+								const percentage = Number(event.target.value);
+								setProgress(percentage);
+								void navigate(() =>
+									rendition.current!.display(
+										epub.current!.locations.cfiFromPercentage(percentage / 100),
+									),
+								);
+							}}
+							className="min-w-0 flex-1 cursor-pointer accent-primary disabled:cursor-default"
+						/>
+						<div
+							className="flex shrink-0 items-center gap-2 text-xs tabular-nums text-muted-foreground"
+							aria-live="polite"
+						>
+							<span>{`${Math.min(totalPages, Math.floor((progress / 100) * totalPages) + 1)} / ${totalPages}`}</span>
+							<span>{Math.round(progress)}%</span>
+						</div>
 					</div>
-				</div>
+				)}
 				<motion.div
 					initial={false}
 					animate={{
