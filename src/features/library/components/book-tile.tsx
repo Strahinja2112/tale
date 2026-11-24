@@ -37,7 +37,12 @@ export default function BookTile({
 	}
 
 	return (
-		<li className={continued ? "w-40 shrink-0 sm:w-48 lg:w-52" : "min-w-0"}>
+		<li
+			className={cn(
+				"select-none **:select-none",
+				continued ? "w-40 shrink-0 sm:w-48 lg:w-52" : "min-w-0",
+			)}
+		>
 			<Drawer open={settingsOpen} onOpenChange={setSettingsOpen}>
 				<button
 					type="button"
