@@ -54,7 +54,7 @@ export default function Home() {
 	const router = useRouter();
 	const { fileInput } = useAppShell();
 	const reducedMotion = useReducedMotion();
-	const { books, progress, loading, busy, importBook, removeBook } =
+	const { books, progress, loading, busy, importBook, removeBook, deleteProgress } =
 		useLibrary();
 	const [headline, setHeadline] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
@@ -82,6 +82,11 @@ export default function Home() {
 		)
 			return;
 		await removeBook(book.id);
+	}
+
+	async function clearReadingProgress(book: StoredBook) {
+		if (!window.confirm(`Delete reading progress for “${book.title}”?`)) return;
+		await deleteProgress(book.id);
 	}
 
 	const matches = books.filter((book) =>
@@ -170,6 +175,7 @@ export default function Home() {
 								progress={progress.get(book.id)?.percentage}
 												onRead={() => router.push(`/read/${book.id}`)}
 												onRemove={() => void deleteBook(book)}
+												onClearProgress={() => void clearReadingProgress(book)}
 											/>
 										))}
 									</ul>

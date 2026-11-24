@@ -2,6 +2,7 @@
 
 import {
 	addBook,
+	deleteProgress as deleteStoredProgress,
 	listBooks,
 	listProgress,
 	removeBook as removeStoredBook,
@@ -118,5 +119,17 @@ export function useLibrary() {
 		}
 	}
 
-	return { books, progress, loading, busy, refresh, importBook, removeBook };
+	async function deleteProgress(id: string) {
+		try {
+			await deleteStoredProgress(id);
+			await refresh();
+			toast.success("Reading progress deleted.");
+		} catch (error) {
+			toast.error(
+				error instanceof Error ? error.message : "Could not delete reading progress.",
+			);
+		}
+	}
+
+	return { books, progress, loading, busy, refresh, importBook, removeBook, deleteProgress };
 }

@@ -199,3 +199,18 @@ export async function removeBook(id: string): Promise<void> {
 		db.close();
 	}
 }
+
+export async function deleteProgress(id: string): Promise<void> {
+	const db = await database();
+	try {
+		await new Promise<void>((resolve, reject) => {
+			const transaction = db.transaction(PROGRESS, "readwrite");
+			transaction.objectStore(PROGRESS).delete(id);
+			transaction.oncomplete = () => resolve();
+			transaction.onerror = () => reject(transaction.error);
+			transaction.onabort = () => reject(transaction.error);
+		});
+	} finally {
+		db.close();
+	}
+}

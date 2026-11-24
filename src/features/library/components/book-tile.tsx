@@ -7,6 +7,7 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from "@/components/ui/drawer";
+import { Button } from "@/components/ui/button";
 import BookCover from "@/features/library/components/book-cover";
 import type { StoredBook } from "@/lib/books";
 import { cn } from "cn";
@@ -16,6 +17,7 @@ type Props = {
 	book: StoredBook;
 	onRead: () => void;
 	onRemove: () => void;
+	onClearProgress?: () => void;
 	continued?: boolean;
 	progress?: number;
 };
@@ -24,6 +26,7 @@ export default function BookTile({
 	book,
 	onRead,
 	onRemove,
+	onClearProgress,
 	continued = false,
 	progress,
 }: Props) {
@@ -122,26 +125,37 @@ export default function BookTile({
 						</p>
 					</div>
 					<div className="mt-3 grid grid-cols-2 gap-2">
-						<button
-							type="button"
-							onClick={() => {
+						<Button
+							className="min-h-11 rounded-lg"
+							onPress={() => {
 								setSettingsOpen(false);
 								onRead();
 							}}
-							className="min-h-11 rounded-xl bg-primary px-4 font-medium text-primary-foreground hover:opacity-90 focus-visible:outline-2 focus-visible:outline-ring"
 						>
 							Read now
-						</button>
-						<button
-							type="button"
-							onClick={() => {
+						</Button>
+						<Button
+							variant="destructive"
+							className="min-h-11 rounded-lg"
+							onPress={() => {
 								setSettingsOpen(false);
 								onRemove();
 							}}
-							className="min-h-11 rounded-xl border border-border px-4 font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
 						>
 							Remove book
-						</button>
+						</Button>
+						{onClearProgress && (
+							<Button
+								variant="destructive"
+								className="col-span-2 min-h-11 rounded-lg"
+								onPress={() => {
+									setSettingsOpen(false);
+									onClearProgress();
+								}}
+							>
+								Delete reading progress
+							</Button>
+						)}
 					</div>
 				</DrawerContent>
 			</Drawer>
