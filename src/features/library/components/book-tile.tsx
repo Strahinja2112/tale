@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import {
 	Drawer,
 	DrawerContent,
@@ -7,9 +8,10 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from "@/components/ui/drawer";
-import { Button } from "@/components/ui/button";
 import BookCover from "@/features/library/components/book-cover";
 import type { StoredBook } from "@/lib/books";
+import { Delete02Icon, HistoryIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
 import { useRef, useState } from "react";
 
@@ -110,30 +112,20 @@ export default function BookTile({
 							{book.author || "Unknown author"}
 						</DrawerDescription>
 					</DrawerHeader>
-					<div className="divide-y divide-border/70">
-						<p className="flex min-h-11 items-center justify-between gap-4 py-2 text-sm">
-							Reading goal
-							<span className="text-muted-foreground">Coming soon</span>
-						</p>
-						<p className="flex min-h-11 items-center justify-between gap-4 py-2 text-sm">
-							Book notes
-							<span className="text-muted-foreground">Coming soon</span>
-						</p>
-						<p className="flex min-h-11 items-center justify-between gap-4 py-2 text-sm">
-							Audio options
-							<span className="text-muted-foreground">Coming soon</span>
-						</p>
-					</div>
-					<div className="mt-3 grid grid-cols-2 gap-2">
-						<Button
-							className="min-h-11 rounded-lg"
-							onPress={() => {
-								setSettingsOpen(false);
-								onRead();
-							}}
-						>
-							Read now
-						</Button>
+					<div className="mt-3 grid gap-2 grid-cols-2">
+						{onClearProgress && (
+							<Button
+								variant="destructive"
+								className="min-h-11 rounded-lg"
+								onPress={() => {
+									setSettingsOpen(false);
+									onClearProgress();
+								}}
+							>
+								<HugeiconsIcon icon={HistoryIcon} className="size-4" />
+								Remove progress
+							</Button>
+						)}
 						<Button
 							variant="destructive"
 							className="min-h-11 rounded-lg"
@@ -142,20 +134,9 @@ export default function BookTile({
 								onRemove();
 							}}
 						>
+							<HugeiconsIcon icon={Delete02Icon} className="size-4" />
 							Remove book
 						</Button>
-						{onClearProgress && (
-							<Button
-								variant="destructive"
-								className="col-span-2 min-h-11 rounded-lg"
-								onPress={() => {
-									setSettingsOpen(false);
-									onClearProgress();
-								}}
-							>
-								Delete reading progress
-							</Button>
-						)}
 					</div>
 				</DrawerContent>
 			</Drawer>
