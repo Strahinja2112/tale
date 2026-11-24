@@ -11,7 +11,7 @@ const DB_NAME = "tale-books";
 const BOOKS = "books";
 const PROGRESS = "progress";
 
-type ReadingProgress = { cfi: string; percentage?: number };
+type ReadingProgress = { cfi: string; percentage?: number; lastReadAt?: number };
 
 function request<T>(operation: IDBRequest<T>): Promise<T> {
 	return new Promise((resolve, reject) => {
@@ -131,7 +131,7 @@ export async function getProgress(id: string): Promise<string | undefined> {
 }
 
 export async function listProgress(): Promise<
-	Map<IDBValidKey, number | undefined>
+	Map<IDBValidKey, { percentage?: number; lastReadAt?: number }>
 > {
 	const db = await database();
 	try {
@@ -143,7 +143,7 @@ export async function listProgress(): Promise<
 		return new Map(
 			keys.map((key, index) => {
 				const saved = values[index];
-				return [key, typeof saved === "string" ? undefined : saved?.percentage];
+				return [key, typeof saved === "string" ? {} : { percentage: saved?.percentage, lastReadAt: saved?.lastReadAt }];
 			}),
 		);
 	} finally {
@@ -170,6 +170,7 @@ export async function saveProgress(
 						percentage:
 							percentage ??
 							(typeof saved === "string" ? undefined : saved?.percentage),
+						lastReadAt: Date.now(),
 					},
 					id,
 				);

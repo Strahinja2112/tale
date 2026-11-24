@@ -89,7 +89,10 @@ export default function Home() {
 			.toLowerCase()
 			.includes(query.trim().toLowerCase()),
 	);
-	const continuing = matches.filter((book) => progress.has(book.id));
+	const continuing = matches.filter((book) => progress.has(book.id)).sort((a, b) =>
+		// shortcut: legacy progress has no read time; use import date until reopened.
+		(progress.get(b.id)?.lastReadAt ?? b.addedAt) - (progress.get(a.id)?.lastReadAt ?? a.addedAt),
+	);
 	const remaining = matches.filter((book) => !progress.has(book.id));
 
 	return (
@@ -164,7 +167,7 @@ export default function Home() {
 												key={book.id}
 												book={book}
 												continued
-								progress={progress.get(book.id)}
+								progress={progress.get(book.id)?.percentage}
 												onRead={() => router.push(`/read/${book.id}`)}
 												onRemove={() => void deleteBook(book)}
 											/>

@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from "react";
 
 export function useLibrary() {
 	const [books, setBooks] = useState<StoredBook[]>([]);
-	const [progress, setProgress] = useState<Map<IDBValidKey, number | undefined>>(new Map());
+	const [progress, setProgress] = useState<Awaited<ReturnType<typeof listProgress>>>(new Map());
 	const [loading, setLoading] = useState(true);
 	const [busy, setBusy] = useState(false);
 	const coverJobs = useRef(new Set<string>());
