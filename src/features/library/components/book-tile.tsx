@@ -12,19 +12,21 @@ import type { StoredBook } from "@/lib/books";
 import { cn } from "cn";
 import { useRef, useState } from "react";
 
+type Props = {
+	book: StoredBook;
+	onRead: () => void;
+	onRemove: () => void;
+	continued?: boolean;
+	progress?: number;
+};
+
 export default function BookTile({
 	book,
 	onRead,
 	onRemove,
 	continued = false,
 	progress,
-}: {
-	book: StoredBook;
-	onRead: () => void;
-	onRemove: () => void;
-	continued?: boolean;
-	progress?: number;
-}) {
+}: Props) {
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const longPressed = useRef(false);
