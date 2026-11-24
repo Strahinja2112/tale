@@ -19,6 +19,7 @@ export function useLibrary() {
 	const [loading, setLoading] = useState(true);
 	const [busy, setBusy] = useState(false);
 	const coverJobs = useRef(new Set<string>());
+	const manualCovers = useRef(new Set<string>());
 
 	async function refresh() {
 		try {
@@ -48,6 +49,7 @@ export function useLibrary() {
 			coverJobs.current.add(book.id);
 			void readEpubMetadata(book.file)
 				.then(async ({ cover }) => {
+					if (manualCovers.current.has(book.id)) return;
 					await saveCover(book.id, cover);
 					setBooks((current) =>
 						current.map((item) =>
@@ -56,6 +58,7 @@ export function useLibrary() {
 					);
 				})
 				.catch(() => {
+					if (manualCovers.current.has(book.id)) return;
 					setBooks((current) =>
 						current.map((item) =>
 							item.id === book.id ? { ...item, cover: null } : item,
@@ -65,6 +68,22 @@ export function useLibrary() {
 				.finally(() => coverJobs.current.delete(book.id));
 		}
 	}, [books]);
+
+	async function changeCover(id: string, file: File) {
+		try {
+			if (!file.type.startsWith("image/") || !file.size || file.size > 20_000_000)
+				throw new Error("Choose an image under 20 MB.");
+			manualCovers.current.add(id);
+			await saveCover(id, file);
+			setBooks((current) => current.map((book) => book.id === id ? { ...book, cover: file } : book));
+			toast.success("Book cover updated.");
+			return true;
+		} catch (error) {
+			manualCovers.current.delete(id);
+			toast.error(error instanceof Error ? error.message : "Could not update book cover.");
+			return false;
+		}
+	}
 
 	async function importBook(file?: File) {
 		if (!file) return;
@@ -131,5 +150,5 @@ export function useLibrary() {
 		}
 	}
 
-	return { books, progress, loading, busy, refresh, importBook, removeBook, deleteProgress };
+	return { books, progress, loading, busy, refresh, importBook, removeBook, deleteProgress, changeCover };
 }

@@ -54,7 +54,7 @@ export default function Home() {
 	const router = useRouter();
 	const { fileInput } = useAppShell();
 	const reducedMotion = useReducedMotion();
-	const { books, progress, loading, busy, importBook, removeBook, deleteProgress } =
+	const { books, progress, loading, busy, importBook, removeBook, deleteProgress, changeCover } =
 		useLibrary();
 	const [headline, setHeadline] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
@@ -176,6 +176,7 @@ export default function Home() {
 												onRead={() => router.push(`/read/${book.id}`)}
 												onRemove={() => void deleteBook(book)}
 												onClearProgress={() => void clearReadingProgress(book)}
+												onChangeCover={(file) => changeCover(book.id, file)}
 											/>
 										))}
 									</ul>
@@ -196,6 +197,7 @@ export default function Home() {
 											book={book}
 											onRead={() => router.push(`/read/${book.id}`)}
 											onRemove={() => void deleteBook(book)}
+											onChangeCover={(file) => changeCover(book.id, file)}
 										/>
 									))}
 								</ul>

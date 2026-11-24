@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/drawer";
 import BookCover from "@/features/library/components/book-cover";
 import type { StoredBook } from "@/lib/books";
-import { Delete02Icon, HistoryIcon } from "@hugeicons/core-free-icons";
+import { Delete02Icon, HistoryIcon, ImageAdd01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
 import { useRef, useState } from "react";
@@ -20,6 +20,7 @@ type Props = {
 	onRead: () => void;
 	onRemove: () => void;
 	onClearProgress?: () => void;
+	onChangeCover: (file: File) => Promise<boolean>;
 	continued?: boolean;
 	progress?: number;
 };
@@ -29,12 +30,14 @@ export default function BookTile({
 	onRead,
 	onRemove,
 	onClearProgress,
+	onChangeCover,
 	continued = false,
 	progress,
 }: Props) {
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const longPressed = useRef(false);
+	const coverInput = useRef<HTMLInputElement>(null);
 
 	function clearPressTimer() {
 		if (pressTimer.current) clearTimeout(pressTimer.current);
@@ -112,7 +115,29 @@ export default function BookTile({
 							{book.author || "Unknown author"}
 						</DrawerDescription>
 					</DrawerHeader>
+					<input
+						ref={coverInput}
+						type="file"
+						accept="image/*"
+						className="sr-only"
+						aria-label="Choose book cover image"
+						onChange={(event) => {
+							const file = event.target.files?.[0];
+							if (file) void onChangeCover(file).then((saved) => {
+								if (saved) setSettingsOpen(false);
+							});
+							event.target.value = "";
+						}}
+					/>
 					<div className="mt-3 grid gap-2 grid-cols-2">
+						<Button
+							variant="outline"
+							className="col-span-full min-h-11 rounded-lg"
+							onPress={() => coverInput.current?.click()}
+						>
+							<HugeiconsIcon icon={ImageAdd01Icon} className="size-4" />
+							{book.cover ? "Change cover image" : "Add cover image"}
+						</Button>
 						{onClearProgress && (
 							<Button
 								variant="destructive"
