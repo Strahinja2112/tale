@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { BookLoader } from "@/components/book-loader";
 import { useAppShell } from "@/features/library/app-shell-context";
 import BookTile from "@/features/library/components/book-tile";
 import type { StoredBook } from "@/lib/books";
@@ -9,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 
 const headlines = [
 	"Your own little bookshelf.",
@@ -58,6 +60,7 @@ export default function Home() {
 		useLibrary();
 	const [headline, setHeadline] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
+	const [openingBook, setOpeningBook] = useState(false);
 
 	useEffect(() => {
 		const frame = requestAnimationFrame(() => {
@@ -89,6 +92,11 @@ export default function Home() {
 		await deleteProgress(book.id);
 	}
 
+	function openBook(id: string) {
+		flushSync(() => setOpeningBook(true));
+		router.push(`/read/${id}`);
+	}
+
 	const matches = books.filter((book) =>
 		`${book.title} ${book.author}`
 			.toLowerCase()
@@ -102,6 +110,11 @@ export default function Home() {
 
 	return (
 		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 sm:px-8 sm:pb-10">
+			{openingBook && (
+				<div className="fixed inset-0 z-50 grid place-items-center bg-background text-muted-foreground">
+					<BookLoader />
+				</div>
+			)}
 			<header>
 				<motion.h1
 					className={cn(
@@ -173,7 +186,7 @@ export default function Home() {
 												book={book}
 												continued
 								progress={progress.get(book.id)?.percentage}
-												onRead={() => router.push(`/read/${book.id}`)}
+												onRead={() => openBook(book.id)}
 												onRemove={() => void deleteBook(book)}
 												onClearProgress={() => void clearReadingProgress(book)}
 												onChangeCover={(file) => changeCover(book.id, file)}
@@ -195,7 +208,7 @@ export default function Home() {
 										<BookTile
 											key={book.id}
 											book={book}
-											onRead={() => router.push(`/read/${book.id}`)}
+											onRead={() => openBook(book.id)}
 											onRemove={() => void deleteBook(book)}
 											onChangeCover={(file) => changeCover(book.id, file)}
 										/>
