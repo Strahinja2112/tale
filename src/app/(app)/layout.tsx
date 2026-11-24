@@ -6,20 +6,19 @@ import {
 	Add01Icon,
 	BookHeadphonesIcon,
 	BookOpen01Icon,
-	Search01Icon,
+	ChartIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState, type PropsWithChildren } from "react";
+import { useRef, type PropsWithChildren } from "react";
 
 export default function AppLayout({ children }: PropsWithChildren) {
 	const pathname = usePathname();
 	const fileInput = useRef<HTMLInputElement>(null);
-	const [searchOpen, setSearchOpen] = useState(false);
 
 	return (
-		<AppShellContext.Provider value={{ fileInput, searchOpen }}>
+		<AppShellContext.Provider value={{ fileInput }}>
 			<div className="flex flex-1 flex-col pb-24 sm:pb-0">
 				<div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-5 sm:px-8 sm:py-8">
 					<span
@@ -65,6 +64,19 @@ export default function AppLayout({ children }: PropsWithChildren) {
 					</button>
 					<button
 						type="button"
+						disabled
+						aria-label="Listen, audio books coming soon"
+						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-muted-foreground opacity-60"
+					>
+						<HugeiconsIcon
+							icon={ChartIcon}
+							strokeWidth={1.7}
+							className="size-5"
+						/>
+						Stats
+					</button>
+					<button
+						type="button"
 						onClick={() => fileInput.current?.click()}
 						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
 					>
@@ -74,19 +86,6 @@ export default function AppLayout({ children }: PropsWithChildren) {
 							className="size-5"
 						/>
 						Add book
-					</button>
-					<button
-						type="button"
-						onClick={() => setSearchOpen((open) => !open)}
-						aria-expanded={searchOpen}
-						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-					>
-						<HugeiconsIcon
-							icon={Search01Icon}
-							strokeWidth={1.7}
-							className="size-5"
-						/>
-						Search
 					</button>
 				</div>
 			</nav>

@@ -1,14 +1,9 @@
 "use client";
 
-import {
-	createContext,
-	useContext,
-	type RefObject,
-} from "react";
+import { createContext, useContext, type RefObject } from "react";
 
 export type AppShellActions = {
 	fileInput: RefObject<HTMLInputElement | null>;
-	searchOpen: boolean;
 };
 
 export const AppShellContext = createContext<AppShellActions | null>(null);

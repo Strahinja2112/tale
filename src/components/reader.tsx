@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { BookLoader } from "@/components/book-loader";
+import { Button } from "@/components/ui/button";
 import { getProgress, saveProgress, type StoredBook } from "@/lib/books";
 import {
 	ArrowLeft01Icon,
@@ -189,7 +189,7 @@ export default function Reader({
 	return (
 		<section
 			aria-label={`Reading ${stored.title}`}
-			className="fixed inset-0 z-50 flex flex-col bg-card text-card-foreground"
+			className="fixed inset-0 z-50 flex flex-col bg-card text-card-foreground border"
 		>
 			<motion.header
 				initial={false}
@@ -239,7 +239,7 @@ export default function Reader({
 					<BookLoader />
 				</div>
 			)}
-			<div className="absolute inset-0">
+			<div className="absolute inset-0 pb-4">
 				<div ref={viewer} className="pointer-events-none size-full" />
 				<div className="absolute inset-0 z-10 grid grid-cols-[25%_50%_25%]">
 					<button

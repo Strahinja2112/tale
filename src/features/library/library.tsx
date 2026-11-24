@@ -52,7 +52,7 @@ function Reveal({ children, delay }: { children: ReactNode; delay: number }) {
 
 export default function Home() {
 	const router = useRouter();
-	const { fileInput, searchOpen } = useAppShell();
+	const { fileInput } = useAppShell();
 	const reducedMotion = useReducedMotion();
 	const { books, progressIds, loading, busy, importBook, removeBook } =
 		useLibrary();
