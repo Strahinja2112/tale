@@ -7,6 +7,7 @@ export default function Providers({ children }: PropsWithChildren) {
 		<ThemeProvider
 			attribute="class"
 			defaultTheme="dark"
+			themes={["light", "dark", "sepia", "midnight"]}
 			enableSystem
 			disableTransitionOnChange
 		>

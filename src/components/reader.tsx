@@ -46,7 +46,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 	const [chapter, setChapter] = useState("");
 	const [size, setSize] = useState(100);
 	const { resolvedTheme, setTheme } = useTheme();
-	const dark = resolvedTheme === "dark";
+	const dark = resolvedTheme === "dark" || resolvedTheme === "midnight";
 
 	useEffect(() => {
 		try {
@@ -176,7 +176,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 		} catch {
 			/* Reading still works without saved preferences. */
 		}
-	}, [size, dark, ready]);
+	}, [size, resolvedTheme, ready]);
 
 	async function navigate(action: () => Promise<void>) {
 		try {
