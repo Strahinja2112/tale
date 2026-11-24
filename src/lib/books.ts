@@ -10,6 +10,7 @@ export type StoredBook = {
 const DB_NAME = "tale-books";
 const BOOKS = "books";
 const PROGRESS = "progress";
+type ReadingProgress = { cfi: string; percentage?: number };
 
 function request<T>(operation: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -83,22 +84,40 @@ export async function saveCover(id: string, cover: Blob | null): Promise<void> {
 
 export async function getProgress(id: string): Promise<string | undefined> {
   const db = await database();
-  try { return await request<string | undefined>(db.transaction(PROGRESS).objectStore(PROGRESS).get(id)); }
+  try {
+    const saved = await request<string | ReadingProgress | undefined>(db.transaction(PROGRESS).objectStore(PROGRESS).get(id));
+    return typeof saved === "string" ? saved : saved?.cfi;
+  }
   finally { db.close(); }
 }
 
-export async function listProgressIds(): Promise<IDBValidKey[]> {
+export async function listProgress(): Promise<Map<IDBValidKey, number | undefined>> {
   const db = await database();
-  try { return await request<IDBValidKey[]>(db.transaction(PROGRESS).objectStore(PROGRESS).getAllKeys()); }
+  try {
+    const store = db.transaction(PROGRESS).objectStore(PROGRESS);
+    const [keys, values] = await Promise.all([
+      request<IDBValidKey[]>(store.getAllKeys()),
+      request<(string | ReadingProgress)[]>(store.getAll()),
+    ]);
+    return new Map(keys.map((key, index) => {
+      const saved = values[index];
+      return [key, typeof saved === "string" ? undefined : saved?.percentage];
+    }));
+  }
   finally { db.close(); }
 }
 
-export async function saveProgress(id: string, cfi: string): Promise<void> {
+export async function saveProgress(id: string, cfi: string, percentage?: number): Promise<void> {
   const db = await database();
   try {
     await new Promise<void>((resolve, reject) => {
       const transaction = db.transaction(PROGRESS, "readwrite");
-      transaction.objectStore(PROGRESS).put(cfi, id);
+      const store = transaction.objectStore(PROGRESS);
+      const lookup = store.get(id);
+      lookup.onsuccess = () => {
+        const saved = lookup.result as string | ReadingProgress | undefined;
+        store.put({ cfi, percentage: percentage ?? (typeof saved === "string" ? undefined : saved?.percentage) }, id);
+      };
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error);

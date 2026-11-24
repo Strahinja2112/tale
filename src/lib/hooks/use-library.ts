@@ -3,7 +3,7 @@
 import {
 	addBook,
 	listBooks,
-	listProgressIds,
+	listProgress,
 	removeBook as removeStoredBook,
 	saveCover,
 	type StoredBook,
@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from "react";
 
 export function useLibrary() {
 	const [books, setBooks] = useState<StoredBook[]>([]);
-	const [progressIds, setProgressIds] = useState<Set<IDBValidKey>>(new Set());
+	const [progress, setProgress] = useState<Map<IDBValidKey, number | undefined>>(new Map());
 	const [loading, setLoading] = useState(true);
 	const [busy, setBusy] = useState(false);
 	const coverJobs = useRef(new Set<string>());
@@ -23,10 +23,10 @@ export function useLibrary() {
 		try {
 			const [storedBooks, savedIds] = await Promise.all([
 				listBooks(),
-				listProgressIds(),
+				listProgress(),
 			]);
 			setBooks(storedBooks);
-			setProgressIds(new Set(savedIds));
+			setProgress(savedIds);
 		} catch (error) {
 			toast.error(
 				error instanceof Error ? error.message : "Could not open your library.",
@@ -118,5 +118,5 @@ export function useLibrary() {
 		}
 	}
 
-	return { books, progressIds, loading, busy, refresh, importBook, removeBook };
+	return { books, progress, loading, busy, refresh, importBook, removeBook };
 }

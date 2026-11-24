@@ -17,11 +17,13 @@ export default function BookTile({
 	onRead,
 	onRemove,
 	continued = false,
+	progress,
 }: {
 	book: StoredBook;
 	onRead: () => void;
 	onRemove: () => void;
 	continued?: boolean;
+	progress?: number;
 }) {
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -73,6 +75,16 @@ export default function BookTile({
 					>
 						{book.author || "Unknown author"}
 					</span>
+					{continued && progress !== undefined && (
+						<div className="mt-2" aria-label={`${Math.round(progress)}% read`}>
+							<div className="h-1 overflow-hidden rounded-full bg-muted">
+								<div className="h-full bg-primary" style={{ width: `${progress}%` }} />
+							</div>
+							<span className="mt-1 block text-xs tabular-nums text-muted-foreground">
+								{Math.round(progress)}% read
+							</span>
+						</div>
+					)}
 				</button>
 				<DrawerContent className="px-4 pb-4 pt-4">
 					<DrawerHeader className="pb-3">

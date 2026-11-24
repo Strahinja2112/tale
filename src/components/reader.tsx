@@ -36,6 +36,7 @@ export default function Reader({
 	const epub = useRef<EpubBook | null>(null);
 	const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const lastCfi = useRef<string | null>(null);
+	const lastPercentage = useRef<number | undefined>(undefined);
 	const tocRef = useRef<NavItem[]>([]);
 	const [ready, setReady] = useState(false);
 	const [controlsVisible, setControlsVisible] = useState(true);
@@ -85,7 +86,8 @@ export default function Reader({
 					if (!cfi) return;
 					lastCfi.current = cfi;
 					if (locationsReady) {
-						setProgress(source.locations.percentageFromCfi(cfi) * 100);
+						lastPercentage.current = source.locations.percentageFromCfi(cfi) * 100;
+						setProgress(lastPercentage.current);
 					}
 					setPage(
 						`Page ${location.start.displayed.page} of ${location.start.displayed.total}`,
@@ -102,7 +104,7 @@ export default function Reader({
 					setChapter(findChapter(tocRef.current));
 					if (saveTimer.current) clearTimeout(saveTimer.current);
 					saveTimer.current = setTimeout(() => {
-						void saveProgress(stored.id, cfi).catch(() =>
+						void saveProgress(stored.id, cfi, lastPercentage.current).catch(() =>
 							setError("Could not save reading progress."),
 						);
 					}, 350);
@@ -126,8 +128,10 @@ export default function Reader({
 						locationsReady = true;
 						setTotalPages(source.locations.length());
 						if (lastCfi.current) {
-							setProgress(
-								source.locations.percentageFromCfi(lastCfi.current) * 100,
+							lastPercentage.current = source.locations.percentageFromCfi(lastCfi.current) * 100;
+							setProgress(lastPercentage.current);
+							void saveProgress(stored.id, lastCfi.current, lastPercentage.current).catch(() =>
+								setError("Could not save reading progress."),
 							);
 						}
 					})
@@ -148,7 +152,7 @@ export default function Reader({
 			cancelled = true;
 			if (saveTimer.current) clearTimeout(saveTimer.current);
 			if (lastCfi.current)
-				void saveProgress(stored.id, lastCfi.current).catch(console.error);
+				void saveProgress(stored.id, lastCfi.current, lastPercentage.current).catch(console.error);
 			rendition.current?.destroy();
 			epub.current?.destroy();
 			rendition.current = null;

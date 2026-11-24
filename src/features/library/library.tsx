@@ -54,7 +54,7 @@ export default function Home() {
 	const router = useRouter();
 	const { fileInput } = useAppShell();
 	const reducedMotion = useReducedMotion();
-	const { books, progressIds, loading, busy, importBook, removeBook } =
+	const { books, progress, loading, busy, importBook, removeBook } =
 		useLibrary();
 	const [headline, setHeadline] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
@@ -89,8 +89,8 @@ export default function Home() {
 			.toLowerCase()
 			.includes(query.trim().toLowerCase()),
 	);
-	const continuing = matches.filter((book) => progressIds.has(book.id));
-	const remaining = matches.filter((book) => !progressIds.has(book.id));
+	const continuing = matches.filter((book) => progress.has(book.id));
+	const remaining = matches.filter((book) => !progress.has(book.id));
 
 	return (
 		<main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 sm:px-8 sm:pb-10">
@@ -164,6 +164,7 @@ export default function Home() {
 												key={book.id}
 												book={book}
 												continued
+								progress={progress.get(book.id)}
 												onRead={() => router.push(`/read/${book.id}`)}
 												onRemove={() => void deleteBook(book)}
 											/>
