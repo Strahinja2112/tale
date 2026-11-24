@@ -24,13 +24,12 @@ type Rendition = ReturnType<
 >;
 type EpubBook = ReturnType<typeof import("epubjs").default>;
 
-export default function Reader({
-	book: stored,
-	onClose,
-}: {
+type Props = {
 	book: StoredBook;
 	onClose: () => void;
-}) {
+};
+
+export default function Reader({ book: stored, onClose }: Props) {
 	const viewer = useRef<HTMLDivElement>(null);
 	const rendition = useRef<Rendition | null>(null);
 	const epub = useRef<EpubBook | null>(null);
@@ -53,6 +52,7 @@ export default function Reader({
 	useEffect(() => {
 		try {
 			const saved = JSON.parse(localStorage.getItem("tale-reader") || "{}");
+			// eslint-disable-next-line react-hooks/set-state-in-effect
 			setSize(Math.max(75, Math.min(180, Number(saved.size) || 100)));
 			if (typeof saved.dark === "boolean" && !localStorage.getItem("theme")) {
 				setTheme(saved.dark ? "dark" : "light");

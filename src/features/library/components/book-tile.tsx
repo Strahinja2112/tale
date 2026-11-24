@@ -1,6 +1,5 @@
 "use client";
 
-import BookCover from "@/features/library/components/book-cover";
 import {
 	Drawer,
 	DrawerContent,
@@ -8,6 +7,7 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from "@/components/ui/drawer";
+import BookCover from "@/features/library/components/book-cover";
 import type { StoredBook } from "@/lib/books";
 import { cn } from "cn";
 import { useRef, useState } from "react";
@@ -58,19 +58,19 @@ export default function BookTile({
 						onRead();
 					}}
 					aria-label={`${continued ? "Continue" : "Read"} ${book.title}`}
-					className="group block w-full touch-manipulation rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+					className="group cursor-pointer block w-full touch-manipulation rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 				>
 					<BookCover book={book} compact={false} />
 					<span
 						className={cn(
-							"mt-3 line-clamp-2 wrap-break-word font-serif text-lg leading-snug group-hover:underline",
+							"mt-3 line-clamp-1 wrap-break-word font-serif text-lg leading-snug",
 						)}
 					>
 						{book.title}
 					</span>
 					<span
 						className={cn(
-							"mt-1 block truncate text-sm text-muted-foreground",
+							"mt-1 block line-clamp-1 text-sm text-muted-foreground",
 						)}
 					>
 						{book.author || "Unknown author"}
@@ -78,7 +78,10 @@ export default function BookTile({
 					{continued && progress !== undefined && (
 						<div className="mt-2" aria-label={`${Math.round(progress)}% read`}>
 							<div className="h-1 overflow-hidden rounded-full bg-muted">
-								<div className="h-full bg-primary" style={{ width: `${progress}%` }} />
+								<div
+									className="h-full bg-primary"
+									style={{ width: `${progress}%` }}
+								/>
 							</div>
 							<span className="mt-1 block text-xs tabular-nums text-muted-foreground">
 								{Math.round(progress)}% read
