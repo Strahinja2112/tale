@@ -6,7 +6,7 @@ html {
 	/* font-size: 20px; */
 }
 
-@custom-variant dark (&:is(.dark *, .midnight *));
+@custom-variant dark (&:is(.dark *, .midnight *, .olive *, .sepia *));
 
 @theme inline {
 	--color-background: var(--background);
@@ -92,7 +92,9 @@ html {
 }
 
 .dark,
-.midnight {
+.midnight,
+.olive,
+.sepia {
 	color-scheme: dark;
 	--background: oklch(0.208999 0.025592 291.066);
 	--foreground: oklch(0.949836 0.0143 308.293);
@@ -127,26 +129,26 @@ html {
 	--sidebar-ring: oklch(0.667357 0.104733 306.677);
 }
 
+.olive,
 .sepia {
-	color-scheme: light;
-	--background: oklch(0.974 0.009 85);
-	--foreground: oklch(0.27 0.018 70);
-	--card: oklch(0.992 0.006 85);
+	--background: oklch(0.19 0.018 128);
+	--foreground: oklch(0.92 0.015 105);
+	--card: oklch(0.235 0.02 128);
 	--card-foreground: var(--foreground);
-	--popover: var(--card);
+	--popover: oklch(0.26 0.022 128);
 	--popover-foreground: var(--foreground);
-	--primary: oklch(0.43 0.045 65);
-	--primary-foreground: oklch(0.99 0.006 85);
-	--secondary: oklch(0.94 0.011 80);
+	--primary: oklch(0.77 0.06 125);
+	--primary-foreground: oklch(0.19 0.018 128);
+	--secondary: oklch(0.275 0.025 128);
 	--secondary-foreground: var(--foreground);
 	--muted: var(--secondary);
-	--muted-foreground: oklch(0.48 0.018 70);
-	--accent: oklch(0.91 0.018 78);
+	--muted-foreground: oklch(0.73 0.023 115);
+	--accent: oklch(0.32 0.033 125);
 	--accent-foreground: var(--foreground);
-	--border: oklch(0.88 0.014 75);
+	--border: oklch(0.39 0.025 125);
 	--input: var(--border);
 	--ring: var(--primary);
-	--sidebar: var(--secondary);
+	--sidebar: var(--card);
 	--sidebar-foreground: var(--foreground);
 	--sidebar-primary: var(--primary);
 	--sidebar-primary-foreground: var(--primary-foreground);

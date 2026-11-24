@@ -18,7 +18,7 @@ import { Radio } from "react-aria-components";
 const themes = [
 	{ value: "light", label: "Light", background: "#f7f4f9", page: "#ffffff", ink: "#382e42" },
 	{ value: "dark", label: "Dark", background: "#25202d", page: "#302a38", ink: "#eee8f3" },
-	{ value: "sepia", label: "Paper", background: "#f7f3e9", page: "#fffdf8", ink: "#3b352d" },
+	{ value: "olive", label: "Olive", background: "#22291e", page: "#303a2c", ink: "#e8ebdc" },
 	{ value: "midnight", label: "Midnight", background: "#1d2028", page: "#292d37", ink: "#e4e8ed" },
 ] as const;
 
@@ -54,15 +54,15 @@ export default function SettingsDrawer() {
 								<Radio
 									key={value}
 									value={value}
-									className="group/radio cursor-pointer rounded-2xl border border-border bg-card p-2 outline-none transition-colors hover:border-primary/50 data-selected:border-primary data-selected:ring-1 data-selected:ring-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+									className="group/radio cursor-pointer rounded-lg border border-border bg-card p-2 outline-none transition-colors hover:border-primary/50 data-selected:border-primary data-selected:ring-1 data-selected:ring-primary focus-visible:ring-3 focus-visible:ring-ring/50"
 								>
 									<div
-										className="flex h-18 items-center justify-center rounded-xl"
+										className="flex h-18 items-center justify-center rounded-md"
 										style={{ background }}
 										aria-hidden="true"
 									>
 										<div
-											className="w-24 rounded-sm px-3 py-2 shadow-sm"
+											className="w-24 rounded-xs px-3 py-2 shadow-sm"
 											style={{ background: page, color: ink }}
 										>
 											<p className="font-serif text-[10px] leading-tight">A quiet place to read</p>

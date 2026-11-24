@@ -46,7 +46,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 	const [chapter, setChapter] = useState("");
 	const [size, setSize] = useState(100);
 	const { resolvedTheme, setTheme } = useTheme();
-	const dark = resolvedTheme === "dark" || resolvedTheme === "midnight";
+	const dark = ["dark", "midnight", "olive", "sepia"].includes(resolvedTheme ?? "");
 
 	useEffect(() => {
 		try {

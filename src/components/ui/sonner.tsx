@@ -17,11 +17,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
 	return (
 		<Sonner
 			theme={
-				(theme === "midnight"
+				(theme === "midnight" || theme === "olive" || theme === "sepia"
 					? "dark"
-					: theme === "sepia"
-						? "light"
-						: theme) as ToasterProps["theme"]
+					: theme) as ToasterProps["theme"]
 			}
 			style={
 				{
