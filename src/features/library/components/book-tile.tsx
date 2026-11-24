@@ -10,7 +10,11 @@ import {
 } from "@/components/ui/drawer";
 import BookCover from "@/features/library/components/book-cover";
 import type { StoredBook } from "@/lib/books";
-import { Delete02Icon, HistoryIcon, ImageAdd01Icon } from "@hugeicons/core-free-icons";
+import {
+	Delete02Icon,
+	HistoryIcon,
+	ImageAdd01Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
 import { useRef, useState } from "react";
@@ -123,13 +127,14 @@ export default function BookTile({
 						aria-label="Choose book cover image"
 						onChange={(event) => {
 							const file = event.target.files?.[0];
-							if (file) void onChangeCover(file).then((saved) => {
-								if (saved) setSettingsOpen(false);
-							});
+							if (file)
+								void onChangeCover(file).then((saved) => {
+									if (saved) setSettingsOpen(false);
+								});
 							event.target.value = "";
 						}}
 					/>
-					<div className="mt-3 grid gap-2 grid-cols-2">
+					<div className={cn("mt-3 grid gap-2", progress && "grid-cols-2")}>
 						<Button
 							variant="outline"
 							className="col-span-full min-h-11 rounded-lg"

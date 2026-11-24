@@ -46,7 +46,9 @@ export default function Reader({ book: stored, onClose }: Props) {
 	const [chapter, setChapter] = useState("");
 	const [size, setSize] = useState(100);
 	const { resolvedTheme, setTheme } = useTheme();
-	const dark = ["dark", "midnight", "olive", "sepia"].includes(resolvedTheme ?? "");
+	const dark = ["dark", "midnight", "olive", "sepia"].includes(
+		resolvedTheme ?? "",
+	);
 
 	useEffect(() => {
 		try {
@@ -85,7 +87,8 @@ export default function Reader({ book: stored, onClose }: Props) {
 					if (!cfi) return;
 					lastCfi.current = cfi;
 					if (locationsReady) {
-						lastPercentage.current = source.locations.percentageFromCfi(cfi) * 100;
+						lastPercentage.current =
+							source.locations.percentageFromCfi(cfi) * 100;
 						setProgress(lastPercentage.current);
 					}
 					const href = location.start.href.split("#")[0];
@@ -100,8 +103,8 @@ export default function Reader({ book: stored, onClose }: Props) {
 					setChapter(findChapter(tocRef.current));
 					if (saveTimer.current) clearTimeout(saveTimer.current);
 					saveTimer.current = setTimeout(() => {
-						void saveProgress(stored.id, cfi, lastPercentage.current).catch(() =>
-							setError("Could not save reading progress."),
+						void saveProgress(stored.id, cfi, lastPercentage.current).catch(
+							() => setError("Could not save reading progress."),
 						);
 					}, 350);
 				});
@@ -124,11 +127,14 @@ export default function Reader({ book: stored, onClose }: Props) {
 						locationsReady = true;
 						setTotalPages(source.locations.length());
 						if (lastCfi.current) {
-							lastPercentage.current = source.locations.percentageFromCfi(lastCfi.current) * 100;
+							lastPercentage.current =
+								source.locations.percentageFromCfi(lastCfi.current) * 100;
 							setProgress(lastPercentage.current);
-							void saveProgress(stored.id, lastCfi.current, lastPercentage.current).catch(() =>
-								setError("Could not save reading progress."),
-							);
+							void saveProgress(
+								stored.id,
+								lastCfi.current,
+								lastPercentage.current,
+							).catch(() => setError("Could not save reading progress."));
 						}
 					})
 					.catch(() => {
@@ -148,7 +154,11 @@ export default function Reader({ book: stored, onClose }: Props) {
 			cancelled = true;
 			if (saveTimer.current) clearTimeout(saveTimer.current);
 			if (lastCfi.current)
-				void saveProgress(stored.id, lastCfi.current, lastPercentage.current).catch(console.error);
+				void saveProgress(
+					stored.id,
+					lastCfi.current,
+					lastPercentage.current,
+				).catch(console.error);
 			rendition.current?.destroy();
 			epub.current?.destroy();
 			rendition.current = null;
@@ -189,7 +199,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 	return (
 		<section
 			aria-label={`Reading ${stored.title}`}
-			className="fixed inset-0 z-50 flex flex-col bg-card text-card-foreground border"
+			className="fixed inset-0 z-50 flex flex-col bg-card text-card-foreground"
 		>
 			<motion.header
 				initial={false}
