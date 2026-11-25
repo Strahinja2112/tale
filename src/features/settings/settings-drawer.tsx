@@ -102,10 +102,8 @@ export default function SettingsDrawer() {
 			</Button>
 			<DrawerContent className="px-4 pb-5 pt-4">
 				<DrawerHeader className="pb-2">
-					<DrawerTitle className="text-lg font-semibold">Settings</DrawerTitle>
-					<DrawerDescription className="sr-only">
-						App settings.
-					</DrawerDescription>
+					<DrawerTitle className="text-2xl">Settings</DrawerTitle>
+					<DrawerDescription>Tweak your apps settings.</DrawerDescription>
 				</DrawerHeader>
 				<div className="divide-y divide-border/70">
 					<div className="py-3">
