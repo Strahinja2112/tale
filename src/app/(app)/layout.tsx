@@ -2,6 +2,7 @@
 
 import { AppShellContext } from "@/features/library/app-shell-context";
 import SettingsDrawer from "@/features/settings/settings-drawer";
+import { getDefaultFolder, setDefaultFolder } from "@/lib/default-folder";
 import {
 	Add01Icon,
 	BookHeadphonesIcon,
@@ -11,14 +12,69 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, type PropsWithChildren } from "react";
+import { useEffect, useRef, useState, type PropsWithChildren } from "react";
+import { toast } from "sonner";
+
+type FilePickerWindow = Window & {
+	showOpenFilePicker?: (options: {
+		startIn: FileSystemDirectoryHandle;
+		types: { accept: Record<string, string[]> }[];
+	}) => Promise<FileSystemFileHandle[]>;
+};
 
 export default function AppLayout({ children }: PropsWithChildren) {
 	const pathname = usePathname();
 	const fileInput = useRef<HTMLInputElement>(null);
+	const [defaultFolder, updateDefaultFolder] =
+		useState<FileSystemDirectoryHandle | null>(null);
+
+	useEffect(() => {
+		void getDefaultFolder()
+			.then(updateDefaultFolder)
+			.catch(() => toast.error("Could not load default folder."));
+	}, []);
+
+	async function saveDefaultFolder(folder: FileSystemDirectoryHandle | null) {
+		await setDefaultFolder(folder);
+		updateDefaultFolder(folder);
+	}
+
+	function openBookPicker() {
+		const input = fileInput.current;
+		if (!input || input.disabled) return;
+		const picker = (window as FilePickerWindow).showOpenFilePicker;
+		if (!defaultFolder || !picker) {
+			input.click();
+			return;
+		}
+		void picker
+			.call(window, {
+				startIn: defaultFolder,
+				types: [{ accept: { "application/epub+zip": [".epub"] } }],
+			})
+			.then(async ([handle]) => {
+				if (!handle) return;
+				const files = new DataTransfer();
+				files.items.add(await handle.getFile());
+				input.files = files.files;
+				input.dispatchEvent(new Event("change", { bubbles: true }));
+			})
+			.catch((error: unknown) => {
+				if (error instanceof DOMException && error.name === "AbortError")
+					return;
+				toast.error("Could not open book picker.");
+			});
+	}
 
 	return (
-		<AppShellContext.Provider value={{ fileInput }}>
+		<AppShellContext.Provider
+			value={{
+				fileInput,
+				defaultFolder,
+				setDefaultFolder: saveDefaultFolder,
+				openBookPicker,
+			}}
+		>
 			<div className="flex flex-1 flex-col pb-24 sm:pb-0">
 				<div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-5 sm:px-8 sm:py-8">
 					<span
@@ -77,7 +133,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
 					</button>
 					<button
 						type="button"
-						onClick={() => fileInput.current?.click()}
+						onClick={openBookPicker}
 						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
 					>
 						<HugeiconsIcon

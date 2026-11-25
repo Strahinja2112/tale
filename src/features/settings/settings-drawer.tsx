@@ -9,11 +9,17 @@ import {
 	DrawerTitle,
 } from "@/components/ui/drawer";
 import { RadioGroup } from "@/components/ui/radio-group";
+import { useAppShell } from "@/features/library/app-shell-context";
 import { Settings02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTheme } from "next-themes";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Radio } from "react-aria-components";
+import { toast } from "sonner";
+
+type DirectoryPickerWindow = Window & {
+	showDirectoryPicker?: () => Promise<FileSystemDirectoryHandle>;
+};
 
 const themes = [
 	{
@@ -48,7 +54,37 @@ const themes = [
 
 export default function SettingsDrawer() {
 	const [open, setOpen] = useState(false);
+	const [canPickFolder, setCanPickFolder] = useState(false);
 	const { resolvedTheme, setTheme } = useTheme();
+	const { defaultFolder, setDefaultFolder } = useAppShell();
+
+	useEffect(() => {
+		const frame = requestAnimationFrame(() => {
+			setCanPickFolder(
+				"showDirectoryPicker" in window && "showOpenFilePicker" in window,
+			);
+		});
+		return () => cancelAnimationFrame(frame);
+	}, []);
+
+	function chooseFolder() {
+		const picker = (window as DirectoryPickerWindow).showDirectoryPicker;
+		if (!picker) return;
+		void picker
+			.call(window)
+			.then(setDefaultFolder)
+			.catch((error: unknown) => {
+				if (error instanceof DOMException && error.name === "AbortError")
+					return;
+				toast.error("Could not save default folder.");
+			});
+	}
+
+	function clearFolder() {
+		void setDefaultFolder(null).catch(() =>
+			toast.error("Could not clear default folder."),
+		);
+	}
 
 	return (
 		<Drawer open={open} onOpenChange={setOpen}>
@@ -112,6 +148,30 @@ export default function SettingsDrawer() {
 								</Radio>
 							))}
 						</RadioGroup>
+					</div>
+					<div className="py-3">
+						<span className="text-sm font-medium">Default book folder</span>
+						<p className="mt-1 text-sm text-muted-foreground">
+							{defaultFolder
+								? defaultFolder.name
+								: "Choose where Add book opens."}
+						</p>
+						{canPickFolder ? (
+							<div className="mt-3 flex gap-2">
+								<Button variant="outline" onPress={chooseFolder}>
+									{defaultFolder ? "Change folder" : "Choose folder"}
+								</Button>
+								{defaultFolder && (
+									<Button variant="ghost" onPress={clearFolder}>
+										Clear
+									</Button>
+								)}
+							</div>
+						) : (
+							<p className="mt-2 text-sm text-muted-foreground">
+								Folder selection is unavailable in this browser.
+							</p>
+						)}
 					</div>
 				</div>
 			</DrawerContent>

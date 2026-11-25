@@ -54,7 +54,7 @@ function Reveal({ children, delay }: { children: ReactNode; delay: number }) {
 
 export default function Home() {
 	const router = useRouter();
-	const { fileInput } = useAppShell();
+	const { fileInput, openBookPicker } = useAppShell();
 	const reducedMotion = useReducedMotion();
 	const { books, progress, loading, busy, importBook, removeBook, deleteProgress, changeCover } =
 		useLibrary();
@@ -225,7 +225,7 @@ export default function Home() {
 						<p className="mt-3 text-muted-foreground">
 							Add an EPUB to start your collection.
 						</p>
-						<Button onPress={() => fileInput.current?.click()} className="mt-6">
+						<Button onPress={openBookPicker} className="mt-6">
 							Add EPUB
 						</Button>
 					</section>

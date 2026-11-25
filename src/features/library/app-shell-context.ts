@@ -4,6 +4,9 @@ import { createContext, useContext, type RefObject } from "react";
 
 export type AppShellActions = {
 	fileInput: RefObject<HTMLInputElement | null>;
+	defaultFolder: FileSystemDirectoryHandle | null;
+	setDefaultFolder: (folder: FileSystemDirectoryHandle | null) => Promise<void>;
+	openBookPicker: () => void;
 };
 
 export const AppShellContext = createContext<AppShellActions | null>(null);
