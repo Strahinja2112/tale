@@ -1,3 +1,5 @@
+import { database } from "@/lib/database";
+
 export type StoredBook = {
 	id: string;
 	title: string;
@@ -7,9 +9,13 @@ export type StoredBook = {
 	addedAt: number;
 };
 
-const DB_NAME = "tale-books";
 const BOOKS = "books";
 const PROGRESS = "progress";
+const BOOK_DATABASE = {
+	name: "tale-books",
+	version: 2,
+	stores: [{ name: BOOKS, options: { keyPath: "id" } }, { name: PROGRESS }],
+};
 
 type ReadingProgress = { cfi: string; percentage?: number; lastReadAt?: number };
 
@@ -20,26 +26,8 @@ function request<T>(operation: IDBRequest<T>): Promise<T> {
 	});
 }
 
-async function database(): Promise<IDBDatabase> {
-	if (!globalThis.indexedDB)
-		throw new Error("Local storage is unavailable in this browser.");
-	return new Promise((resolve, reject) => {
-		const open = indexedDB.open(DB_NAME, 2);
-		open.onupgradeneeded = () => {
-			if (!open.result.objectStoreNames.contains(BOOKS))
-				open.result.createObjectStore(BOOKS, { keyPath: "id" });
-			if (!open.result.objectStoreNames.contains(PROGRESS))
-				open.result.createObjectStore(PROGRESS);
-		};
-		open.onsuccess = () => resolve(open.result);
-		open.onerror = () => reject(open.error);
-		open.onblocked = () =>
-			reject(new Error("Close other Tale tabs and try again."));
-	});
-}
-
 export async function listBooks(): Promise<StoredBook[]> {
-	const db = await database();
+	const db = await database(BOOK_DATABASE);
 	try {
 		const books = await request<StoredBook[]>(
 			db.transaction(BOOKS).objectStore(BOOKS).getAll(),
@@ -51,7 +39,7 @@ export async function listBooks(): Promise<StoredBook[]> {
 }
 
 export async function getBook(id: string): Promise<StoredBook | undefined> {
-	const db = await database();
+	const db = await database(BOOK_DATABASE);
 	try {
 		return await request<StoredBook | undefined>(
 			db.transaction(BOOKS).objectStore(BOOKS).get(id),
@@ -67,7 +55,7 @@ export async function addBook(
 	author?: string,
 	cover?: Blob | null,
 ): Promise<void> {
-	const db = await database();
+	const db = await database(BOOK_DATABASE);
 	try {
 		const existing = await request<StoredBook[]>(
 			db.transaction(BOOKS).objectStore(BOOKS).getAll(),
@@ -100,7 +88,7 @@ export async function addBook(
 }
 
 export async function saveCover(id: string, cover: Blob | null): Promise<void> {
-	const db = await database();
+	const db = await database(BOOK_DATABASE);
 	try {
 		await new Promise<void>((resolve, reject) => {
 			const transaction = db.transaction(BOOKS, "readwrite");
@@ -119,7 +107,7 @@ export async function saveCover(id: string, cover: Blob | null): Promise<void> {
 }
 
 export async function getProgress(id: string): Promise<string | undefined> {
-	const db = await database();
+	const db = await database(BOOK_DATABASE);
 	try {
 		const saved = await request<string | ReadingProgress | undefined>(
 			db.transaction(PROGRESS).objectStore(PROGRESS).get(id),
@@ -133,7 +121,7 @@ export async function getProgress(id: string): Promise<string | undefined> {
 export async function listProgress(): Promise<
 	Map<IDBValidKey, { percentage?: number; lastReadAt?: number }>
 > {
-	const db = await database();
+	const db = await database(BOOK_DATABASE);
 	try {
 		const store = db.transaction(PROGRESS).objectStore(PROGRESS);
 		const [keys, values] = await Promise.all([
@@ -156,7 +144,7 @@ export async function saveProgress(
 	cfi: string,
 	percentage?: number,
 ): Promise<void> {
-	const db = await database();
+	const db = await database(BOOK_DATABASE);
 	try {
 		await new Promise<void>((resolve, reject) => {
 			const transaction = db.transaction(PROGRESS, "readwrite");
@@ -185,7 +173,7 @@ export async function saveProgress(
 }
 
 export async function removeBook(id: string): Promise<void> {
-	const db = await database();
+	const db = await database(BOOK_DATABASE);
 	try {
 		await new Promise<void>((resolve, reject) => {
 			const transaction = db.transaction([BOOKS, PROGRESS], "readwrite");
@@ -201,7 +189,7 @@ export async function removeBook(id: string): Promise<void> {
 }
 
 export async function deleteProgress(id: string): Promise<void> {
-	const db = await database();
+	const db = await database(BOOK_DATABASE);
 	try {
 		await new Promise<void>((resolve, reject) => {
 			const transaction = db.transaction(PROGRESS, "readwrite");

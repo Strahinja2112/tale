@@ -1,18 +1,15 @@
-const DB_NAME = "tale-settings";
+import { database } from "@/lib/database";
+
 const STORE = "preferences";
 const KEY = "default-folder";
-
-function database(): Promise<IDBDatabase> {
-	return new Promise((resolve, reject) => {
-		const open = indexedDB.open(DB_NAME, 1);
-		open.onupgradeneeded = () => open.result.createObjectStore(STORE);
-		open.onsuccess = () => resolve(open.result);
-		open.onerror = () => reject(open.error);
-	});
-}
+const SETTINGS_DATABASE = {
+	name: "tale-settings",
+	version: 1,
+	stores: [{ name: STORE }],
+};
 
 export async function getDefaultFolder(): Promise<FileSystemDirectoryHandle | null> {
-	const db = await database();
+	const db = await database(SETTINGS_DATABASE);
 	try {
 		return await new Promise((resolve, reject) => {
 			const request = db.transaction(STORE).objectStore(STORE).get(KEY);
@@ -27,7 +24,7 @@ export async function getDefaultFolder(): Promise<FileSystemDirectoryHandle | nu
 export async function setDefaultFolder(
 	folder: FileSystemDirectoryHandle | null,
 ): Promise<void> {
-	const db = await database();
+	const db = await database(SETTINGS_DATABASE);
 	try {
 		await new Promise<void>((resolve, reject) => {
 			const request = db.transaction(STORE, "readwrite").objectStore(STORE);
