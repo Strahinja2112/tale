@@ -2,7 +2,7 @@
 
 import { BookLoader } from "@/components/book-loader";
 import { Button } from "@/components/ui/button";
-import { getProgress, saveProgress, type StoredBook } from "@/lib/books";
+import { getProgress, saveProgress, type StoredBook } from "@/lib/storage/books";
 import {
 	ArrowLeft01Icon,
 	BookOpen01Icon,

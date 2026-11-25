@@ -1,6 +1,6 @@
 "use client";
 
-import type { StoredBook } from "@/lib/books";
+import type { StoredBook } from "@/lib/storage/books";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 

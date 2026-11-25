@@ -8,7 +8,7 @@ import {
 	removeBook as removeStoredBook,
 	saveCover,
 	type StoredBook,
-} from "@/lib/books";
+} from "@/lib/storage/books";
 import { readEpubMetadata } from "@/lib/epub-metadata";
 import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";

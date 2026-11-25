@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { BookLoader } from "@/components/book-loader";
 import { useAppShell } from "@/features/library/app-shell-context";
 import BookTile from "@/features/library/components/book-tile";
-import type { StoredBook } from "@/lib/books";
+import type { StoredBook } from "@/lib/storage/books";
 import { useLibrary } from "@/lib/hooks/use-library";
 import { cn } from "@/lib/utils";
 import { motion, useReducedMotion } from "motion/react";

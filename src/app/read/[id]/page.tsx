@@ -3,7 +3,7 @@
 import Reader from "@/components/reader";
 import { BookLoader } from "@/components/book-loader";
 import { Button } from "@/components/ui/button";
-import { getBook, type StoredBook } from "@/lib/books";
+import { getBook, type StoredBook } from "@/lib/storage/books";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, ViewTransition, useEffect, useState } from "react";
 

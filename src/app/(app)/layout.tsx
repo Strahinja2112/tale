@@ -2,7 +2,7 @@
 
 import { AppShellContext } from "@/features/library/app-shell-context";
 import SettingsDrawer from "@/features/settings/settings-drawer";
-import { getDefaultFolder, setDefaultFolder } from "@/lib/default-folder";
+import { getDefaultFolder, setDefaultFolder } from "@/lib/storage/default-folder";
 import {
 	Add01Icon,
 	BookHeadphonesIcon,

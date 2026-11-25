@@ -1,4 +1,4 @@
-import { database } from "@/lib/database";
+import { database } from "@/lib/storage/database";
 
 const STORE = "preferences";
 const KEY = "default-folder";

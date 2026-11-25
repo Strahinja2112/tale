@@ -9,7 +9,7 @@ import {
 	DrawerTitle,
 } from "@/components/ui/drawer";
 import BookCover from "@/features/library/components/book-cover";
-import type { StoredBook } from "@/lib/books";
+import type { StoredBook } from "@/lib/storage/books";
 import {
 	Delete02Icon,
 	HistoryIcon,
