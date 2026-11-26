@@ -55,6 +55,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 	const [totalPages, setTotalPages] = useState(0);
 	const [chapter, setChapter] = useState("");
 	const [chapters, setChapters] = useState<NavItem[]>([]);
+	const [chapterPages, setChapterPages] = useState<(number | null)[]>([]);
 	const [chaptersOpen, setChaptersOpen] = useState(false);
 	const [size, setSize] = useState(100);
 	const { resolvedTheme, setTheme } = useTheme();
@@ -129,13 +130,14 @@ export default function Reader({ book: stored, onClose }: Props) {
 				if (cancelled) return;
 				const navigation = await source.loaded.navigation;
 				tocRef.current = navigation.toc;
-				setChapters(flattenChapters(navigation.toc));
+				const toc = flattenChapters(navigation.toc);
+				setChapters(toc);
 				setReady(true);
 				// Keep epub.js yielding between sections without its default 100 ms delay.
 				Object.assign(source.locations, { pause: 0 });
 				void source.locations
 					.generate(1600)
-					.then(() => {
+					.then(async () => {
 						if (cancelled) return;
 						locationsReady = true;
 						setTotalPages(source.locations.length());
@@ -149,6 +151,33 @@ export default function Reader({ book: stored, onClose }: Props) {
 								lastPercentage.current,
 							).catch(() => setError("Could not save reading progress."));
 						}
+						const pages: (number | null)[] = [];
+						for (const item of toc) {
+							if (cancelled) return;
+							const section = source.spine.get(item.href);
+							if (!section) {
+								pages.push(null);
+								continue;
+							}
+							let cfi = `epubcfi(${section.cfiBase}!/4/1:0)`;
+							const fragment = item.href.split("#")[1];
+							if (fragment) {
+								try {
+									await section.load(source.load.bind(source));
+									const anchor = section.document.getElementById(
+										decodeURIComponent(fragment),
+									);
+									if (anchor) cfi = section.cfiFromElement(anchor);
+								} catch {
+									// Use the section start when an anchor is unavailable.
+								} finally {
+									section.unload();
+								}
+							}
+							const page = Number(source.locations.locationFromCfi(cfi));
+							pages.push(page >= 0 ? page + 1 : null);
+						}
+						if (!cancelled) setChapterPages(pages);
 					})
 					.catch(() => {
 						// Keep the book readable if page indexing fails.
@@ -424,6 +453,9 @@ export default function Reader({ book: stored, onClose }: Props) {
 								{String(index + 1).padStart(2, "0")}
 							</span>
 							<span className="min-w-0 flex-1 font-medium">{item.label.trim()}</span>
+							<span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+								{chapterPages[index] ? `p. ${chapterPages[index]}` : "—"}
+							</span>
 						</button>
 					))}
 				</div>
