@@ -439,16 +439,16 @@ export default function Reader({ book: stored, onClose }: Props) {
 			<SheetContent
 				isOpen={chaptersOpen}
 				onOpenChange={setChaptersOpen}
-				className="w-full max-w-md"
+				className="w-full max-w-sm"
 			>
-				<SheetHeader className="shrink-0 border-b border-border px-5 py-6 pr-14">
-					<SheetTitle className="font-serif text-2xl">Chapters</SheetTitle>
+				<SheetHeader className="shrink-0 border-b border-border px-4 py-4 pr-12">
+					<SheetTitle className="font-serif text-xl">Chapters</SheetTitle>
 					<SheetDescription>{stored.title}</SheetDescription>
-					<div className="relative mt-4 -mr-9">
+					<div className="relative mt-3 -mr-8">
 						<HugeiconsIcon
 							icon={Search01Icon}
 							aria-hidden="true"
-							className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
+							className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
 						/>
 						<Input
 							type="search"
@@ -456,11 +456,11 @@ export default function Reader({ book: stored, onClose }: Props) {
 							placeholder="Search chapters"
 							value={chapterQuery}
 							onChange={(event) => setChapterQuery(event.target.value)}
-							className="h-11 pl-12"
+							className="h-9 pl-9"
 						/>
 					</div>
 				</SheetHeader>
-				<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2">
+				<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-1">
 					{visibleChapters.map(({ item, index }) => (
 						<button
 							key={`${item.href}-${index}`}
@@ -469,12 +469,12 @@ export default function Reader({ book: stored, onClose }: Props) {
 								setChaptersOpen(false);
 								void navigate(() => rendition.current!.display(item.href));
 							}}
-							className="flex w-full items-center gap-4 rounded-xl px-3 py-4 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+							className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
 						>
-							<span className="w-8 shrink-0 text-sm tabular-nums text-muted-foreground">
+							<span className="w-7 shrink-0 text-xs tabular-nums text-muted-foreground">
 								{String(index + 1).padStart(2, "0")}
 							</span>
-							<span className="min-w-0 flex-1 font-medium">{item.label.trim()}</span>
+							<span className="min-w-0 flex-1 text-sm font-medium">{item.label.trim()}</span>
 							<span className="shrink-0 text-xs tabular-nums text-muted-foreground">
 								{chapterPages[index] ? `p. ${chapterPages[index]}` : "—"}
 							</span>
