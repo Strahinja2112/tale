@@ -43,10 +43,15 @@ function flattenChapters(items: NavItem[]): NavItem[] {
 function styleRendition(rendered: Rendition, size: number) {
 	rendered.themes.fontSize(`${size}%`);
 	const theme = getComputedStyle(document.documentElement);
+	const foreground = theme.getPropertyValue("--card-foreground").trim();
 	rendered.themes.override(
 		"color",
-		theme.getPropertyValue("--card-foreground").trim(),
+		foreground,
 		true,
+	);
+	rendered.themes.registerCss(
+		"default",
+		`body, body * { color: ${foreground} !important; }`,
 	);
 	rendered.themes.override(
 		"background-color",

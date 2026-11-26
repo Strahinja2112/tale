@@ -161,19 +161,6 @@ export default function Home() {
 						Open a book. Make yourself at home.
 					</p>
 				</Reveal>
-				{/* <div className="mt-8 grid grid-cols-2 rounded-2xl border border-border bg-card/50 p-1">
-					<span className="flex min-h-11 items-center justify-center rounded-xl bg-primary text-sm font-medium text-primary-foreground">
-						Books
-					</span>
-					<label
-						className={cn(
-							"flex min-h-11 cursor-pointer items-center justify-center rounded-xl text-sm font-medium text-foreground hover:bg-accent focus-within:ring-[3px] focus-within:ring-ring/50",
-							busy && "pointer-events-none opacity-50",
-						)}
-					>
-						{busy ? "Adding…" : "Audio"}
-					</label>
-				</div> */}
 				<input
 					ref={fileInput}
 					type="file"
@@ -184,9 +171,9 @@ export default function Home() {
 				/>
 			</header>
 			{!loading && books.length > 0 && (
-				<div className="sticky top-0 z-30 -mx-5 mt-5 bg-background px-5 py-3 sm:-mx-8 sm:px-8">
+				<div className="sticky top-0 z-30 -mx-5 mt-5 bg-background/80 backdrop-blur-xs px-5 py-3 sm:-mx-8 sm:px-8">
 					<Reveal delay={0.22}>
-						<div className="relative max-w-md">
+						<div className="relative">
 							<HugeiconsIcon
 								icon={Search01Icon}
 								aria-hidden="true"
