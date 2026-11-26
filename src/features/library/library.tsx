@@ -1,12 +1,15 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { BookLoader } from "@/components/book-loader";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useAppShell } from "@/features/library/app-shell-context";
 import BookTile from "@/features/library/components/book-tile";
-import type { StoredBook } from "@/lib/storage/books";
 import { useLibrary } from "@/lib/hooks/use-library";
+import type { StoredBook } from "@/lib/storage/books";
 import { cn } from "@/lib/utils";
+import { Search01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -56,10 +59,19 @@ export default function Home() {
 	const router = useRouter();
 	const { fileInput, openBookPicker } = useAppShell();
 	const reducedMotion = useReducedMotion();
-	const { books, progress, loading, busy, importBook, removeBook, deleteProgress, changeCover } =
-		useLibrary();
+	const {
+		books,
+		progress,
+		loading,
+		busy,
+		importBook,
+		removeBook,
+		deleteProgress,
+		changeCover,
+	} = useLibrary();
 	const [headline, setHeadline] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
+	const [debouncedQuery, setDebouncedQuery] = useState("");
 	const [openingBook, setOpeningBook] = useState(false);
 
 	useEffect(() => {
@@ -68,6 +80,11 @@ export default function Home() {
 		});
 		return () => cancelAnimationFrame(frame);
 	}, []);
+
+	useEffect(() => {
+		const timeout = setTimeout(() => setDebouncedQuery(query), 250);
+		return () => clearTimeout(timeout);
+	}, [query]);
 
 	async function handleImport(file?: File) {
 		try {
@@ -98,14 +115,18 @@ export default function Home() {
 	}
 
 	const matches = books.filter((book) =>
-		`${book.title} ${book.author}`
+		`${book.title} ${book.author ?? ""}`
 			.toLowerCase()
-			.includes(query.trim().toLowerCase()),
+			.includes(debouncedQuery.trim().toLowerCase()),
 	);
-	const continuing = matches.filter((book) => progress.has(book.id)).sort((a, b) =>
-		// shortcut: legacy progress has no read time; use import date until reopened.
-		(progress.get(b.id)?.lastReadAt ?? b.addedAt) - (progress.get(a.id)?.lastReadAt ?? a.addedAt),
-	);
+	const continuing = matches
+		.filter((book) => progress.has(book.id))
+		.sort(
+			(a, b) =>
+				// shortcut: legacy progress has no read time; use import date until reopened.
+				(progress.get(b.id)?.lastReadAt ?? b.addedAt) -
+				(progress.get(a.id)?.lastReadAt ?? a.addedAt),
+		);
 	const remaining = matches.filter((book) => !progress.has(book.id));
 
 	return (
@@ -164,6 +185,25 @@ export default function Home() {
 					onChange={(event) => void handleImport(event.target.files?.[0])}
 				/>
 			</header>
+			{!loading && books.length > 0 && (
+				<div className="sticky top-0 z-30 -mx-5 mt-5 bg-background px-5 py-3 sm:-mx-8 sm:px-8">
+					<div className="relative max-w-md">
+						<HugeiconsIcon
+							icon={Search01Icon}
+							aria-hidden="true"
+							className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
+						/>
+						<Input
+							type="search"
+							aria-label="Search books"
+							placeholder="Search books by title or author"
+							value={query}
+							onChange={(event) => setQuery(event.target.value)}
+							className="h-12 pl-12"
+						/>
+					</div>
+				</div>
+			)}
 			{loading ? null : books.length ? (
 				<>
 					{continuing.length > 0 && (
@@ -185,7 +225,7 @@ export default function Home() {
 												key={book.id}
 												book={book}
 												continued
-								progress={progress.get(book.id)?.percentage}
+												progress={progress.get(book.id)?.percentage}
 												onRead={() => openBook(book.id)}
 												onRemove={() => void deleteBook(book)}
 												onClearProgress={() => void clearReadingProgress(book)}
@@ -216,6 +256,11 @@ export default function Home() {
 								</ul>
 							</section>
 						</Reveal>
+					)}
+					{matches.length === 0 && (
+						<p className="mt-8 text-muted-foreground">
+							No books match your search.
+						</p>
 					)}
 				</>
 			) : (
