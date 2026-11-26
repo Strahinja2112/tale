@@ -70,7 +70,8 @@ function readPageDark(): boolean {
 }
 
 function styleRendition(rendered: Rendition, size: number, dark: boolean) {
-	rendered.themes.fontSize(`${size}%`);
+	// EPUB root font sizes vary, so use a fixed 20px reader baseline.
+	rendered.themes.override("font-size", `${(20 * size) / 100}px`, true);
 	let { background, foreground } = pageColors[dark ? "dark" : "light"];
 	const appTheme = getComputedStyle(document.documentElement);
 	if (dark && appTheme.colorScheme === "dark") {
