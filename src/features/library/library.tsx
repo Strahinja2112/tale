@@ -185,21 +185,23 @@ export default function Home() {
 			</header>
 			{!loading && books.length > 0 && (
 				<div className="sticky top-0 z-30 -mx-5 mt-5 bg-background px-5 py-3 sm:-mx-8 sm:px-8">
-					<div className="relative max-w-md">
-						<HugeiconsIcon
-							icon={Search01Icon}
-							aria-hidden="true"
-							className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
-						/>
-						<Input
-							type="search"
-							aria-label="Search books"
-							placeholder="Search books by title or author"
-							value={query}
-							onChange={(event) => setQuery(event.target.value)}
-							className="h-12 pl-12"
-						/>
-					</div>
+					<Reveal delay={0.22}>
+						<div className="relative max-w-md">
+							<HugeiconsIcon
+								icon={Search01Icon}
+								aria-hidden="true"
+								className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
+							/>
+							<Input
+								type="search"
+								aria-label="Search books"
+								placeholder="Search books by title or author"
+								value={query}
+								onChange={(event) => setQuery(event.target.value)}
+								className="h-12 pl-12"
+							/>
+						</div>
+					</Reveal>
 				</div>
 			)}
 			{loading ? null : books.length ? (
