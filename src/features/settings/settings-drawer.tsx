@@ -54,7 +54,8 @@ const themes = [
 
 export default function SettingsDrawer() {
 	const [open, setOpen] = useState(false);
-	const [canPickFolder, setCanPickFolder] = useState(false);
+	const [canPickFolder, setCanPickFolder] = useState<boolean | null>(null);
+	const [folderBusy, setFolderBusy] = useState(false);
 	const { resolvedTheme, setTheme } = useTheme();
 	const { defaultFolder, setDefaultFolder } = useAppShell();
 
@@ -69,21 +70,25 @@ export default function SettingsDrawer() {
 
 	function chooseFolder() {
 		const picker = (window as DirectoryPickerWindow).showDirectoryPicker;
-		if (!picker) return;
+		if (!picker || folderBusy) return;
+		setFolderBusy(true);
 		void picker
 			.call(window)
 			.then(setDefaultFolder)
 			.catch((error: unknown) => {
 				if (error instanceof DOMException && error.name === "AbortError")
 					return;
-				toast.error("Could not save default folder.");
-			});
+				toast.error("Could not save default folder. Try again.");
+			})
+			.finally(() => setFolderBusy(false));
 	}
 
 	function clearFolder() {
-		void setDefaultFolder(null).catch(() =>
-			toast.error("Could not clear default folder."),
-		);
+		if (folderBusy) return;
+		setFolderBusy(true);
+		void setDefaultFolder(null)
+			.catch(() => toast.error("Could not clear default folder. Try again."))
+			.finally(() => setFolderBusy(false));
 	}
 
 	return (
@@ -148,28 +153,51 @@ export default function SettingsDrawer() {
 						</RadioGroup>
 					</div>
 					<div className="py-3">
-						<span className="text-sm font-medium">Default book folder</span>
+						<h3 className="text-sm font-medium">Default book folder</h3>
 						<p className="mt-1 text-sm text-muted-foreground">
-							{defaultFolder
-								? defaultFolder.name
-								: "Choose where Add book opens."}
+							Choose where Add book opens.
 						</p>
-						{canPickFolder ? (
-							<div className="mt-3 flex gap-2">
-								<Button variant="outline" onPress={chooseFolder}>
-									{defaultFolder ? "Change folder" : "Choose folder"}
-								</Button>
-								{defaultFolder && (
-									<Button variant="ghost" onPress={clearFolder}>
-										Clear
+						{canPickFolder === true ? (
+							<div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+								<p
+									className="min-w-0 flex-1 truncate text-sm font-medium"
+									title={defaultFolder?.name}
+									aria-live="polite"
+								>
+									{defaultFolder?.name ?? "No folder selected"}
+								</p>
+								<div className="flex shrink-0 gap-2">
+									<Button
+										variant="outline"
+										size="sm"
+										onPress={chooseFolder}
+										isDisabled={folderBusy}
+									>
+										{folderBusy
+											? "Please wait…"
+											: defaultFolder
+												? "Change folder"
+												: "Choose folder"}
 									</Button>
-								)}
+									{defaultFolder && (
+										<Button
+											variant="ghost"
+											size="sm"
+											onPress={clearFolder}
+											isDisabled={folderBusy}
+											aria-label="Clear default book folder"
+										>
+											Clear
+										</Button>
+									)}
+								</div>
 							</div>
-						) : (
+						) : canPickFolder === false ? (
 							<p className="mt-2 text-sm text-muted-foreground">
-								Folder selection is unavailable in this browser.
+								This browser cannot set a default folder. Add book still opens
+								its file picker.
 							</p>
-						)}
+						) : null}
 					</div>
 				</div>
 			</DrawerContent>
