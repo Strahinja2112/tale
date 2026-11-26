@@ -16,9 +16,7 @@ import {
 } from "@/lib/storage/books";
 import {
   ArrowLeft01Icon,
-  ArrowRight01Icon,
   BookOpen01Icon,
-  EyeIcon,
   Moon02Icon,
   Search01Icon,
   Sun02Icon,
@@ -349,74 +347,70 @@ export default function Reader({ book: stored, onClose }: Props) {
             : pageColors.light.background,
         }}
       >
-        <div ref={viewer} className="size-full" />
+        <div ref={viewer} className="pointer-events-none size-full" />
+        <div className="absolute inset-0 z-10 grid grid-cols-[25%_50%_25%]">
+          <button
+            type="button"
+            aria-label="Previous page"
+            disabled={!ready}
+            onClick={() => void navigate(() => rendition.current!.prev())}
+            className="cursor-w-resize disabled:cursor-default"
+          />
+          <button
+            type="button"
+            aria-label={
+              controlsVisible
+                ? "Hide reading controls"
+                : "Show reading controls"
+            }
+            onClick={() => setControlsVisible((visible) => !visible)}
+            className="cursor-pointer"
+          />
+          <button
+            type="button"
+            aria-label="Next page"
+            disabled={!ready}
+            onClick={() => void navigate(() => rendition.current!.next())}
+            className="cursor-e-resize disabled:cursor-default"
+          />
+        </div>
       </div>
       <footer className="absolute inset-x-0 bottom-0 z-20 bg-card/95 px-4 py-2">
-        <div
-          className={cn(
-            "flex items-center gap-2",
-            controlsVisible && "pb-2",
-          )}
-        >
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Previous page"
-            isDisabled={!ready}
-            onPress={() => void navigate(() => rendition.current!.prev())}
+        {totalPages > 0 && (
+          <div
+            className={cn(
+              "flex items-center gap-3",
+              controlsVisible && " pb-2",
+            )}
           >
-            <HugeiconsIcon icon={ArrowLeft01Icon} className="size-5" />
-          </Button>
-          {totalPages > 0 ? (
-            <>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                step="0.1"
-                value={progress}
-                disabled={!ready}
-                aria-label="Book progress"
-                onChange={(event) => {
-                  const percentage = Number(event.target.value);
-                  setProgress(percentage);
-                  void navigate(() =>
-                    rendition.current!.display(
-                      epub.current!.locations.cfiFromPercentage(percentage / 100),
-                    ),
-                  );
-                }}
-                className="min-w-0 flex-1 cursor-pointer accent-primary disabled:cursor-default"
-              />
-              <div
-                className="flex shrink-0 items-center gap-2 text-xs tabular-nums text-muted-foreground"
-                aria-live="polite"
-              >
-                <span>{`${Math.min(totalPages, Math.floor((progress / 100) * totalPages) + 1)} / ${totalPages}`}</span>
-                <span>{Math.round(progress)}%</span>
-              </div>
-            </>
-          ) : (
-            <div className="min-w-0 flex-1" />
-          )}
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Next page"
-            isDisabled={!ready}
-            onPress={() => void navigate(() => rendition.current!.next())}
-          >
-            <HugeiconsIcon icon={ArrowRight01Icon} className="size-5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={controlsVisible ? "Hide reading controls" : "Show reading controls"}
-            onPress={() => setControlsVisible((visible) => !visible)}
-          >
-            <HugeiconsIcon icon={EyeIcon} className="size-5" />
-          </Button>
-        </div>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="0.1"
+              value={progress}
+              disabled={!ready || !totalPages}
+              aria-label="Book progress"
+              onChange={(event) => {
+                const percentage = Number(event.target.value);
+                setProgress(percentage);
+                void navigate(() =>
+                  rendition.current!.display(
+                    epub.current!.locations.cfiFromPercentage(percentage / 100),
+                  ),
+                );
+              }}
+              className="min-w-0 flex-1 cursor-pointer accent-primary disabled:cursor-default"
+            />
+            <div
+              className="flex shrink-0 items-center gap-2 text-xs tabular-nums text-muted-foreground"
+              aria-live="polite"
+            >
+              <span>{`${Math.min(totalPages, Math.floor((progress / 100) * totalPages) + 1)} / ${totalPages}`}</span>
+              <span>{Math.round(progress)}%</span>
+            </div>
+          </div>
+        )}
         <motion.div
           initial={false}
           animate={{
