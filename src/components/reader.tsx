@@ -23,7 +23,6 @@ import { cn } from "cn";
 import type { NavItem } from "epubjs/types/navigation";
 import type { Location } from "epubjs/types/rendition";
 import { motion, useReducedMotion } from "motion/react";
-import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
 type Rendition = ReturnType<
@@ -37,27 +36,43 @@ type Props = {
 };
 
 function flattenChapters(items: NavItem[]): NavItem[] {
-	return items.flatMap((item) => [item, ...flattenChapters(item.subitems || [])]);
+	return items.flatMap((item) => [
+		item,
+		...flattenChapters(item.subitems || []),
+	]);
 }
 
-function styleRendition(rendered: Rendition, size: number) {
+const pageColors = {
+	light: {
+		background: "oklch(1 0 0)",
+		foreground: "oklch(0.247023 0.047909 301.418)",
+	},
+	dark: {
+		background: "oklch(0.225469 0.0328 291.638)",
+		foreground: "oklch(0.949836 0.0143 308.293)",
+	},
+};
+
+function readPageDark(): boolean {
+	if (typeof window === "undefined") return true;
+	try {
+		const saved = JSON.parse(localStorage.getItem("tale-reader") || "{}");
+		if (typeof saved.dark === "boolean") return saved.dark;
+	} catch {
+		/* Ignore damaged local preferences. */
+	}
+	return !document.documentElement.classList.contains("light");
+}
+
+function styleRendition(rendered: Rendition, size: number, dark: boolean) {
 	rendered.themes.fontSize(`${size}%`);
-	const theme = getComputedStyle(document.documentElement);
-	const foreground = theme.getPropertyValue("--card-foreground").trim();
-	rendered.themes.override(
-		"color",
-		foreground,
-		true,
-	);
+	const { background, foreground } = pageColors[dark ? "dark" : "light"];
+	rendered.themes.override("color", foreground, true);
 	rendered.themes.registerCss(
 		"default",
 		`body, body * { color: ${foreground} !important; }`,
 	);
-	rendered.themes.override(
-		"background-color",
-		theme.getPropertyValue("--card").trim(),
-		true,
-	);
+	rendered.themes.override("background-color", background, true);
 }
 
 export default function Reader({ book: stored, onClose }: Props) {
@@ -80,28 +95,21 @@ export default function Reader({ book: stored, onClose }: Props) {
 	const [chaptersOpen, setChaptersOpen] = useState(false);
 	const [chapterQuery, setChapterQuery] = useState("");
 	const [size, setSize] = useState(100);
+	const [dark, setDark] = useState(readPageDark);
 	const visibleChapters = chapters
 		.map((item, index) => ({ item, index }))
 		.filter(({ item }) =>
 			item.label.toLowerCase().includes(chapterQuery.trim().toLowerCase()),
 		);
-	const { resolvedTheme, setTheme } = useTheme();
-	const dark = ["dark", "midnight", "olive", "sepia"].includes(
-		resolvedTheme ?? "",
-	);
-
 	useEffect(() => {
 		try {
 			const saved = JSON.parse(localStorage.getItem("tale-reader") || "{}");
 			// eslint-disable-next-line react-hooks/set-state-in-effect
 			setSize(Math.max(75, Math.min(180, Number(saved.size) || 100)));
-			if (typeof saved.dark === "boolean" && !localStorage.getItem("theme")) {
-				setTheme(saved.dark ? "dark" : "light");
-			}
 		} catch {
 			/* Ignore damaged local preferences. */
 		}
-	}, [setTheme]);
+	}, []);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -122,7 +130,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 					allowScriptedContent: false,
 				});
 				rendition.current = rendered;
-			styleRendition(rendered, 100);
+				styleRendition(rendered, 100, readPageDark());
 				rendered.on("relocated", (location: Location) => {
 					const cfi = location.start?.cfi;
 					if (!cfi) return;
@@ -239,13 +247,13 @@ export default function Reader({ book: stored, onClose }: Props) {
 	useEffect(() => {
 		const rendered = rendition.current;
 		if (!rendered) return;
-		styleRendition(rendered, size);
+		styleRendition(rendered, size, dark);
 		try {
-			localStorage.setItem("tale-reader", JSON.stringify({ size }));
+			localStorage.setItem("tale-reader", JSON.stringify({ size, dark }));
 		} catch {
 			/* Reading still works without saved preferences. */
 		}
-	}, [size, resolvedTheme, ready]);
+	}, [size, dark, ready]);
 
 	async function navigate(action: () => Promise<void>) {
 		try {
@@ -308,7 +316,12 @@ export default function Reader({ book: stored, onClose }: Props) {
 					<BookLoader />
 				</div>
 			)}
-			<div className="absolute inset-0 pb-4">
+			<div
+				className="absolute inset-0 pb-4"
+				style={{
+					backgroundColor: pageColors[dark ? "dark" : "light"].background,
+				}}
+			>
 				<div ref={viewer} className="pointer-events-none size-full" />
 				<div className="absolute inset-0 z-10 grid grid-cols-[25%_50%_25%]">
 					<button
@@ -433,13 +446,12 @@ export default function Reader({ book: stored, onClose }: Props) {
 							variant="ghost"
 							size="sm"
 							className="h-14 flex-col gap-1 px-1"
-							onPress={() => setTheme(dark ? "light" : "dark")}
+							onPress={() => setDark((current) => !current)}
 							aria-label={`Switch to ${dark ? "light" : "dark"} reader theme`}
 						>
-							<HugeiconsIcon icon={Moon02Icon} className="size-5 dark:hidden" />
 							<HugeiconsIcon
-								icon={Sun02Icon}
-								className="hidden size-5 dark:block"
+								icon={dark ? Sun02Icon : Moon02Icon}
+								className="size-5"
 							/>
 							<span className="text-xs">Theme</span>
 						</Button>
