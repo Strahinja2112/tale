@@ -1,5 +1,6 @@
 "use client";
 
+import { readEpubMetadata } from "@/lib/epub-metadata";
 import {
 	addBook,
 	deleteProgress as deleteStoredProgress,
@@ -9,13 +10,14 @@ import {
 	saveCover,
 	type StoredBook,
 } from "@/lib/storage/books";
-import { readEpubMetadata } from "@/lib/epub-metadata";
-import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 export function useLibrary() {
 	const [books, setBooks] = useState<StoredBook[]>([]);
-	const [progress, setProgress] = useState<Awaited<ReturnType<typeof listProgress>>>(new Map());
+	const [progress, setProgress] = useState<
+		Awaited<ReturnType<typeof listProgress>>
+	>(new Map());
 	const [loading, setLoading] = useState(true);
 	const [busy, setBusy] = useState(false);
 	const coverJobs = useRef(new Set<string>());
@@ -71,16 +73,26 @@ export function useLibrary() {
 
 	async function changeCover(id: string, file: File) {
 		try {
-			if (!file.type.startsWith("image/") || !file.size || file.size > 20_000_000)
+			if (
+				!file.type.startsWith("image/") ||
+				!file.size ||
+				file.size > 20_000_000
+			)
 				throw new Error("Choose an image under 20 MB.");
 			manualCovers.current.add(id);
 			await saveCover(id, file);
-			setBooks((current) => current.map((book) => book.id === id ? { ...book, cover: file } : book));
+			setBooks((current) =>
+				current.map((book) =>
+					book.id === id ? { ...book, cover: file } : book,
+				),
+			);
 			toast.success("Book cover updated.");
 			return true;
 		} catch (error) {
 			manualCovers.current.delete(id);
-			toast.error(error instanceof Error ? error.message : "Could not update book cover.");
+			toast.error(
+				error instanceof Error ? error.message : "Could not update book cover.",
+			);
 			return false;
 		}
 	}
@@ -145,10 +157,22 @@ export function useLibrary() {
 			toast.success("Reading progress deleted.");
 		} catch (error) {
 			toast.error(
-				error instanceof Error ? error.message : "Could not delete reading progress.",
+				error instanceof Error
+					? error.message
+					: "Could not delete reading progress.",
 			);
 		}
 	}
 
-	return { books, progress, loading, busy, refresh, importBook, removeBook, deleteProgress, changeCover };
+	return {
+		books,
+		progress,
+		loading,
+		busy,
+		refresh,
+		importBook,
+		removeBook,
+		deleteProgress,
+		changeCover,
+	};
 }
