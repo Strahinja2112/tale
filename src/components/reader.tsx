@@ -16,7 +16,9 @@ import {
 } from "@/lib/storage/books";
 import {
   ArrowLeft01Icon,
+  ArrowRight01Icon,
   BookOpen01Icon,
+  EyeIcon,
   Moon02Icon,
   Search01Icon,
   Sun02Icon,
@@ -24,7 +26,6 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
-import type Contents from "epubjs/types/contents";
 import type { NavItem } from "epubjs/types/navigation";
 import type { Location } from "epubjs/types/rendition";
 import { motion, useReducedMotion } from "motion/react";
@@ -145,46 +146,6 @@ export default function Reader({ book: stored, onClose }: Props) {
         });
         rendition.current = rendered;
         styleRendition(rendered, 100, readPageDark());
-        rendered.hooks.content.register((contents: Contents) => {
-          const interactive =
-            "a, button, input, textarea, select, summary, audio, video, [role=button], [role=link], [contenteditable]";
-          const turnPage = (forward: boolean) => {
-            void (forward ? rendered.next() : rendered.prev()).catch(() =>
-              setError("Could not navigate this book."),
-            );
-          };
-          contents.document.addEventListener("click", (event) => {
-            const target = event.target as Element | null;
-            if (
-              event.defaultPrevented ||
-              event.button !== 0 ||
-              event.detail === 0 ||
-              target?.closest(interactive) ||
-              contents.window.getSelection()?.toString()
-            )
-              return;
-            const position = event.clientX / contents.window.innerWidth;
-            if (position < 0.25 || position > 0.75) {
-              turnPage(position > 0.75);
-            } else {
-              setControlsVisible((visible) => !visible);
-            }
-          });
-          contents.document.addEventListener("keydown", (event) => {
-            if (
-              (event.key !== "ArrowLeft" && event.key !== "ArrowRight") ||
-              event.altKey ||
-              event.ctrlKey ||
-              event.metaKey ||
-              event.shiftKey ||
-              (event.target as Element | null)?.closest(interactive) ||
-              contents.window.getSelection()?.toString()
-            )
-              return;
-            event.preventDefault();
-            turnPage(event.key === "ArrowRight");
-          });
-        });
         rendered.on("relocated", (location: Location) => {
           const cfi = location.start?.cfi;
           if (!cfi) return;
@@ -317,25 +278,6 @@ export default function Reader({ book: stored, onClose }: Props) {
     }
   }, [size, dark, ready, resolvedTheme]);
 
-  useEffect(() => {
-    if (!ready) return;
-    const element = viewer.current;
-    if (!element) return;
-    let timer: ReturnType<typeof setTimeout>;
-    const observer = new ResizeObserver(() => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        // epub.js watches window size, but controls also change viewer size.
-        rendition.current?.resize(element.clientWidth, element.clientHeight);
-      }, 250);
-    });
-    observer.observe(element);
-    return () => {
-      observer.disconnect();
-      clearTimeout(timer);
-    };
-  }, [ready]);
-
   async function navigate(action: () => Promise<void>) {
     try {
       await action();
@@ -352,40 +294,39 @@ export default function Reader({ book: stored, onClose }: Props) {
       <motion.header
         initial={false}
         animate={{
-          height: controlsVisible ? "auto" : 0,
           opacity: controlsVisible ? 1 : 0,
+          transform:
+            controlsVisible || reducedMotion
+              ? "translateY(0px)"
+              : "translateY(-100%)",
           visibility: controlsVisible ? "visible" : "hidden",
         }}
         transition={{
           duration: reducedMotion ? 0.15 : 0.2,
           ease: [0.23, 1, 0.32, 1],
         }}
-        className="relative z-20 shrink-0 overflow-hidden border-b border-border bg-card/95"
+        className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-center gap-2 border-b border-border bg-card/95 px-3 py-2"
       >
-        <div className="flex flex-wrap items-center gap-2 px-3 py-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Back to library"
-            onPress={onClose}
-          >
-            <HugeiconsIcon
-              icon={ArrowLeft01Icon}
-              strokeWidth={1.8}
-              className="size-5"
-            />
-          </Button>
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate font-serif text-xl font-semibold">
-              {stored.title}
-              {stored.author ? ` - ${stored.author}` : ""}
-            </h1>
-            {chapter && (
-              <p className="truncate text-sm text-muted-foreground">
-                {chapter}
-              </p>
-            )}
-          </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Back to library"
+          onPress={onClose}
+        >
+          <HugeiconsIcon
+            icon={ArrowLeft01Icon}
+            strokeWidth={1.8}
+            className="size-5"
+          />
+        </Button>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-serif text-xl font-semibold">
+            {stored.title}
+            {stored.author ? ` - ${stored.author}` : ""}
+          </h1>
+          {chapter && (
+            <p className="truncate text-sm text-muted-foreground">{chapter}</p>
+          )}
         </div>
       </motion.header>
       {error && (
@@ -399,7 +340,7 @@ export default function Reader({ book: stored, onClose }: Props) {
         </div>
       )}
       <div
-        className="relative min-h-0 flex-1"
+        className="absolute inset-0 pb-4"
         style={{
           backgroundColor: dark
             ? resolvedTheme === "light"
@@ -410,39 +351,72 @@ export default function Reader({ book: stored, onClose }: Props) {
       >
         <div ref={viewer} className="size-full" />
       </div>
-      <footer className="relative z-20 shrink-0 bg-card/95 px-4 py-2">
-        {totalPages > 0 && (
-          <div
-            className={cn("flex items-center gap-3", controlsVisible && "pb-2")}
+      <footer className="absolute inset-x-0 bottom-0 z-20 bg-card/95 px-4 py-2">
+        <div
+          className={cn(
+            "flex items-center gap-2",
+            controlsVisible && "pb-2",
+          )}
+        >
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Previous page"
+            isDisabled={!ready}
+            onPress={() => void navigate(() => rendition.current!.prev())}
           >
-            <input
-              type="range"
-              min="0"
-              max="100"
-              step="0.1"
-              value={progress}
-              disabled={!ready}
-              aria-label="Book progress"
-              onChange={(event) => {
-                const percentage = Number(event.target.value);
-                setProgress(percentage);
-                void navigate(() =>
-                  rendition.current!.display(
-                    epub.current!.locations.cfiFromPercentage(percentage / 100),
-                  ),
-                );
-              }}
-              className="min-w-0 flex-1 cursor-pointer accent-primary disabled:cursor-default"
-            />
-            <div
-              className="flex shrink-0 items-center gap-2 text-xs tabular-nums text-muted-foreground"
-              aria-live="polite"
-            >
-              <span>{`${Math.min(totalPages, Math.floor((progress / 100) * totalPages) + 1)} / ${totalPages}`}</span>
-              <span>{Math.round(progress)}%</span>
-            </div>
-          </div>
-        )}
+            <HugeiconsIcon icon={ArrowLeft01Icon} className="size-5" />
+          </Button>
+          {totalPages > 0 ? (
+            <>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                step="0.1"
+                value={progress}
+                disabled={!ready}
+                aria-label="Book progress"
+                onChange={(event) => {
+                  const percentage = Number(event.target.value);
+                  setProgress(percentage);
+                  void navigate(() =>
+                    rendition.current!.display(
+                      epub.current!.locations.cfiFromPercentage(percentage / 100),
+                    ),
+                  );
+                }}
+                className="min-w-0 flex-1 cursor-pointer accent-primary disabled:cursor-default"
+              />
+              <div
+                className="flex shrink-0 items-center gap-2 text-xs tabular-nums text-muted-foreground"
+                aria-live="polite"
+              >
+                <span>{`${Math.min(totalPages, Math.floor((progress / 100) * totalPages) + 1)} / ${totalPages}`}</span>
+                <span>{Math.round(progress)}%</span>
+              </div>
+            </>
+          ) : (
+            <div className="min-w-0 flex-1" />
+          )}
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Next page"
+            isDisabled={!ready}
+            onPress={() => void navigate(() => rendition.current!.next())}
+          >
+            <HugeiconsIcon icon={ArrowRight01Icon} className="size-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={controlsVisible ? "Hide reading controls" : "Show reading controls"}
+            onPress={() => setControlsVisible((visible) => !visible)}
+          >
+            <HugeiconsIcon icon={EyeIcon} className="size-5" />
+          </Button>
+        </div>
         <motion.div
           initial={false}
           animate={{
