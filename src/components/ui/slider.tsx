@@ -1,21 +1,21 @@
-"use client"
+"use client";
 
-import { cn } from "cn"
+import { cn } from "cn";
 import {
   SliderFill,
   Slider as SliderPrimitive,
   SliderThumb,
   SliderTrack,
   type SliderProps as SliderPrimitiveProps,
-} from "react-aria-components"
+} from "react-aria-components";
 
-type SliderValue = number | number[]
+type SliderValue = number | number[];
 type SliderProps<T extends SliderValue = SliderValue> = Omit<
   SliderPrimitiveProps<T>,
   "className"
 > & {
-  className?: string
-}
+  className?: string;
+};
 
 function Slider<T extends SliderValue = SliderValue>({
   className,
@@ -25,7 +25,7 @@ function Slider<T extends SliderValue = SliderValue>({
     <SliderPrimitive
       className={cn(
         "group relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col",
-        className
+        className,
       )}
       data-slot="slider"
       {...props}
@@ -51,10 +51,10 @@ function Slider<T extends SliderValue = SliderValue>({
               />
             ))}
           </>
-        )
+        );
       }}
     </SliderPrimitive>
-  )
+  );
 }
 
-export { Slider }
+export { Slider };

@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { cn } from "cn"
+import * as React from "react";
+import { cn } from "cn";
 import {
   Autocomplete,
   Collection,
@@ -20,20 +20,17 @@ import {
   type MenuProps,
   type MenuSectionProps,
   type SeparatorProps,
-} from "react-aria-components"
+} from "react-aria-components";
 
 import {
   Dialog,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import {
-  InputGroup,
-  InputGroupAddon,
-} from "@/components/ui/input-group"
-import { HugeiconsIcon } from "@hugeicons/react"
-import { SearchIcon, Tick02Icon } from "@hugeicons/core-free-icons"
+} from "@/components/ui/dialog";
+import { InputGroup, InputGroupAddon } from "@/components/ui/input-group";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { SearchIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 
 function Command({
   className,
@@ -41,18 +38,18 @@ function Command({
   style,
   ...props
 }: Omit<AutocompleteProps, "className" | "style"> & {
-  className?: string
-  dir?: React.HTMLAttributes<HTMLDivElement>["dir"]
-  style?: React.CSSProperties
+  className?: string;
+  dir?: React.HTMLAttributes<HTMLDivElement>["dir"];
+  style?: React.CSSProperties;
 }) {
-  const { contains } = useFilter({ sensitivity: "base" })
+  const { contains } = useFilter({ sensitivity: "base" });
   return (
     <div
       data-slot="command"
       dir={dir}
       className={cn(
         "flex size-full flex-col overflow-hidden rounded-4xl bg-popover p-1 text-popover-foreground",
-        className
+        className,
       )}
       style={style}
     >
@@ -60,7 +57,7 @@ function Command({
         {props.children}
       </Autocomplete>
     </div>
-  )
+  );
 }
 
 function CommandDialog({
@@ -76,13 +73,13 @@ function CommandDialog({
   React.ComponentProps<typeof Dialog>,
   "children" | "className" | "isOpen" | "onOpenChange"
 > & {
-  title?: string
-  description?: string
-  open?: boolean
-  onOpenChange?: (isOpen: boolean) => void
-  className?: string
-  showCloseButton?: boolean
-  children: React.ReactNode
+  title?: string;
+  description?: string;
+  open?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
+  className?: string;
+  showCloseButton?: boolean;
+  children: React.ReactNode;
 }) {
   return (
     <Dialog
@@ -90,7 +87,7 @@ function CommandDialog({
       onOpenChange={onOpenChange}
       className={cn(
         "top-1/3 translate-y-0 overflow-hidden rounded-4xl! p-0",
-        className
+        className,
       )}
       showCloseButton={showCloseButton}
       isDismissable
@@ -102,7 +99,7 @@ function CommandDialog({
       </DialogHeader>
       {children}
     </Dialog>
-  )
+  );
 }
 
 function CommandInput({ className, ...props }: InputProps) {
@@ -119,15 +116,19 @@ function CommandInput({ className, ...props }: InputProps) {
           data-slot="command-input"
           className={cn(
             "w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50 [&::-webkit-search-cancel-button]:hidden",
-            className
+            className,
           )}
         />
         <InputGroupAddon>
-          <HugeiconsIcon icon={SearchIcon} strokeWidth={2} className="size-4 shrink-0 opacity-50" />
+          <HugeiconsIcon
+            icon={SearchIcon}
+            strokeWidth={2}
+            className="size-4 shrink-0 opacity-50"
+          />
         </InputGroupAddon>
       </InputGroup>
     </SearchField>
-  )
+  );
 }
 
 function CommandList<T extends object>({ className, ...props }: MenuProps<T>) {
@@ -137,10 +138,10 @@ function CommandList<T extends object>({ className, ...props }: MenuProps<T>) {
       data-slot="command-list"
       className={cn(
         "no-scrollbar max-h-72 scroll-py-1 overflow-x-hidden overflow-y-auto outline-none",
-        className
+        className,
       )}
     />
-  )
+  );
 }
 
 function CommandEmpty({ className, ...props }: React.ComponentProps<"div">) {
@@ -150,7 +151,7 @@ function CommandEmpty({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("py-6 text-center text-sm", className)}
       {...props}
     />
-  )
+  );
 }
 
 function CommandGroup<T extends object>({
@@ -165,14 +166,14 @@ function CommandGroup<T extends object>({
       data-slot="command-group"
       className={cn(
         "overflow-hidden p-1 text-foreground **:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:py-2 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:text-muted-foreground",
-        className
+        className,
       )}
       {...props}
     >
       {heading && <Header cmdk-group-heading="">{heading}</Header>}
       <Collection items={items}>{children}</Collection>
     </MenuSection>
-  )
+  );
 }
 
 function CommandSeparator({ className, ...props }: SeparatorProps) {
@@ -182,7 +183,7 @@ function CommandSeparator({ className, ...props }: SeparatorProps) {
       className={cn("my-1 h-px bg-border/50", className)}
       {...props}
     />
-  )
+  );
 }
 
 function CommandItem<T extends object>({
@@ -197,7 +198,7 @@ function CommandItem<T extends object>({
       data-slot="command-item"
       className={cn(
         "group/command-item relative flex cursor-default items-center gap-2 rounded-lg px-3 py-2 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-2xl data-focused:bg-muted data-focused:text-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:bg-muted data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-focused:*:[svg]:text-foreground data-selected:*:[svg]:text-foreground",
-        className
+        className,
       )}
       textValue={
         textValue || (typeof children === "string" ? children : undefined)
@@ -206,11 +207,15 @@ function CommandItem<T extends object>({
       {composeRenderProps(children, (children) => (
         <>
           {children}
-          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100" />
+          <HugeiconsIcon
+            icon={Tick02Icon}
+            strokeWidth={2}
+            className="ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100"
+          />
         </>
       ))}
     </MenuItem>
-  )
+  );
 }
 
 function CommandShortcut({
@@ -222,11 +227,11 @@ function CommandShortcut({
       data-slot="command-shortcut"
       className={cn(
         "ml-auto text-xs tracking-widest text-muted-foreground group-data-focused/command-item:text-foreground group-data-selected/command-item:text-foreground",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 export {
@@ -239,4 +244,4 @@ export {
   CommandItem,
   CommandShortcut,
   CommandSeparator,
-}
+};

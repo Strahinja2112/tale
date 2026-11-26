@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { cn } from "cn"
+import * as React from "react";
+import { cn } from "cn";
 import {
   Button as ButtonPrimitive,
   composeRenderProps,
@@ -19,15 +19,19 @@ import {
   type ListBoxSectionProps as SelectGroupProps,
   type SelectProps,
   type SelectValueProps,
-} from "react-aria-components"
+} from "react-aria-components";
 
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
-} from "@/components/ui/input-group"
-import { HugeiconsIcon } from "@hugeicons/react"
-import { UnfoldMoreIcon, SearchIcon, Tick02Icon } from "@hugeicons/core-free-icons"
+} from "@/components/ui/input-group";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  UnfoldMoreIcon,
+  SearchIcon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 
 function Select<T extends object, M extends "single" | "multiple" = "single">({
   className,
@@ -39,7 +43,7 @@ function Select<T extends object, M extends "single" | "multiple" = "single">({
       className={cn("w-fit", className)}
       {...props}
     />
-  )
+  );
 }
 
 function SelectGroup<T extends object>({
@@ -52,7 +56,7 @@ function SelectGroup<T extends object>({
       className={cn("scroll-my-1 p-1", className)}
       {...props}
     />
-  )
+  );
 }
 
 function SelectValue<T extends object>({
@@ -65,7 +69,7 @@ function SelectValue<T extends object>({
       data-slot="select-value"
       className={cn(
         "flex flex-1 text-left data-placeholder:text-muted-foreground",
-        className
+        className,
       )}
       {...props}
     >
@@ -74,7 +78,7 @@ function SelectValue<T extends object>({
         : ({ selectedItems, selectedText, defaultChildren }) =>
             selectedItems.length > 1 ? selectedText : defaultChildren}
     </SelectValuePrimitive>
-  )
+  );
 }
 
 function SelectTrigger({
@@ -83,8 +87,8 @@ function SelectTrigger({
   children,
   ...props
 }: Omit<React.ComponentProps<typeof ButtonPrimitive>, "children"> & {
-  children?: React.ReactNode
-  size?: "sm" | "default"
+  children?: React.ReactNode;
+  size?: "sm" | "default";
 }) {
   return (
     <ButtonPrimitive
@@ -92,14 +96,18 @@ function SelectTrigger({
       data-size={size}
       className={cn(
         "flex w-full items-center justify-between gap-1.5 rounded-4xl border border-input bg-input/30 px-3 py-2 text-sm whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        className
+        className,
       )}
       {...props}
     >
       {children}
-      <HugeiconsIcon icon={UnfoldMoreIcon} strokeWidth={2} className="pointer-events-none size-4 text-muted-foreground" />
+      <HugeiconsIcon
+        icon={UnfoldMoreIcon}
+        strokeWidth={2}
+        className="pointer-events-none size-4 text-muted-foreground"
+      />
     </ButtonPrimitive>
-  )
+  );
 }
 
 function SelectContent({
@@ -113,8 +121,8 @@ function SelectContent({
   React.ComponentProps<typeof PopoverPrimitive>,
   "className" | "children"
 > & {
-  className?: string
-  children?: React.ReactNode
+  className?: string;
+  children?: React.ReactNode;
 }) {
   return (
     <SelectPopover
@@ -126,7 +134,7 @@ function SelectContent({
     >
       <SelectList>{children}</SelectList>
     </SelectPopover>
-  )
+  );
 }
 
 function SelectPopover({
@@ -140,8 +148,8 @@ function SelectPopover({
   React.ComponentProps<typeof PopoverPrimitive>,
   "className" | "children"
 > & {
-  className?: string
-  children?: React.ReactNode
+  className?: string;
+  children?: React.ReactNode;
 }) {
   return (
     <PopoverPrimitive
@@ -149,12 +157,15 @@ function SelectPopover({
       placement={placement}
       offset={offset}
       crossOffset={crossOffset}
-      className={cn("relative isolate z-50 w-(--trigger-width) min-w-36 origin-(--trigger-anchor-point) overflow-hidden rounded-2xl bg-popover text-popover-foreground shadow-2xl ring-1 ring-foreground/5 duration-100 data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-[placement=bottom]:slide-in-from-top-2 data-[placement=left]:slide-in-from-right-2 data-[placement=right]:slide-in-from-left-2 data-[placement=top]:slide-in-from-bottom-2 **:data-[slot$=-item]:data-focused:bg-foreground/10", className )}
+      className={cn(
+        "relative isolate z-50 w-(--trigger-width) min-w-36 origin-(--trigger-anchor-point) overflow-hidden rounded-2xl bg-popover text-popover-foreground shadow-2xl ring-1 ring-foreground/5 duration-100 data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-[placement=bottom]:slide-in-from-top-2 data-[placement=left]:slide-in-from-right-2 data-[placement=right]:slide-in-from-left-2 data-[placement=top]:slide-in-from-bottom-2 **:data-[slot$=-item]:data-focused:bg-foreground/10",
+        className,
+      )}
       {...props}
     >
       {children}
     </PopoverPrimitive>
-  )
+  );
 }
 
 function SelectList<T extends object>({
@@ -166,11 +177,11 @@ function SelectList<T extends object>({
       data-slot="select-list"
       className={cn(
         "group/select-list max-h-[inherit] overflow-x-hidden overflow-y-auto p-0 outline-hidden",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function SelectInput({ className, ...props }: SearchFieldProps) {
@@ -187,11 +198,15 @@ function SelectInput({ className, ...props }: SearchFieldProps) {
           className="[&::-webkit-search-cancel-button]:hidden"
         />
         <InputGroupAddon>
-          <HugeiconsIcon icon={SearchIcon} strokeWidth={2} className="size-4 shrink-0 opacity-50" />
+          <HugeiconsIcon
+            icon={SearchIcon}
+            strokeWidth={2}
+            className="size-4 shrink-0 opacity-50"
+          />
         </InputGroupAddon>
       </InputGroup>
     </SearchField>
-  )
+  );
 }
 
 function SelectLabel({
@@ -204,7 +219,7 @@ function SelectLabel({
       className={cn("px-3 py-2.5 text-xs text-muted-foreground", className)}
       {...props}
     />
-  )
+  );
 }
 
 function SelectItem({
@@ -218,7 +233,7 @@ function SelectItem({
       textValue={typeof children === "string" ? children : undefined}
       className={cn(
         "relative flex w-full cursor-default items-center gap-2.5 rounded-xl py-2 pr-8 pl-3 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-focused:bg-accent data-focused:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
-        className
+        className,
       )}
       {...props}
     >
@@ -229,13 +244,17 @@ function SelectItem({
           </span>
           <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
             {isSelected ? (
-              <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="pointer-events-none" />
+              <HugeiconsIcon
+                icon={Tick02Icon}
+                strokeWidth={2}
+                className="pointer-events-none"
+              />
             ) : null}
           </span>
         </>
       ))}
     </ListBoxItemPrimitive>
-  )
+  );
 }
 
 function SelectSeparator({
@@ -247,11 +266,11 @@ function SelectSeparator({
       data-slot="select-separator"
       className={cn(
         "pointer-events-none -mx-1 my-1 h-px bg-border/50",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function SelectEmpty({ className, ...props }: React.ComponentProps<"div">) {
@@ -260,11 +279,11 @@ function SelectEmpty({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="select-empty"
       className={cn(
         "hidden w-full justify-center py-2 text-center text-sm text-muted-foreground group-data-empty/select-list:flex",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 export {
@@ -280,4 +299,4 @@ export {
   SelectTrigger,
   SelectValue,
   SelectEmpty,
-}
+};

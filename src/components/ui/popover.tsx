@@ -1,21 +1,21 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { cn } from "cn"
+import * as React from "react";
+import { cn } from "cn";
 import {
   DialogTrigger,
   Heading,
   Popover as PopoverPrimitive,
   type DialogTriggerProps,
   type PopoverProps as PopoverPrimitiveProps,
-} from "react-aria-components"
+} from "react-aria-components";
 
 function PopoverTrigger({ children, ...props }: DialogTriggerProps) {
   return (
     <DialogTrigger data-slot="popover-trigger" {...props}>
       {children}
     </DialogTrigger>
-  )
+  );
 }
 
 function Popover({
@@ -25,7 +25,7 @@ function Popover({
   crossOffset = 0,
   ...props
 }: Omit<PopoverPrimitiveProps, "className"> & {
-  className?: string
+  className?: string;
 }) {
   return (
     <PopoverPrimitive
@@ -35,11 +35,11 @@ function Popover({
       crossOffset={crossOffset}
       className={cn(
         "z-50 flex w-72 origin-(--trigger-anchor-point) flex-col gap-4 rounded-2xl bg-popover p-4 text-sm text-popover-foreground shadow-2xl ring-1 ring-foreground/5 outline-hidden duration-100 data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 data-[placement=bottom]:slide-in-from-top-2 data-[placement=left]:slide-in-from-right-2 data-[placement=right]:slide-in-from-left-2 data-[placement=top]:slide-in-from-bottom-2",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -49,7 +49,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("flex flex-col gap-1 text-sm", className)}
       {...props}
     />
-  )
+  );
 }
 
 function PopoverTitle({
@@ -62,7 +62,7 @@ function PopoverTitle({
       className={cn("text-base font-medium", className)}
       {...props}
     />
-  )
+  );
 }
 
 function PopoverDescription({
@@ -75,7 +75,7 @@ function PopoverDescription({
       className={cn("text-muted-foreground", className)}
       {...props}
     />
-  )
+  );
 }
 
 export {
@@ -84,4 +84,4 @@ export {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-}
+};

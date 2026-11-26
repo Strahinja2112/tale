@@ -5,25 +5,25 @@ import { ThemeProvider, useTheme } from "next-themes";
 import { PropsWithChildren, useEffect } from "react";
 
 function MigratePaperTheme() {
-	const { theme, setTheme } = useTheme();
-	useEffect(() => {
-		if (theme === "sepia") setTheme("olive");
-	}, [theme, setTheme]);
-	return null;
+  const { theme, setTheme } = useTheme();
+  useEffect(() => {
+    if (theme === "sepia") setTheme("olive");
+  }, [theme, setTheme]);
+  return null;
 }
 
 export default function Providers({ children }: PropsWithChildren) {
-	return (
-		<ThemeProvider
-			attribute="class"
-			defaultTheme="dark"
-			themes={["light", "dark", "olive", "midnight"]}
-			enableSystem
-			disableTransitionOnChange
-		>
-			{children}
-			<MigratePaperTheme />
-			<Toaster position="top-center" />
-		</ThemeProvider>
-	);
+  return (
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="dark"
+      themes={["light", "dark", "olive", "midnight"]}
+      enableSystem
+      disableTransitionOnChange
+    >
+      {children}
+      <MigratePaperTheme />
+      <Toaster position="top-center" />
+    </ThemeProvider>
+  );
 }
