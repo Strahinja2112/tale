@@ -27,6 +27,7 @@ import { cn } from "cn";
 import type { NavItem } from "epubjs/types/navigation";
 import type { Location } from "epubjs/types/rendition";
 import { motion, useReducedMotion } from "motion/react";
+import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
 type Rendition = ReturnType<
@@ -70,7 +71,12 @@ function readPageDark(): boolean {
 
 function styleRendition(rendered: Rendition, size: number, dark: boolean) {
 	rendered.themes.fontSize(`${size}%`);
-	const { background, foreground } = pageColors[dark ? "dark" : "light"];
+	let { background, foreground } = pageColors[dark ? "dark" : "light"];
+	const appTheme = getComputedStyle(document.documentElement);
+	if (dark && appTheme.colorScheme === "dark") {
+		background = appTheme.getPropertyValue("--card").trim();
+		foreground = appTheme.getPropertyValue("--card-foreground").trim();
+	}
 	rendered.themes.override("color", foreground, true);
 	rendered.themes.registerCss(
 		"default",
@@ -100,6 +106,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 	const [chapterQuery, setChapterQuery] = useState("");
 	const [size, setSize] = useState(100);
 	const [dark, setDark] = useState(readPageDark);
+	const { resolvedTheme } = useTheme();
 	const visibleChapters = chapters
 		.map((item, index) => ({ item, index }))
 		.filter(({ item }) =>
@@ -257,7 +264,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 		} catch {
 			/* Reading still works without saved preferences. */
 		}
-	}, [size, dark, ready]);
+	}, [size, dark, ready, resolvedTheme]);
 
 	async function navigate(action: () => Promise<void>) {
 		try {
@@ -323,7 +330,11 @@ export default function Reader({ book: stored, onClose }: Props) {
 			<div
 				className="absolute inset-0 pb-4"
 				style={{
-					backgroundColor: pageColors[dark ? "dark" : "light"].background,
+					backgroundColor: dark
+						? resolvedTheme === "light"
+							? pageColors.dark.background
+							: "var(--card)"
+						: pageColors.light.background,
 				}}
 			>
 				<div ref={viewer} className="pointer-events-none size-full" />
