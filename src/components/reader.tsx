@@ -2,6 +2,12 @@
 
 import { BookLoader } from "@/components/book-loader";
 import { Button } from "@/components/ui/button";
+import {
+	SheetContent,
+	SheetDescription,
+	SheetHeader,
+	SheetTitle,
+} from "@/components/ui/sheet";
 import { getProgress, saveProgress, type StoredBook } from "@/lib/storage/books";
 import {
 	ArrowLeft01Icon,
@@ -29,6 +35,10 @@ type Props = {
 	onClose: () => void;
 };
 
+function flattenChapters(items: NavItem[]): NavItem[] {
+	return items.flatMap((item) => [item, ...flattenChapters(item.subitems || [])]);
+}
+
 export default function Reader({ book: stored, onClose }: Props) {
 	const viewer = useRef<HTMLDivElement>(null);
 	const rendition = useRef<Rendition | null>(null);
@@ -44,6 +54,8 @@ export default function Reader({ book: stored, onClose }: Props) {
 	const [progress, setProgress] = useState(0);
 	const [totalPages, setTotalPages] = useState(0);
 	const [chapter, setChapter] = useState("");
+	const [chapters, setChapters] = useState<NavItem[]>([]);
+	const [chaptersOpen, setChaptersOpen] = useState(false);
 	const [size, setSize] = useState(100);
 	const { resolvedTheme, setTheme } = useTheme();
 	const dark = ["dark", "midnight", "olive", "sepia"].includes(
@@ -117,6 +129,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 				if (cancelled) return;
 				const navigation = await source.loaded.navigation;
 				tocRef.current = navigation.toc;
+				setChapters(flattenChapters(navigation.toc));
 				setReady(true);
 				// Keep epub.js yielding between sections without its default 100 ms delay.
 				Object.assign(source.locations, { pause: 0 });
@@ -363,8 +376,9 @@ export default function Reader({ book: stored, onClose }: Props) {
 							variant="ghost"
 							size="sm"
 							className="h-14 flex-col gap-1 px-1"
-							isDisabled
-							aria-label="Chapters, coming soon"
+							isDisabled={!ready || chapters.length === 0}
+							aria-label="Chapters"
+							onPress={() => setChaptersOpen(true)}
 						>
 							<HugeiconsIcon icon={BookOpen01Icon} className="size-5" />
 							<span className="text-xs">Chapters</span>
@@ -386,6 +400,34 @@ export default function Reader({ book: stored, onClose }: Props) {
 					</div>
 				</motion.div>
 			</footer>
+			<SheetContent
+				isOpen={chaptersOpen}
+				onOpenChange={setChaptersOpen}
+				className="w-full max-w-md"
+			>
+				<SheetHeader className="shrink-0 border-b border-border px-5 py-6 pr-14">
+					<SheetTitle className="font-serif text-2xl">Chapters</SheetTitle>
+					<SheetDescription>{stored.title}</SheetDescription>
+				</SheetHeader>
+				<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2">
+					{chapters.map((item, index) => (
+						<button
+							key={`${item.href}-${index}`}
+							type="button"
+							onClick={() => {
+								setChaptersOpen(false);
+								void navigate(() => rendition.current!.display(item.href));
+							}}
+							className="flex w-full items-center gap-4 rounded-xl px-3 py-4 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+						>
+							<span className="w-8 shrink-0 text-sm tabular-nums text-muted-foreground">
+								{String(index + 1).padStart(2, "0")}
+							</span>
+							<span className="min-w-0 flex-1 font-medium">{item.label.trim()}</span>
+						</button>
+					))}
+				</div>
+			</SheetContent>
 		</section>
 	);
 }
