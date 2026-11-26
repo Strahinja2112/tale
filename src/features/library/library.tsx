@@ -12,8 +12,7 @@ import { Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 
 const headlines = [
 	"Your own little bookshelf.",
@@ -72,7 +71,7 @@ export default function Home() {
 	const [headline, setHeadline] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
 	const [debouncedQuery, setDebouncedQuery] = useState("");
-	const [openingBook, setOpeningBook] = useState(false);
+	const [openingBook, startOpeningBook] = useTransition();
 
 	useEffect(() => {
 		const frame = requestAnimationFrame(() => {
@@ -110,8 +109,7 @@ export default function Home() {
 	}
 
 	function openBook(id: string) {
-		flushSync(() => setOpeningBook(true));
-		router.push(`/read/${id}`);
+		startOpeningBook(() => router.push(`/read/${id}`));
 	}
 
 	const matches = books.filter((book) =>
