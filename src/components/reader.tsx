@@ -9,7 +9,11 @@ import {
 	SheetHeader,
 	SheetTitle,
 } from "@/components/ui/sheet";
-import { getProgress, saveProgress, type StoredBook } from "@/lib/storage/books";
+import {
+	getProgress,
+	saveProgress,
+	type StoredBook,
+} from "@/lib/storage/books";
 import {
 	ArrowLeft01Icon,
 	BookOpen01Icon,
@@ -461,9 +465,9 @@ export default function Reader({ book: stored, onClose }: Props) {
 			<SheetContent
 				isOpen={chaptersOpen}
 				onOpenChange={setChaptersOpen}
-				className="w-full max-w-sm"
+				className="w-full max-w-lg! bg-card/80 backdrop-blur-xs rounded-l-xl border-border/50"
 			>
-				<SheetHeader className="shrink-0 border-b border-border px-4 py-4 pr-12">
+				<SheetHeader className="shrink-0 border-b px-4 py-4 pr-12">
 					<SheetTitle className="font-serif text-xl">Chapters</SheetTitle>
 					<SheetDescription>{stored.title}</SheetDescription>
 					<div className="relative mt-3 -mr-8">
@@ -496,7 +500,9 @@ export default function Reader({ book: stored, onClose }: Props) {
 							<span className="w-7 shrink-0 text-xs tabular-nums text-muted-foreground">
 								{String(index + 1).padStart(2, "0")}
 							</span>
-							<span className="min-w-0 flex-1 text-sm font-medium">{item.label.trim()}</span>
+							<span className="min-w-0 flex-1 text-sm font-medium">
+								{item.label.trim()}
+							</span>
 							<span className="shrink-0 text-xs tabular-nums text-muted-foreground">
 								{chapterPages[index] ? `p. ${chapterPages[index]}` : "—"}
 							</span>
