@@ -171,10 +171,18 @@ export default function Reader({ book: stored, onClose }: Props) {
           }, 350);
         });
         const saved = await getProgress(stored.id);
+        const displayStyled = async (target?: string) => {
+          const styled = new Promise<void>((resolve) =>
+            rendered.once("rendered", () => resolve()),
+          );
+          await rendered.display(target);
+          // display() can resolve before epub.js applies the content theme hooks.
+          await styled;
+        };
         try {
-          await rendered.display(saved);
+          await displayStyled(saved);
         } catch {
-          await rendered.display();
+          await displayStyled();
         }
         if (cancelled) return;
         const navigation = await source.loaded.navigation;
