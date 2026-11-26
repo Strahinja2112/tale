@@ -2,6 +2,7 @@
 
 import { BookLoader } from "@/components/book-loader";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
 	SheetContent,
 	SheetDescription,
@@ -57,7 +58,13 @@ export default function Reader({ book: stored, onClose }: Props) {
 	const [chapters, setChapters] = useState<NavItem[]>([]);
 	const [chapterPages, setChapterPages] = useState<(number | null)[]>([]);
 	const [chaptersOpen, setChaptersOpen] = useState(false);
+	const [chapterQuery, setChapterQuery] = useState("");
 	const [size, setSize] = useState(100);
+	const visibleChapters = chapters
+		.map((item, index) => ({ item, index }))
+		.filter(({ item }) =>
+			item.label.toLowerCase().includes(chapterQuery.trim().toLowerCase()),
+		);
 	const { resolvedTheme, setTheme } = useTheme();
 	const dark = ["dark", "midnight", "olive", "sepia"].includes(
 		resolvedTheme ?? "",
@@ -437,9 +444,24 @@ export default function Reader({ book: stored, onClose }: Props) {
 				<SheetHeader className="shrink-0 border-b border-border px-5 py-6 pr-14">
 					<SheetTitle className="font-serif text-2xl">Chapters</SheetTitle>
 					<SheetDescription>{stored.title}</SheetDescription>
+					<div className="relative mt-4 -mr-9">
+						<HugeiconsIcon
+							icon={Search01Icon}
+							aria-hidden="true"
+							className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
+						/>
+						<Input
+							type="search"
+							aria-label="Search chapters"
+							placeholder="Search chapters"
+							value={chapterQuery}
+							onChange={(event) => setChapterQuery(event.target.value)}
+							className="h-11 pl-12"
+						/>
+					</div>
 				</SheetHeader>
 				<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2">
-					{chapters.map((item, index) => (
+					{visibleChapters.map(({ item, index }) => (
 						<button
 							key={`${item.href}-${index}`}
 							type="button"
@@ -458,6 +480,11 @@ export default function Reader({ book: stored, onClose }: Props) {
 							</span>
 						</button>
 					))}
+					{visibleChapters.length === 0 && (
+						<p className="px-3 py-6 text-sm text-muted-foreground">
+							No chapters found.
+						</p>
+					)}
 				</div>
 			</SheetContent>
 		</section>
