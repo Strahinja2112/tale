@@ -40,6 +40,21 @@ function flattenChapters(items: NavItem[]): NavItem[] {
 	return items.flatMap((item) => [item, ...flattenChapters(item.subitems || [])]);
 }
 
+function styleRendition(rendered: Rendition, size: number) {
+	rendered.themes.fontSize(`${size}%`);
+	const theme = getComputedStyle(document.documentElement);
+	rendered.themes.override(
+		"color",
+		theme.getPropertyValue("--card-foreground").trim(),
+		true,
+	);
+	rendered.themes.override(
+		"background-color",
+		theme.getPropertyValue("--card").trim(),
+		true,
+	);
+}
+
 export default function Reader({ book: stored, onClose }: Props) {
 	const viewer = useRef<HTMLDivElement>(null);
 	const rendition = useRef<Rendition | null>(null);
@@ -102,6 +117,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 					allowScriptedContent: false,
 				});
 				rendition.current = rendered;
+			styleRendition(rendered, 100);
 				rendered.on("relocated", (location: Location) => {
 					const cfi = location.start?.cfi;
 					if (!cfi) return;
@@ -218,18 +234,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 	useEffect(() => {
 		const rendered = rendition.current;
 		if (!rendered) return;
-		rendered.themes.fontSize(`${size}%`);
-		const theme = getComputedStyle(document.documentElement);
-		rendered.themes.override(
-			"color",
-			theme.getPropertyValue("--card-foreground").trim(),
-			true,
-		);
-		rendered.themes.override(
-			"background-color",
-			theme.getPropertyValue("--card").trim(),
-			true,
-		);
+		styleRendition(rendered, size);
 		try {
 			localStorage.setItem("tale-reader", JSON.stringify({ size }));
 		} catch {
