@@ -1,12 +1,23 @@
 type DatabaseConfig = {
 	name: string;
 	version: number;
-	stores: readonly { name: string; options?: IDBObjectStoreParameters }[];
+	stores: readonly {
+		name: string;
+		options?: IDBObjectStoreParameters;
+	}[];
 };
 
-export function database({ name, version, stores }: DatabaseConfig): Promise<IDBDatabase> {
-	if (!globalThis.indexedDB)
-		return Promise.reject(new Error("Local storage is unavailable in this browser."));
+export function database({
+	name,
+	version,
+	stores,
+}: DatabaseConfig): Promise<IDBDatabase> {
+	if (!globalThis.indexedDB) {
+		return Promise.reject(
+			new Error("Local storage is unavailable in this browser."),
+		);
+	}
+
 	return new Promise((resolve, reject) => {
 		const open = indexedDB.open(name, version);
 		open.onupgradeneeded = () => {

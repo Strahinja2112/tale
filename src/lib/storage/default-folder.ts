@@ -5,7 +5,11 @@ const KEY = "default-folder";
 const SETTINGS_DATABASE = {
 	name: "tale-settings",
 	version: 1,
-	stores: [{ name: STORE }],
+	stores: [
+		{
+			name: STORE,
+		},
+	],
 };
 
 export async function getDefaultFolder(): Promise<FileSystemDirectoryHandle | null> {

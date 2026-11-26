@@ -14,10 +14,24 @@ const PROGRESS = "progress";
 const BOOK_DATABASE = {
 	name: "tale-books",
 	version: 2,
-	stores: [{ name: BOOKS, options: { keyPath: "id" } }, { name: PROGRESS }],
+	stores: [
+		{
+			name: BOOKS,
+			options: {
+				keyPath: "id",
+			},
+		},
+		{
+			name: PROGRESS,
+		},
+	],
 };
 
-type ReadingProgress = { cfi: string; percentage?: number; lastReadAt?: number };
+type ReadingProgress = {
+	cfi: string;
+	percentage?: number;
+	lastReadAt?: number;
+};
 
 function request<T>(operation: IDBRequest<T>): Promise<T> {
 	return new Promise((resolve, reject) => {
@@ -131,7 +145,12 @@ export async function listProgress(): Promise<
 		return new Map(
 			keys.map((key, index) => {
 				const saved = values[index];
-				return [key, typeof saved === "string" ? {} : { percentage: saved?.percentage, lastReadAt: saved?.lastReadAt }];
+				return [
+					key,
+					typeof saved === "string"
+						? {}
+						: { percentage: saved?.percentage, lastReadAt: saved?.lastReadAt },
+				];
 			}),
 		);
 	} finally {
@@ -190,6 +209,7 @@ export async function removeBook(id: string): Promise<void> {
 
 export async function deleteProgress(id: string): Promise<void> {
 	const db = await database(BOOK_DATABASE);
+
 	try {
 		await new Promise<void>((resolve, reject) => {
 			const transaction = db.transaction(PROGRESS, "readwrite");
