@@ -13,146 +13,147 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 const accepted = {
-	"application/epub+zip": [".epub"],
-	"application/pdf": [".pdf"],
-	"audio/mpeg": [".mp3"],
-	"audio/mp4": [".m4b"],
+  "application/epub+zip": [".epub"],
+  "application/pdf": [".pdf"],
+  "audio/mpeg": [".mp3"],
+  "audio/mp4": [".m4b"],
 };
 
 type FilePickerWindow = Window & {
-	showOpenFilePicker?: (options: {
-		startIn: FileSystemDirectoryHandle;
-		types: { accept: Record<string, string[]> }[];
-	}) => Promise<FileSystemFileHandle[]>;
+  showOpenFilePicker?: (options: {
+    startIn: FileSystemDirectoryHandle;
+    types: { accept: Record<string, string[]> }[];
+  }) => Promise<FileSystemFileHandle[]>;
 };
 
 export default function AddBookButton({
-	mobile = false,
+  mobile = false,
 }: {
-	mobile?: boolean;
+  mobile?: boolean;
 }) {
-	const { defaultFolder } = useAppShell();
-	const router = useRouter();
-	const input = useRef<HTMLInputElement>(null);
-	const [busy, setBusy] = useState(false);
+  const { defaultFolder } = useAppShell();
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
 
-	async function importFile(file: File) {
-		setBusy(true);
-		try {
-			const format = file.name
-				.toLowerCase()
-				.match(/\.(epub|pdf|mp3|m4b)$/)?.[1];
-			if (!format || !file.size)
-				throw new Error("Choose a nonempty EPUB, PDF, MP3, or M4B file.");
+  async function importFile(file: File) {
+    setBusy(true);
+    try {
+      const format = file.name
+        .toLowerCase()
+        .match(/\.(epub|pdf|mp3|m4b)$/)?.[1];
+      if (!format || !file.size)
+        throw new Error("Choose a nonempty EPUB, PDF, MP3, or M4B file.");
 
-			let id: string;
-			let route: string;
-			if (format === "epub") {
-				const signature = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-				if (
-					signature[0] !== 0x50 ||
-					signature[1] !== 0x4b ||
-					signature[2] !== 0x03 ||
-					signature[3] !== 0x04
-				)
-					throw new Error("This file is not a valid EPUB archive.");
-				const metadata = await readEpubMetadata(file);
-				await addBook(
-					file,
-					metadata.title || file.name.replace(/\.epub$/i, ""),
-					metadata.author,
-					metadata.cover,
-				);
-				route = `/`;
-			} else if (format === "pdf") {
-				const signature = new TextDecoder().decode(
-					await file.slice(0, 5).arrayBuffer(),
-				);
-				if (signature !== "%PDF-")
-					throw new Error("This file is not a valid PDF.");
-				await addBook(
-					file,
-					file.name.replace(/\.pdf$/i, ""),
-					undefined,
-					null,
-					"pdf",
-				);
-				route = `/`;
-			} else {
-				const metadata = await readAudioMetadata(file).catch(() => undefined);
-				await addAudiobook(file, metadata);
-				route = `/listen`;
-			}
-			toast.success(`Added ${file.name}.`);
-			void navigator.storage?.persist?.().catch(() => {});
-			router.push(route);
-		} catch (error) {
-			toast.error(
-				error instanceof Error ? error.message : "Could not import this file.",
-			);
-		} finally {
-			setBusy(false);
-			if (input.current) input.current.value = "";
-		}
-	}
+      let id: string;
+      let route: string;
+      if (format === "epub") {
+        const signature = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+        if (
+          signature[0] !== 0x50 ||
+          signature[1] !== 0x4b ||
+          signature[2] !== 0x03 ||
+          signature[3] !== 0x04
+        )
+          throw new Error("This file is not a valid EPUB archive.");
+        const metadata = await readEpubMetadata(file);
+        await addBook(
+          file,
+          metadata.title || file.name.replace(/\.epub$/i, ""),
+          metadata.author,
+          metadata.cover,
+        );
+        route = `/`;
+      } else if (format === "pdf") {
+        const signature = new TextDecoder().decode(
+          await file.slice(0, 5).arrayBuffer(),
+        );
+        if (signature !== "%PDF-")
+          throw new Error("This file is not a valid PDF.");
+        await addBook(
+          file,
+          file.name.replace(/\.pdf$/i, ""),
+          undefined,
+          null,
+          "pdf",
+        );
+        route = `/`;
+      } else {
+        const metadata = await readAudioMetadata(file).catch(() => undefined);
+        await addAudiobook(file, metadata);
+        route = `/listen`;
+      }
+      toast.success(`Added ${file.name}.`);
+      window.dispatchEvent(new Event("tale:library-updated"));
+      void navigator.storage?.persist?.().catch(() => {});
+      router.push(route);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Could not import this file.",
+      );
+    } finally {
+      setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  }
 
-	function openPicker() {
-		if (busy) return;
-		const picker = (window as FilePickerWindow).showOpenFilePicker;
-		if (defaultFolder && picker) {
-			void picker
-				.call(window, {
-					startIn: defaultFolder,
-					types: [{ accept: accepted }],
-				})
-				.then(async ([handle]) => {
-					if (handle) await importFile(await handle.getFile());
-				})
-				.catch((error: unknown) => {
-					if (error instanceof DOMException && error.name === "AbortError")
-						return;
-					toast.error("Could not open file picker.");
-				});
-			return;
-		}
-		input.current?.click();
-	}
+  function openPicker() {
+    if (busy) return;
+    const picker = (window as FilePickerWindow).showOpenFilePicker;
+    if (defaultFolder && picker) {
+      void picker
+        .call(window, {
+          startIn: defaultFolder,
+          types: [{ accept: accepted }],
+        })
+        .then(async ([handle]) => {
+          if (handle) await importFile(await handle.getFile());
+        })
+        .catch((error: unknown) => {
+          if (error instanceof DOMException && error.name === "AbortError")
+            return;
+          toast.error("Could not open file picker.");
+        });
+      return;
+    }
+    input.current?.click();
+  }
 
-	return (
-		<>
-			<input
-				ref={input}
-				type="file"
-				accept=".epub,.pdf,.mp3,.m4b,application/epub+zip,application/pdf,audio/mpeg,audio/mp4"
-				className="sr-only"
-				aria-label="Choose book or audiobook file"
-				disabled={busy}
-				onChange={(event) => {
-					const file = event.target.files?.[0];
-					if (file) void importFile(file);
-				}}
-			/>
-			<Button
-				variant={mobile ? "ghost" : "default"}
-				size={mobile ? "sm" : "default"}
-				className={
-					mobile
-						? "min-h-14 flex-col gap-1 rounded-xl px-4 text-muted-foreground"
-						: undefined
-				}
-				isDisabled={busy}
-				aria-label="Add book or audiobook"
-				onPress={openPicker}
-			>
-				{mobile && (
-					<HugeiconsIcon
-						icon={Add01Icon}
-						strokeWidth={1.7}
-						className="size-5"
-					/>
-				)}
-				<span>{busy ? "Adding…" : "Add book"}</span>
-			</Button>
-		</>
-	);
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept=".epub,.pdf,.mp3,.m4b,application/epub+zip,application/pdf,audio/mpeg,audio/mp4"
+        className="sr-only"
+        aria-label="Choose book or audiobook file"
+        disabled={busy}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) void importFile(file);
+        }}
+      />
+      <Button
+        variant={mobile ? "ghost" : "default"}
+        size={mobile ? "sm" : "default"}
+        className={
+          mobile
+            ? "min-h-14 flex-col gap-1 rounded-xl px-4 text-muted-foreground"
+            : undefined
+        }
+        isDisabled={busy}
+        aria-label="Add book or audiobook"
+        onPress={openPicker}
+      >
+        {mobile && (
+          <HugeiconsIcon
+            icon={Add01Icon}
+            strokeWidth={1.7}
+            className="size-5"
+          />
+        )}
+        <span>{busy ? "Adding…" : "Add book"}</span>
+      </Button>
+    </>
+  );
 }

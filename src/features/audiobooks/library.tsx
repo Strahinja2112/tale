@@ -65,6 +65,13 @@ export default function AudiobookLibrary() {
   }, []);
 
   useEffect(() => {
+    const onLibraryUpdated = () => void refresh();
+    window.addEventListener("tale:library-updated", onLibraryUpdated);
+    return () =>
+      window.removeEventListener("tale:library-updated", onLibraryUpdated);
+  }, []);
+
+  useEffect(() => {
     for (const book of books) {
       if (book.cover !== undefined || coverJobs.current.has(book.id)) continue;
       coverJobs.current.add(book.id);

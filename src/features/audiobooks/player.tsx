@@ -70,6 +70,7 @@ export default function AudiobookPlayer({
   useEffect(() => {
     const element = audio.current;
     if (!element) return;
+    ready.current = false;
     let cancelled = false;
     const url = URL.createObjectURL(book.file);
     void getAudioProgress(book.id)
@@ -92,6 +93,20 @@ export default function AudiobookPlayer({
       URL.revokeObjectURL(url);
     };
   }, [book, save]);
+
+  useEffect(() => {
+    const persist = () => {
+      const element = audio.current;
+      if (ready.current && element)
+        void saveAudioProgress(
+          book.id,
+          element.currentTime,
+          durationRef.current,
+        );
+    };
+    window.addEventListener("pagehide", persist);
+    return () => window.removeEventListener("pagehide", persist);
+  }, [book.id]);
 
   useEffect(() => {
     if (!book.cover) return;
