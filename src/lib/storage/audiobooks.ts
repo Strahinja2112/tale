@@ -3,6 +3,7 @@ import { database } from "@/lib/storage/database";
 export type StoredAudiobook = {
   id: string;
   title: string;
+  cover?: Blob | null;
   file: File;
   addedAt: number;
 };
@@ -48,6 +49,28 @@ export async function getAudiobook(
     return await request<StoredAudiobook | undefined>(
       db.transaction(BOOKS).objectStore(BOOKS).get(id),
     );
+  } finally {
+    db.close();
+  }
+}
+
+export async function saveAudiobookCover(
+  id: string,
+  cover: Blob,
+): Promise<void> {
+  const db = await database(AUDIO_DATABASE);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(BOOKS, "readwrite");
+      const store = transaction.objectStore(BOOKS);
+      const lookup = store.get(id);
+      lookup.onsuccess = () => {
+        if (lookup.result) store.put({ ...lookup.result, cover });
+      };
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
   } finally {
     db.close();
   }
@@ -136,16 +159,14 @@ export async function saveAudioProgress(
   try {
     await new Promise<void>((resolve, reject) => {
       const transaction = db.transaction(PROGRESS, "readwrite");
-      transaction
-        .objectStore(PROGRESS)
-        .put(
-          {
-            seconds,
-            duration,
-            lastListenedAt: Date.now(),
-          } satisfies AudioProgress,
-          id,
-        );
+      transaction.objectStore(PROGRESS).put(
+        {
+          seconds,
+          duration,
+          lastListenedAt: Date.now(),
+        } satisfies AudioProgress,
+        id,
+      );
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error);
@@ -161,6 +182,21 @@ export async function removeAudiobook(id: string): Promise<void> {
     await new Promise<void>((resolve, reject) => {
       const transaction = db.transaction([BOOKS, PROGRESS], "readwrite");
       transaction.objectStore(BOOKS).delete(id);
+      transaction.objectStore(PROGRESS).delete(id);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+export async function deleteAudioProgress(id: string): Promise<void> {
+  const db = await database(AUDIO_DATABASE);
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(PROGRESS, "readwrite");
       transaction.objectStore(PROGRESS).delete(id);
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
