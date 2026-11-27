@@ -2,6 +2,8 @@
 
 import { BookLoader } from "@/components/book-loader";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Slider } from "@/components/ui/slider";
 import BookCover from "@/features/library/components/book-cover";
 import {
   getAudioProgress,
@@ -10,10 +12,12 @@ import {
 } from "@/lib/storage/audiobooks";
 import {
   ArrowLeft01Icon,
+  BookOpen01Icon,
   GoBackward15SecIcon,
   GoForward15SecIcon,
   PauseIcon,
   PlayIcon,
+  RepeatIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
@@ -49,6 +53,8 @@ export default function AudiobookPlayer({
   const [loaded, setLoaded] = useState(false);
   const [rate, setRate] = useState(1);
   const [error, setError] = useState("");
+  const [speedOpen, setSpeedOpen] = useState(false);
+  const [coverGlow, setCoverGlow] = useState("");
   const reducedMotion = useReducedMotion();
 
   const save = useCallback(
@@ -87,6 +93,25 @@ export default function AudiobookPlayer({
     };
   }, [book, save]);
 
+  useEffect(() => {
+    if (!book.cover) return;
+    const url = URL.createObjectURL(book.cover);
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.drawImage(image, 0, 0, 1, 1);
+      const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+      setCoverGlow(`rgb(${r} ${g} ${b})`);
+      URL.revokeObjectURL(url);
+    };
+    image.onerror = () => URL.revokeObjectURL(url);
+    image.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [book.cover]);
+
   function seek(seconds: number) {
     const element = audio.current;
     if (!element || !Number.isFinite(duration)) return;
@@ -115,7 +140,12 @@ export default function AudiobookPlayer({
   return (
     <section
       aria-label={`Listening to ${book.title}`}
-      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-gradient-to-b from-muted/70 via-background to-background text-foreground"
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-card text-card-foreground"
+      style={{
+        backgroundImage: coverGlow
+          ? `radial-gradient(ellipse at 50% 28%, color-mix(in srgb, ${coverGlow} 42%, transparent), transparent 65%)`
+          : undefined,
+      }}
     >
       <motion.header
         initial={{
@@ -127,7 +157,7 @@ export default function AudiobookPlayer({
           duration: reducedMotion ? 0.15 : 0.2,
           ease: [0.23, 1, 0.32, 1],
         }}
-        className="z-20 flex shrink-0 items-center gap-3 border-b border-border/60 bg-background/70 px-4 py-3 backdrop-blur-xl sm:px-8"
+        className="z-20 flex shrink-0 items-center gap-2 bg-card/95 px-3 py-2"
       >
         <Button
           variant="ghost"
@@ -138,8 +168,10 @@ export default function AudiobookPlayer({
           <HugeiconsIcon icon={ArrowLeft01Icon} className="size-5" />
         </Button>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Now listening</p>
-          <h1 className="truncate font-serif text-base font-semibold">{book.title}</h1>
+          <h1 className="truncate font-serif text-xl font-semibold">
+            {book.title}
+            {book.author ? ` - ${book.author}` : ""}
+          </h1>
         </div>
       </motion.header>
       {!loaded && !error && (
@@ -147,13 +179,80 @@ export default function AudiobookPlayer({
           <BookLoader label="Opening audiobook…" />
         </div>
       )}
-      <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-6 py-8 sm:gap-8">
-        <div className="w-52 shrink-0 overflow-hidden rounded-xl shadow-2xl shadow-black/25 ring-1 ring-border/50 sm:w-72">
+      <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-6 py-5 sm:gap-6 sm:py-8">
+        <div className="w-[min(82vw,30rem)] shrink-0 overflow-hidden rounded-xl shadow-2xl shadow-black/35 ring-1 ring-border/50">
           <BookCover book={book} square />
         </div>
         <div className="max-w-xl text-center">
-          <h2 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">{book.title}</h2>
-          {book.author && <p className="mt-2 text-sm text-muted-foreground sm:text-base">{book.author}</p>}
+          <h2 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
+            {book.title}
+          </h2>
+          {book.author && (
+            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+              {book.author}
+            </p>
+          )}
+          <p className="mt-1 text-xs text-muted-foreground">001</p>
+        </div>
+        <div className="w-full max-w-2xl px-1">
+          <div>
+            <Slider
+              minValue={0}
+              maxValue={duration || 1}
+              step={1}
+              value={[position]}
+              isDisabled={!duration}
+              aria-label="Playback position"
+              onChange={(values) =>
+                seek(Array.isArray(values) ? values[0] : values)
+              }
+            />
+            <div
+              className="mt-2 flex justify-between text-xs tabular-nums text-muted-foreground"
+              aria-live="polite"
+            >
+              <span>{timeLabel(position)}</span>
+              <span>{timeLabel(Math.max(0, duration - position))} left</span>
+              <span>{timeLabel(duration)}</span>
+            </div>
+          </div>
+          <div className="flex items-center justify-center gap-5 py-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-20 w-20 flex-col gap-1 px-1 text-muted-foreground"
+              aria-label="Back 15 seconds"
+              isDisabled={!duration}
+              onPress={() => seek((audio.current?.currentTime ?? 0) - 15)}
+            >
+              <HugeiconsIcon icon={GoBackward15SecIcon} className="size-7" />
+              <span className="text-sm">Back</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="size-24 rounded-2xl bg-muted text-foreground shadow-lg hover:bg-muted/80"
+              aria-label={playing ? "Pause" : "Play"}
+              isDisabled={!duration}
+              onPress={() => void toggle()}
+            >
+              <HugeiconsIcon
+                icon={playing ? PauseIcon : PlayIcon}
+                className="size-10"
+              />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-20 w-20 flex-col gap-1 px-1 text-muted-foreground"
+              aria-label="Forward 15 seconds"
+              isDisabled={!duration}
+              onPress={() => seek((audio.current?.currentTime ?? 0) + 15)}
+            >
+              <HugeiconsIcon icon={GoForward15SecIcon} className="size-7" />
+              <span className="text-sm">Forward</span>
+            </Button>
+          </div>
         </div>
         <audio
           ref={audio}
@@ -214,87 +313,64 @@ export default function AudiobookPlayer({
           duration: reducedMotion ? 0.15 : 0.2,
           ease: [0.23, 1, 0.32, 1],
         }}
-        className="z-20 mx-auto w-full max-w-3xl shrink-0 border-t border-border/60 bg-background/75 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur-xl sm:px-10"
+        className="z-20 w-full shrink-0 bg-card/95 px-4 py-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
       >
-        <div className="flex items-center gap-3 pb-2">
-          <input
-            type="range"
-            min="0"
-            max={duration || 0}
-            step="1"
-            value={position}
-            disabled={!duration}
-            aria-label="Playback position"
-            onChange={(event) => seek(Number(event.target.value))}
-            className="h-2 min-w-0 flex-1 cursor-pointer accent-primary disabled:cursor-default"
-          />
-          <div
-            className="flex shrink-0 gap-2 text-xs tabular-nums text-muted-foreground"
-            aria-live="polite"
-          >
-            <span>{timeLabel(position)}</span>
-            <span>/</span>
-            <span>{timeLabel(duration)}</span>
-          </div>
-        </div>
-        <div className="grid grid-cols-[1fr_1.2fr_1fr_1fr] items-center pt-2">
+        <div className="grid grid-cols-3 border-t border-border pt-2">
           <Button
             variant="ghost"
             size="sm"
-            className="h-16 flex-col gap-1 px-1 text-muted-foreground"
-            aria-label="Back 15 seconds"
-            isDisabled={!duration}
-            onPress={() => seek((audio.current?.currentTime ?? 0) - 15)}
+            className="h-14 flex-col gap-1 px-1"
+            onPress={() => setSpeedOpen(true)}
+            aria-label={`Playback speed, ${rate} times`}
           >
-            <HugeiconsIcon icon={GoBackward15SecIcon} className="size-5" />
-            <span className="text-xs">Back</span>
+            <span className="font-medium">{rate.toFixed(1)}×</span>
+            <span className="text-xs">Speed</span>
           </Button>
           <Button
             variant="ghost"
             size="sm"
-            className="h-16 flex-col gap-1 px-1"
-            aria-label={playing ? "Pause" : "Play"}
-            isDisabled={!duration}
-            onPress={() => void toggle()}
+            className="h-14 flex-col gap-1 px-1"
+            aria-label="Repeat"
           >
-            <HugeiconsIcon
-              icon={playing ? PauseIcon : PlayIcon}
-              className="size-7"
-            />
-            <span className="text-xs">{playing ? "Pause" : "Play"}</span>
+            <HugeiconsIcon icon={RepeatIcon} className="size-5" />
+            <span className="text-xs">Repeat</span>
           </Button>
           <Button
             variant="ghost"
             size="sm"
-            className="h-16 flex-col gap-1 px-1 text-muted-foreground"
-            aria-label="Forward 15 seconds"
-            isDisabled={!duration}
-            onPress={() => seek((audio.current?.currentTime ?? 0) + 15)}
+            className="h-14 flex-col gap-1 px-1"
+            aria-label="Chapters"
           >
-            <HugeiconsIcon icon={GoForward15SecIcon} className="size-5" />
-            <span className="text-xs">Forward</span>
+            <HugeiconsIcon icon={BookOpen01Icon} className="size-5" />
+            <span className="text-xs">Chapters</span>
           </Button>
-          <label className="flex h-14 flex-col items-center justify-center gap-1 text-xs">
-            <span>Speed</span>
-            <select
-              value={rate}
-              aria-label="Playback speed"
-              onChange={(event) => {
-                const speed = Number(event.target.value);
-                setRate(speed);
-                if (audio.current) audio.current.playbackRate = speed;
-              }}
-              className="rounded-lg border border-border bg-background px-1 py-0.5 text-xs"
-            >
-              {[0.75, 1, 1.25, 1.5, 2].map((speed) => (
-                <option key={speed} value={speed}>
-                  {speed}×
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
       </motion.footer>
+      <Dialog isOpen={speedOpen} onOpenChange={setSpeedOpen}>
+        <DialogHeader>
+          <DialogTitle>Playback speed</DialogTitle>
+        </DialogHeader>
+        <div
+          className="flex snap-x gap-3 overflow-x-auto py-3"
+          aria-label="Choose playback speed"
+        >
+          {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3].map((speed) => (
+            <Button
+              key={speed}
+              variant={rate === speed ? "default" : "outline"}
+              className="min-w-16 snap-center"
+              onPress={() => {
+                setRate(speed);
+                if (audio.current) audio.current.playbackRate = speed;
+                setSpeedOpen(false);
+              }}
+              aria-pressed={rate === speed}
+            >
+              {speed}×
+            </Button>
+          ))}
+        </div>
+      </Dialog>
     </section>
   );
 }
