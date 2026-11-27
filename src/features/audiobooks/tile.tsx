@@ -80,7 +80,7 @@ export default function AudiobookTile({
           className="group block w-full cursor-pointer touch-manipulation rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           <BookCover book={book} square />
-          <span className="mt-3 block line-clamp-1 wrap-break-word font-serif text-lg leading-snug">
+          <span className="mt-3 block truncate font-serif text-lg leading-snug">
             {book.title}
           </span>
           <span className="mt-1 block line-clamp-1 text-sm text-muted-foreground">
