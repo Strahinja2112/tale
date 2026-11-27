@@ -1,13 +1,11 @@
 "use client";
 
 import { BookLoader } from "@/components/book-loader";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AudiobookTile from "@/features/audiobooks/tile";
 import Reveal from "@/features/library/components/reveal";
 import { readAudioMetadata } from "@/lib/audio-metadata";
 import {
-  addAudiobook,
   deleteAudioProgress,
   listAudiobooks,
   listAudioProgress,
@@ -33,7 +31,6 @@ const headlines = [
 export default function AudiobookLibrary() {
   const router = useRouter();
   const reducedMotion = useReducedMotion();
-  const input = useRef<HTMLInputElement>(null);
   const coverJobs = useRef(new Set<string>());
   const manualCovers = useRef(new Set<string>());
   const [books, setBooks] = useState<StoredAudiobook[]>([]);
@@ -41,7 +38,6 @@ export default function AudiobookLibrary() {
     Awaited<ReturnType<typeof listAudioProgress>>
   >(new Map());
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
   const [headline, setHeadline] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -103,27 +99,6 @@ export default function AudiobookLibrary() {
     const timeout = setTimeout(() => setDebouncedQuery(query), 250);
     return () => clearTimeout(timeout);
   }, [query]);
-
-  async function importFile(file?: File) {
-    if (!file) return;
-    setBusy(true);
-    try {
-      const metadata = await readAudioMetadata(file).catch(() => undefined);
-      await addAudiobook(file, metadata);
-      await refresh();
-      toast.success(`Added ${file.name}.`);
-      void navigator.storage?.persist?.().catch(() => {});
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Could not add this audiobook.",
-      );
-    } finally {
-      setBusy(false);
-      if (input.current) input.current.value = "";
-    }
-  }
 
   async function remove(book: StoredAudiobook) {
     if (
@@ -235,26 +210,6 @@ export default function AudiobookLibrary() {
             Open an audiobook. Make yourself at home.
           </p>
         </Reveal>
-        <input
-          ref={input}
-          type="file"
-          accept=".mp3,.m4b,audio/mpeg,audio/mp4"
-          className="sr-only"
-          disabled={busy}
-          aria-label="Choose audiobook file"
-          onChange={(event) => void importFile(event.target.files?.[0])}
-        />
-        {!loading && books.length > 0 && (
-          <Reveal delay={0.22}>
-            <Button
-              className="mt-6"
-              onPress={() => input.current?.click()}
-              isDisabled={busy}
-            >
-              {busy ? "Adding…" : "Add audiobook"}
-            </Button>
-          </Reveal>
-        )}
       </header>
       {!loading && books.length > 0 && (
         <div className="sticky top-0 z-30 -mx-5 mt-5 bg-background/80 px-5 py-3 backdrop-blur-xs sm:-mx-8 sm:px-8">
@@ -354,15 +309,8 @@ export default function AudiobookLibrary() {
           <section className="mt-8 rounded-xl border border-dashed border-border px-6 py-16 text-center">
             <h2 className="font-serif text-2xl">Your shelf is ready.</h2>
             <p className="mt-3 text-muted-foreground">
-              Add an MP3 or M4B to start your collection.
+              Use Add book in the navigation to import an MP3 or M4B.
             </p>
-            <Button
-              onPress={() => input.current?.click()}
-              className="mt-6"
-              isDisabled={busy}
-            >
-              {busy ? "Adding…" : "Add audiobook"}
-            </Button>
           </section>
         </Reveal>
       )}

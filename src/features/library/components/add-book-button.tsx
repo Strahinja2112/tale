@@ -1,11 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useAppShell } from "@/features/library/app-shell-context";
 import { readAudioMetadata } from "@/lib/audio-metadata";
 import { readEpubMetadata } from "@/lib/epub-metadata";
@@ -17,13 +12,11 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-type Format = "epub" | "pdf" | "mp3" | "m4b";
-
-const formats: Record<Format, { mime: string; extension: string }> = {
-  epub: { mime: "application/epub+zip", extension: ".epub" },
-  pdf: { mime: "application/pdf", extension: ".pdf" },
-  mp3: { mime: "audio/mpeg", extension: ".mp3" },
-  m4b: { mime: "audio/mp4", extension: ".m4b" },
+const accepted = {
+  "application/epub+zip": [".epub"],
+  "application/pdf": [".pdf"],
+  "audio/mpeg": [".mp3"],
+  "audio/mp4": [".m4b"],
 };
 
 type FilePickerWindow = Window & {
@@ -33,21 +26,24 @@ type FilePickerWindow = Window & {
   }) => Promise<FileSystemFileHandle[]>;
 };
 
-export default function AddBookMenu({ mobile = false }: { mobile?: boolean }) {
+export default function AddBookButton({
+  mobile = false,
+}: {
+  mobile?: boolean;
+}) {
   const { defaultFolder } = useAppShell();
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
-  const selected = useRef<Format>("epub");
   const [busy, setBusy] = useState(false);
 
-  async function importFile(file: File, format: Format) {
+  async function importFile(file: File) {
     setBusy(true);
     try {
-      if (
-        !file.name.toLowerCase().endsWith(formats[format].extension) ||
-        !file.size
-      )
-        throw new Error(`Choose a ${format.toUpperCase()} file.`);
+      const format = file.name
+        .toLowerCase()
+        .match(/\.(epub|pdf|mp3|m4b)$/)?.[1];
+      if (!format || !file.size)
+        throw new Error("Choose a nonempty EPUB, PDF, MP3, or M4B file.");
 
       let id: string;
       let route: string;
@@ -100,20 +96,17 @@ export default function AddBookMenu({ mobile = false }: { mobile?: boolean }) {
     }
   }
 
-  function choose(format: Format) {
+  function openPicker() {
     if (busy) return;
-    selected.current = format;
     const picker = (window as FilePickerWindow).showOpenFilePicker;
     if (defaultFolder && picker) {
       void picker
         .call(window, {
           startIn: defaultFolder,
-          types: [
-            { accept: { [formats[format].mime]: [formats[format].extension] } },
-          ],
+          types: [{ accept: accepted }],
         })
         .then(async ([handle]) => {
-          if (handle) await importFile(await handle.getFile(), format);
+          if (handle) await importFile(await handle.getFile());
         })
         .catch((error: unknown) => {
           if (error instanceof DOMException && error.name === "AbortError")
@@ -122,10 +115,7 @@ export default function AddBookMenu({ mobile = false }: { mobile?: boolean }) {
         });
       return;
     }
-    if (input.current) {
-      input.current.accept = `${formats[format].extension},${formats[format].mime}`;
-      input.current.click();
-    }
+    input.current?.click();
   }
 
   return (
@@ -133,53 +123,36 @@ export default function AddBookMenu({ mobile = false }: { mobile?: boolean }) {
       <input
         ref={input}
         type="file"
+        accept=".epub,.pdf,.mp3,.m4b,application/epub+zip,application/pdf,audio/mpeg,audio/mp4"
         className="sr-only"
         aria-label="Choose book or audiobook file"
         disabled={busy}
         onChange={(event) => {
           const file = event.target.files?.[0];
-          if (file) void importFile(file, selected.current);
+          if (file) void importFile(file);
         }}
       />
-      <DropdownMenuTrigger>
-        <Button
-          variant={mobile ? "ghost" : "default"}
-          size={mobile ? "sm" : "default"}
-          className={
-            mobile
-              ? "min-h-14 flex-col gap-1 rounded-xl px-4 text-muted-foreground"
-              : undefined
-          }
-          isDisabled={busy}
-          aria-label="Add book or audiobook"
-        >
-          {mobile && (
-            <HugeiconsIcon
-              icon={Add01Icon}
-              strokeWidth={1.7}
-              className="size-5"
-            />
-          )}
-          <span>{busy ? "Adding…" : "Add book"}</span>
-        </Button>
-        <DropdownMenu
-          placement={mobile ? "top end" : "bottom end"}
-          aria-label="Choose file format"
-        >
-          <DropdownMenuItem onAction={() => choose("epub")}>
-            EPUB book
-          </DropdownMenuItem>
-          <DropdownMenuItem onAction={() => choose("pdf")}>
-            PDF book
-          </DropdownMenuItem>
-          <DropdownMenuItem onAction={() => choose("mp3")}>
-            MP3 audiobook
-          </DropdownMenuItem>
-          <DropdownMenuItem onAction={() => choose("m4b")}>
-            M4B audiobook
-          </DropdownMenuItem>
-        </DropdownMenu>
-      </DropdownMenuTrigger>
+      <Button
+        variant={mobile ? "ghost" : "default"}
+        size={mobile ? "sm" : "default"}
+        className={
+          mobile
+            ? "min-h-14 flex-col gap-1 rounded-xl px-4 text-muted-foreground"
+            : undefined
+        }
+        isDisabled={busy}
+        aria-label="Add book or audiobook"
+        onPress={openPicker}
+      >
+        {mobile && (
+          <HugeiconsIcon
+            icon={Add01Icon}
+            strokeWidth={1.7}
+            className="size-5"
+          />
+        )}
+        <span>{busy ? "Adding…" : "Add book"}</span>
+      </Button>
     </>
   );
 }

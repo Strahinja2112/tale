@@ -1,9 +1,8 @@
 "use client";
 
 import { BookLoader } from "@/components/book-loader";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAppShell } from "@/features/library/app-shell-context";
+import AddBookButton from "@/features/library/components/add-book-button";
 import BookTile from "@/features/library/components/book-tile";
 import Reveal from "@/features/library/components/reveal";
 import { useLibrary } from "@/lib/hooks/use-library";
@@ -33,18 +32,9 @@ const headlines = [
 
 export default function Home() {
   const router = useRouter();
-  const { fileInput, openBookPicker } = useAppShell();
   const reducedMotion = useReducedMotion();
-  const {
-    books,
-    progress,
-    loading,
-    busy,
-    importBook,
-    removeBook,
-    deleteProgress,
-    changeCover,
-  } = useLibrary();
+  const { books, progress, loading, removeBook, deleteProgress, changeCover } =
+    useLibrary();
   const [headline, setHeadline] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -61,14 +51,6 @@ export default function Home() {
     const timeout = setTimeout(() => setDebouncedQuery(query), 250);
     return () => clearTimeout(timeout);
   }, [query]);
-
-  async function handleImport(file?: File) {
-    try {
-      await importBook(file);
-    } finally {
-      if (fileInput.current) fileInput.current.value = "";
-    }
-  }
 
   async function deleteBook(book: StoredBook) {
     if (
@@ -138,14 +120,6 @@ export default function Home() {
             Open a book. Make yourself at home.
           </p>
         </Reveal>
-        <input
-          ref={fileInput}
-          type="file"
-          accept=".epub,application/epub+zip"
-          className="sr-only"
-          disabled={busy}
-          onChange={(event) => void handleImport(event.target.files?.[0])}
-        />
       </header>
       {!loading && books.length > 0 && (
         <div className="sticky top-0 z-30 -mx-5 mt-5 bg-background/80 backdrop-blur-xs px-5 py-3 sm:-mx-8 sm:px-8">
@@ -234,9 +208,9 @@ export default function Home() {
             <p className="mt-3 text-muted-foreground">
               Add an EPUB to start your collection.
             </p>
-            <Button onPress={openBookPicker} className="mt-6">
-              Add EPUB
-            </Button>
+            <div className="mt-6 flex justify-center">
+              <AddBookButton />
+            </div>
           </section>
         </Reveal>
       )}

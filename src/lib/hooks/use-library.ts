@@ -2,7 +2,6 @@
 
 import { readEpubMetadata } from "@/lib/epub-metadata";
 import {
-  addBook,
   deleteProgress as deleteStoredProgress,
   listBooks,
   listProgress,
@@ -19,7 +18,6 @@ export function useLibrary() {
     Awaited<ReturnType<typeof listProgress>>
   >(new Map());
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
   const coverJobs = useRef(new Set<string>());
   const manualCovers = useRef(new Set<string>());
 
@@ -42,6 +40,8 @@ export function useLibrary() {
   }
 
   useEffect(() => {
+    // IndexedDB reads finish before refresh updates React state.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refresh();
   }, []);
 
@@ -97,44 +97,6 @@ export function useLibrary() {
     }
   }
 
-  async function importBook(file?: File) {
-    if (!file) return;
-    setBusy(true);
-    try {
-      if (!file.name.toLowerCase().endsWith(".epub") || file.size < 4)
-        throw new Error("Choose an EPUB file.");
-      const data = await file.arrayBuffer();
-      const signature = new Uint8Array(data, 0, 4);
-      if (
-        signature[0] !== 0x50 ||
-        signature[1] !== 0x4b ||
-        signature[2] !== 0x03 ||
-        signature[3] !== 0x04
-      )
-        throw new Error("This file is not a valid EPUB archive.");
-      const metadata = await readEpubMetadata(file);
-      await addBook(
-        file,
-        metadata.title || file.name.replace(/\.epub$/i, ""),
-        metadata.author,
-        metadata.cover,
-      );
-      await refresh();
-      toast.success(
-        `Added ${metadata.title || file.name.replace(/\.epub$/i, "")}.`,
-        { description: "Your book is ready in your library." },
-      );
-      void navigator.storage?.persist?.().catch(() => {});
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not import this EPUB.",
-        { description: "Check the file and try importing it again." },
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function removeBook(id: string) {
     try {
       await removeStoredBook(id);
@@ -168,9 +130,7 @@ export function useLibrary() {
     books,
     progress,
     loading,
-    busy,
     refresh,
-    importBook,
     removeBook,
     deleteProgress,
     changeCover,
