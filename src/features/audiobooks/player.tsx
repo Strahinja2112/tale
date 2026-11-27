@@ -2,7 +2,7 @@
 
 import { BookLoader } from "@/components/book-loader";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 import BookCover from "@/features/library/components/book-cover";
 import {
@@ -53,7 +53,6 @@ export default function AudiobookPlayer({
   const [loaded, setLoaded] = useState(false);
   const [rate, setRate] = useState(1);
   const [error, setError] = useState("");
-  const [speedOpen, setSpeedOpen] = useState(false);
   const [coverGlow, setCoverGlow] = useState("");
   const reducedMotion = useReducedMotion();
 
@@ -172,7 +171,7 @@ export default function AudiobookPlayer({
           duration: reducedMotion ? 0.15 : 0.2,
           ease: [0.23, 1, 0.32, 1],
         }}
-        className="z-20 flex shrink-0 items-center gap-2 bg-card/95 px-3 py-2"
+        className="z-20 flex shrink-0 items-center gap-2 px-3 py-2"
       >
         <Button
           variant="ghost"
@@ -362,7 +361,7 @@ export default function AudiobookPlayer({
           duration: reducedMotion ? 0.15 : 0.2,
           ease: [0.23, 1, 0.32, 1],
         }}
-        className="z-20 w-full shrink-0 bg-card/95 px-4 py-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
+        className="z-20 w-full shrink-0 px-4 py-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
       >
         <motion.div
           initial={{
@@ -381,11 +380,33 @@ export default function AudiobookPlayer({
             variant="ghost"
             size="sm"
             className="h-14 flex-col gap-1 px-1"
-            onPress={() => setSpeedOpen(true)}
             aria-label={`Playback speed, ${rate} times`}
           >
-            <span className="font-medium">{rate.toFixed(1)}×</span>
-            <span className="text-xs">Speed</span>
+            <PopoverTrigger>
+              <span className="flex flex-col items-center gap-1">
+                <span className="font-medium">{rate.toFixed(1)}×</span>
+                <span className="text-xs">Speed</span>
+              </span>
+              <Popover placement="top" className="w-auto items-center gap-3">
+                <span className="font-medium tabular-nums">
+                  {rate.toFixed(2)}×
+                </span>
+                <Slider
+                  orientation="vertical"
+                  minValue={0.5}
+                  maxValue={3}
+                  step={0.05}
+                  value={[rate]}
+                  aria-label="Playback speed"
+                  className="h-48 w-10"
+                  onChange={(values) => {
+                    const speed = Array.isArray(values) ? values[0] : values;
+                    setRate(speed);
+                    if (audio.current) audio.current.playbackRate = speed;
+                  }}
+                />
+              </Popover>
+            </PopoverTrigger>
           </Button>
           <Button
             variant="ghost"
@@ -407,31 +428,6 @@ export default function AudiobookPlayer({
           </Button>
         </motion.div>
       </motion.footer>
-      <Dialog isOpen={speedOpen} onOpenChange={setSpeedOpen}>
-        <DialogHeader>
-          <DialogTitle>Playback speed</DialogTitle>
-        </DialogHeader>
-        <div
-          className="flex snap-x gap-3 overflow-x-auto py-3"
-          aria-label="Choose playback speed"
-        >
-          {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3].map((speed) => (
-            <Button
-              key={speed}
-              variant={rate === speed ? "default" : "outline"}
-              className="min-w-16 snap-center"
-              onPress={() => {
-                setRate(speed);
-                if (audio.current) audio.current.playbackRate = speed;
-                setSpeedOpen(false);
-              }}
-              aria-pressed={rate === speed}
-            >
-              {speed}×
-            </Button>
-          ))}
-        </div>
-      </Dialog>
     </section>
   );
 }
