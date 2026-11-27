@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 
-export function BookLoader() {
+export function BookLoader({ label = "Opening book…" }: { label?: string }) {
   const reducedMotion = useReducedMotion();
 
   return (
@@ -38,7 +38,7 @@ export function BookLoader() {
           <span className="h-0.5 w-1/2 rounded-full bg-primary-foreground/70" />
         </motion.div>
       </div>
-      <p className="text-sm text-muted-foreground">Opening book…</p>
+      <p className="text-sm text-muted-foreground">{label}</p>
     </div>
   );
 }

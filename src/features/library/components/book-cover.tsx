@@ -7,9 +7,11 @@ import { useEffect, useState } from "react";
 export default function BookCover({
   book,
   compact = false,
+  square = false,
 }: {
   book: StoredBook;
   compact?: boolean;
+  square?: boolean;
 }) {
   const [url, setUrl] = useState<string>();
   useEffect(() => {
@@ -25,7 +27,7 @@ export default function BookCover({
     <div
       className={cn(
         "flex w-full items-center justify-center overflow-hidden rounded-lg bg-muted text-center font-serif text-xl text-foreground",
-        compact ? "aspect-[3/4]" : "aspect-[2/3]",
+        square ? "aspect-square" : compact ? "aspect-[3/4]" : "aspect-[2/3]",
         !url && "p-4",
       )}
     >

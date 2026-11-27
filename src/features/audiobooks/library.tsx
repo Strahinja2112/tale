@@ -8,6 +8,7 @@ import {
   removeAudiobook,
   type StoredAudiobook,
 } from "@/lib/storage/audiobooks";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -96,10 +97,16 @@ export default function AudiobookLibrary() {
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
             {books.map((book) => (
               <li key={book.id} className="min-w-0">
-                <BookCover book={book} />
-                <p className="mt-3 line-clamp-2 wrap-break-word font-serif text-lg leading-snug">
-                  {book.title}
-                </p>
+                <Link
+                  href={`/listen/${book.id}`}
+                  aria-label={`Listen to ${book.title}`}
+                  className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                >
+                  <BookCover book={book} />
+                  <span className="mt-3 block line-clamp-2 wrap-break-word font-serif text-lg leading-snug">
+                    {book.title}
+                  </span>
+                </Link>
                 <Button
                   variant="ghost"
                   size="sm"
