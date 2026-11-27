@@ -76,10 +76,10 @@ export default function AudiobookPlayer({
     void getAudioProgress(book.id)
       .catch(() => {
         setError("Could not load saved position.");
-        return 0;
+        return null;
       })
       .then((seconds) => {
-        if (cancelled) return;
+        if (cancelled || seconds === null) return;
         resumeAt.current = seconds;
         element.src = url;
         element.load();
