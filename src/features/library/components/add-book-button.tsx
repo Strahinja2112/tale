@@ -38,6 +38,7 @@ export default function AddBookButton({
 
   async function importFile(file: File) {
     setBusy(true);
+    const toastId = toast.loading(`Preparing ${file.name}…`);
     try {
       const format = file.name
         .toLowerCase()
@@ -48,6 +49,7 @@ export default function AddBookButton({
       let id: string;
       let route: string;
       if (format === "epub") {
+        toast.loading("Checking EPUB file…", { id: toastId });
         const signature = new Uint8Array(await file.slice(0, 4).arrayBuffer());
         if (
           signature[0] !== 0x50 ||
@@ -56,7 +58,9 @@ export default function AddBookButton({
           signature[3] !== 0x04
         )
           throw new Error("This file is not a valid EPUB archive.");
+        toast.loading("Reading book details…", { id: toastId });
         const metadata = await readEpubMetadata(file);
+        toast.loading("Saving book to your library…", { id: toastId });
         await addBook(
           file,
           metadata.title || file.name.replace(/\.epub$/i, ""),
@@ -65,11 +69,13 @@ export default function AddBookButton({
         );
         route = `/`;
       } else if (format === "pdf") {
+        toast.loading("Checking PDF file…", { id: toastId });
         const signature = new TextDecoder().decode(
           await file.slice(0, 5).arrayBuffer(),
         );
         if (signature !== "%PDF-")
           throw new Error("This file is not a valid PDF.");
+        toast.loading("Saving book to your library…", { id: toastId });
         await addBook(
           file,
           file.name.replace(/\.pdf$/i, ""),
@@ -79,17 +85,20 @@ export default function AddBookButton({
         );
         route = `/`;
       } else {
+        toast.loading("Reading audiobook details and cover…", { id: toastId });
         const metadata = await readAudioMetadata(file).catch(() => undefined);
+        toast.loading("Saving audiobook to your library…", { id: toastId });
         await addAudiobook(file, metadata);
         route = `/listen`;
       }
-      toast.success(`Added ${file.name}.`);
+      toast.success(`Added ${file.name}.`, { id: toastId });
       window.dispatchEvent(new Event("tale:library-updated"));
       void navigator.storage?.persist?.().catch(() => {});
       router.push(route);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Could not import this file.",
+        { id: toastId },
       );
     } finally {
       setBusy(false);
