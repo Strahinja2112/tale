@@ -1,13 +1,13 @@
 "use client";
 
 import { AppShellContext } from "@/features/library/app-shell-context";
+import AddBookMenu from "@/features/library/components/add-book-menu";
 import SettingsDrawer from "@/features/settings/settings-drawer";
 import {
   getDefaultFolder,
   setDefaultFolder,
 } from "@/lib/storage/default-folder";
 import {
-  Add01Icon,
   BookHeadphonesIcon,
   BookOpen01Icon,
   ChartIcon,
@@ -105,7 +105,12 @@ export default function AppLayout({ children }: PropsWithChildren) {
               Listen
             </Link>
           </nav>
-          <SettingsDrawer />
+          <div className="flex items-center gap-2">
+            <div className="hidden sm:block">
+              <AddBookMenu />
+            </div>
+            <SettingsDrawer />
+          </div>
         </div>
         {children}
       </div>
@@ -152,18 +157,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
             />
             Stats
           </button>
-          <button
-            type="button"
-            onClick={openBookPicker}
-            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <HugeiconsIcon
-              icon={Add01Icon}
-              strokeWidth={1.7}
-              className="size-5"
-            />
-            Add book
-          </button>
+          <AddBookMenu mobile />
         </div>
       </nav>
     </AppShellContext.Provider>
