@@ -5,9 +5,17 @@ import { Button } from "@/components/ui/button";
 import AudiobookPlayer from "@/features/audiobooks/player";
 import { getAudiobook, type StoredAudiobook } from "@/lib/storage/audiobooks";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 export default function Page() {
+  return (
+    <Suspense fallback={<LoadingScreen />}>
+      <ListenPage />
+    </Suspense>
+  );
+}
+
+function ListenPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [book, setBook] = useState<StoredAudiobook | null>(null);
@@ -33,18 +41,21 @@ export default function Page() {
     return (
       <AudiobookPlayer book={book} onClose={() => router.push("/listen")} />
     );
-  if (!error)
-    return (
-      <main className="fixed inset-0 z-50 grid place-items-center bg-background text-muted-foreground">
-        <BookLoader label="Opening audiobook…" />
-      </main>
-    );
+  if (!error) return <LoadingScreen />;
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
       <p role="alert">{error}</p>
       <Button className="mt-4" onPress={() => router.push("/listen")}>
         Back to audiobooks
       </Button>
+    </main>
+  );
+}
+
+function LoadingScreen() {
+  return (
+    <main className="fixed inset-0 z-50 grid place-items-center bg-background text-muted-foreground">
+      <BookLoader label="Opening audiobook…" />
     </main>
   );
 }
