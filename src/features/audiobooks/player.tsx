@@ -39,6 +39,7 @@ export default function AudiobookPlayer({
 }) {
   const audio = useRef<HTMLAudioElement>(null);
   const resumeAt = useRef(0);
+  const durationRef = useRef(0);
   const ready = useRef(false);
   const lastSavedAt = useRef(0);
   const saveQueue = useRef(Promise.resolve());
@@ -54,7 +55,7 @@ export default function AudiobookPlayer({
     (seconds: number) => {
       saveQueue.current = saveQueue.current
         .catch(() => {})
-        .then(() => saveAudioProgress(book.id, seconds))
+        .then(() => saveAudioProgress(book.id, seconds, durationRef.current))
         .catch(() => setError("Could not save listening progress."));
     },
     [book.id],
@@ -161,6 +162,7 @@ export default function AudiobookPlayer({
               ? element.duration
               : 0;
             setDuration(length);
+            durationRef.current = length;
             element.currentTime = Math.min(
               resumeAt.current,
               Math.max(0, length - 1),

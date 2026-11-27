@@ -15,6 +15,12 @@ const AUDIO_DATABASE = {
   stores: [{ name: BOOKS, options: { keyPath: "id" } }, { name: PROGRESS }],
 };
 
+type AudioProgress = {
+  seconds: number;
+  duration: number;
+  lastListenedAt: number;
+};
+
 function request<T>(operation: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     operation.onsuccess = () => resolve(operation.result);
@@ -85,10 +91,35 @@ export async function addAudiobook(file: File): Promise<void> {
 export async function getAudioProgress(id: string): Promise<number> {
   const db = await database(AUDIO_DATABASE);
   try {
-    return (
-      (await request<number | undefined>(
-        db.transaction(PROGRESS).objectStore(PROGRESS).get(id),
-      )) ?? 0
+    const saved = await request<number | AudioProgress | undefined>(
+      db.transaction(PROGRESS).objectStore(PROGRESS).get(id),
+    );
+    return typeof saved === "number" ? saved : (saved?.seconds ?? 0);
+  } finally {
+    db.close();
+  }
+}
+
+export async function listAudioProgress(): Promise<
+  Map<IDBValidKey, AudioProgress>
+> {
+  const db = await database(AUDIO_DATABASE);
+  try {
+    const store = db.transaction(PROGRESS).objectStore(PROGRESS);
+    const [keys, values] = await Promise.all([
+      request<IDBValidKey[]>(store.getAllKeys()),
+      request<(number | AudioProgress)[]>(store.getAll()),
+    ]);
+    return new Map(
+      keys.map((key, index) => {
+        const saved = values[index];
+        return [
+          key,
+          typeof saved === "number"
+            ? { seconds: saved, duration: 0, lastListenedAt: 0 }
+            : saved,
+        ];
+      }),
     );
   } finally {
     db.close();
@@ -98,13 +129,23 @@ export async function getAudioProgress(id: string): Promise<number> {
 export async function saveAudioProgress(
   id: string,
   seconds: number,
+  duration: number,
 ): Promise<void> {
   if (!Number.isFinite(seconds) || seconds < 0) return;
   const db = await database(AUDIO_DATABASE);
   try {
     await new Promise<void>((resolve, reject) => {
       const transaction = db.transaction(PROGRESS, "readwrite");
-      transaction.objectStore(PROGRESS).put(seconds, id);
+      transaction
+        .objectStore(PROGRESS)
+        .put(
+          {
+            seconds,
+            duration,
+            lastListenedAt: Date.now(),
+          } satisfies AudioProgress,
+          id,
+        );
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error);
