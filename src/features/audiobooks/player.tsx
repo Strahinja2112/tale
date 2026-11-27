@@ -115,7 +115,7 @@ export default function AudiobookPlayer({
   return (
     <section
       aria-label={`Listening to ${book.title}`}
-      className="fixed inset-0 z-50 flex flex-col bg-card text-card-foreground"
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-gradient-to-b from-muted/70 via-background to-background text-foreground"
     >
       <motion.header
         initial={{
@@ -127,7 +127,7 @@ export default function AudiobookPlayer({
           duration: reducedMotion ? 0.15 : 0.2,
           ease: [0.23, 1, 0.32, 1],
         }}
-        className="z-20 flex shrink-0 items-center gap-2 border-b border-border bg-card/95 px-3 py-2"
+        className="z-20 flex shrink-0 items-center gap-3 border-b border-border/60 bg-background/70 px-4 py-3 backdrop-blur-xl sm:px-8"
       >
         <Button
           variant="ghost"
@@ -138,10 +138,8 @@ export default function AudiobookPlayer({
           <HugeiconsIcon icon={ArrowLeft01Icon} className="size-5" />
         </Button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-serif text-xl font-semibold">
-            {book.title}
-            {book.author ? ` - ${book.author}` : ""}
-          </h1>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Now listening</p>
+          <h1 className="truncate font-serif text-base font-semibold">{book.title}</h1>
         </div>
       </motion.header>
       {!loaded && !error && (
@@ -149,11 +147,14 @@ export default function AudiobookPlayer({
           <BookLoader label="Opening audiobook…" />
         </div>
       )}
-      <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-6 py-8">
-        <div className="w-48 shrink-0 sm:w-64">
+      <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-6 py-8 sm:gap-8">
+        <div className="w-52 shrink-0 overflow-hidden rounded-xl shadow-2xl shadow-black/25 ring-1 ring-border/50 sm:w-72">
           <BookCover book={book} square />
         </div>
-        <p className="max-w-lg text-center font-serif text-2xl">{book.title}</p>
+        <div className="max-w-xl text-center">
+          <h2 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">{book.title}</h2>
+          {book.author && <p className="mt-2 text-sm text-muted-foreground sm:text-base">{book.author}</p>}
+        </div>
         <audio
           ref={audio}
           preload="metadata"
@@ -213,7 +214,7 @@ export default function AudiobookPlayer({
           duration: reducedMotion ? 0.15 : 0.2,
           ease: [0.23, 1, 0.32, 1],
         }}
-        className="z-20 shrink-0 bg-card/95 px-4 py-2"
+        className="z-20 mx-auto w-full max-w-3xl shrink-0 border-t border-border/60 bg-background/75 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur-xl sm:px-10"
       >
         <div className="flex items-center gap-3 pb-2">
           <input
@@ -225,7 +226,7 @@ export default function AudiobookPlayer({
             disabled={!duration}
             aria-label="Playback position"
             onChange={(event) => seek(Number(event.target.value))}
-            className="min-w-0 flex-1 cursor-pointer accent-primary disabled:cursor-default"
+            className="h-2 min-w-0 flex-1 cursor-pointer accent-primary disabled:cursor-default"
           />
           <div
             className="flex shrink-0 gap-2 text-xs tabular-nums text-muted-foreground"
@@ -236,11 +237,11 @@ export default function AudiobookPlayer({
             <span>{timeLabel(duration)}</span>
           </div>
         </div>
-        <div className="grid grid-cols-4 border-t border-border pt-2">
+        <div className="grid grid-cols-[1fr_1.2fr_1fr_1fr] items-center pt-2">
           <Button
             variant="ghost"
             size="sm"
-            className="h-14 flex-col gap-1 px-1"
+            className="h-16 flex-col gap-1 px-1 text-muted-foreground"
             aria-label="Back 15 seconds"
             isDisabled={!duration}
             onPress={() => seek((audio.current?.currentTime ?? 0) - 15)}
@@ -251,21 +252,21 @@ export default function AudiobookPlayer({
           <Button
             variant="ghost"
             size="sm"
-            className="h-14 flex-col gap-1 px-1"
+            className="h-16 flex-col gap-1 px-1"
             aria-label={playing ? "Pause" : "Play"}
             isDisabled={!duration}
             onPress={() => void toggle()}
           >
             <HugeiconsIcon
               icon={playing ? PauseIcon : PlayIcon}
-              className="size-5"
+              className="size-7"
             />
             <span className="text-xs">{playing ? "Pause" : "Play"}</span>
           </Button>
           <Button
             variant="ghost"
             size="sm"
-            className="h-14 flex-col gap-1 px-1"
+            className="h-16 flex-col gap-1 px-1 text-muted-foreground"
             aria-label="Forward 15 seconds"
             isDisabled={!duration}
             onPress={() => seek((audio.current?.currentTime ?? 0) + 15)}
