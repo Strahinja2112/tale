@@ -26,7 +26,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
 					zIndex: 999999,
 					"--normal-bg": "var(--popover)",
 					"--normal-text": "var(--popover-foreground)",
-					"--normal-border": "var(--border)",
+					"--normal-border": "transparent",
 					"--border-radius": "var(--radius)",
 					"--toast-icon-margin-end": "12px",
 				} as React.CSSProperties
