@@ -158,7 +158,7 @@ export default function Home() {
 									>
 										Continue reading
 									</h2>
-									<ul className="flex gap-4 overflow-x-auto pb-2">
+									<ul className="flex gap-2 overflow-x-auto pb-2">
 										{continuing.map((book) => (
 											<BookTile
 												key={book.id}
@@ -182,7 +182,7 @@ export default function Home() {
 								<h2 id="books-heading" className="mb-4 text-lg font-semibold">
 									Your books
 								</h2>
-								<ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
+								<ul className="grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
 									{remaining.map((book) => (
 										<BookTile
 											key={book.id}
