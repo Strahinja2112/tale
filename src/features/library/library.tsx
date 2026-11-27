@@ -29,6 +29,8 @@ const headlines = [
   "Keep your favorite worlds close.",
   "One more chapter, whenever you like.",
 ];
+const selectedHeadline =
+  headlines[Math.floor(Math.random() * headlines.length)];
 
 export default function Home() {
   const router = useRouter();
@@ -42,7 +44,7 @@ export default function Home() {
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      setHeadline(headlines[Math.floor(Math.random() * headlines.length)]);
+      setHeadline(selectedHeadline);
     });
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -102,7 +104,6 @@ export default function Home() {
           initial={false}
           animate={{
             opacity: headline ? 1 : 0,
-            filter: headline || reducedMotion ? "blur(0px)" : "blur(6px)",
             transform:
               headline || reducedMotion
                 ? "translateY(0px)"

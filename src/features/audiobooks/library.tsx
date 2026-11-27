@@ -27,6 +27,8 @@ const headlines = [
   "A quiet corner for listening.",
   "Pick up where you left off.",
 ];
+const selectedHeadline =
+  headlines[Math.floor(Math.random() * headlines.length)];
 
 export default function AudiobookLibrary() {
   const router = useRouter();
@@ -90,7 +92,7 @@ export default function AudiobookLibrary() {
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      setHeadline(headlines[Math.floor(Math.random() * headlines.length)]);
+      setHeadline(selectedHeadline);
     });
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -192,7 +194,6 @@ export default function AudiobookLibrary() {
           initial={false}
           animate={{
             opacity: headline ? 1 : 0,
-            filter: headline || reducedMotion ? "blur(0px)" : "blur(6px)",
             transform:
               headline || reducedMotion
                 ? "translateY(0px)"
