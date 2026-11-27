@@ -86,6 +86,25 @@ export default function AppLayout({ children }: PropsWithChildren) {
           >
             SP
           </span>
+          <nav
+            aria-label="Library"
+            className="hidden items-center gap-2 sm:flex"
+          >
+            <Link
+              href="/"
+              aria-current={pathname === "/" ? "page" : undefined}
+              className="rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent aria-[current=page]:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              Read
+            </Link>
+            <Link
+              href="/listen"
+              aria-current={pathname.startsWith("/listen") ? "page" : undefined}
+              className="rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent aria-[current=page]:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              Listen
+            </Link>
+          </nav>
           <SettingsDrawer />
         </div>
         {children}
@@ -108,11 +127,10 @@ export default function AppLayout({ children }: PropsWithChildren) {
             />
             Read
           </Link>
-          <button
-            type="button"
-            disabled
-            aria-label="Listen, audio books coming soon"
-            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-muted-foreground opacity-60"
+          <Link
+            href="/listen"
+            aria-current={pathname.startsWith("/listen") ? "page" : undefined}
+            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-primary transition-colors hover:bg-accent/70 focus-visible:outline-2 focus-visible:outline-ring"
           >
             <HugeiconsIcon
               icon={BookHeadphonesIcon}
@@ -120,7 +138,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
               className="size-5"
             />
             Listen
-          </button>
+          </Link>
           <button
             type="button"
             disabled
