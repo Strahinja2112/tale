@@ -28,6 +28,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
 					"--normal-text": "var(--popover-foreground)",
 					"--normal-border": "transparent",
 					"--border-radius": "var(--radius)",
+					"--toast-icon-margin-end": "12px",
 				} as React.CSSProperties
 			}
 			icons={{
@@ -35,35 +36,35 @@ const Toaster = ({ ...props }: ToasterProps) => {
 					<HugeiconsIcon
 						icon={CheckmarkCircle02Icon}
 						strokeWidth={2}
-						className="shrink-0"
+						className="size-6 shrink-0"
 					/>
 				),
 				info: (
 					<HugeiconsIcon
 						icon={InformationCircleIcon}
 						strokeWidth={2}
-						className="shrink-0"
+						className="size-6 shrink-0"
 					/>
 				),
 				warning: (
 					<HugeiconsIcon
 						icon={Alert02Icon}
 						strokeWidth={2}
-						className="shrink-0"
+						className="size-6 shrink-0"
 					/>
 				),
 				error: (
 					<HugeiconsIcon
 						icon={MultiplicationSignCircleIcon}
 						strokeWidth={2}
-						className="shrink-0"
+						className="size-6 shrink-0"
 					/>
 				),
 				loading: (
 					<HugeiconsIcon
 						icon={Loading03Icon}
 						strokeWidth={2}
-						className="shrink-0 animate-spin"
+						className="size-6 shrink-0 animate-spin"
 					/>
 				),
 			}}
