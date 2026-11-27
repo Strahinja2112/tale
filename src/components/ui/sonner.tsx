@@ -28,7 +28,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
 					"--normal-text": "var(--popover-foreground)",
 					"--normal-border": "transparent",
 					"--border-radius": "var(--radius)",
-					"--toast-icon-margin-end": "12px",
+					"--toast-icon-margin-end": "8px",
 				} as React.CSSProperties
 			}
 			icons={{
