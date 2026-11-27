@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAppShell } from "@/features/library/app-shell-context";
 import BookTile from "@/features/library/components/book-tile";
+import Reveal from "@/features/library/components/reveal";
 import { useLibrary } from "@/lib/hooks/use-library";
 import type { StoredBook } from "@/lib/storage/books";
 import { cn } from "@/lib/utils";
@@ -12,7 +13,7 @@ import { Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 const headlines = [
   "Your own little bookshelf.",
@@ -29,30 +30,6 @@ const headlines = [
   "Keep your favorite worlds close.",
   "One more chapter, whenever you like.",
 ];
-
-function Reveal({ children, delay }: { children: ReactNode; delay: number }) {
-  const reducedMotion = useReducedMotion();
-
-  return (
-    <motion.div
-      initial={{
-        opacity: 0,
-        transform: reducedMotion ? "translateY(0px)" : "translateY(12px)",
-      }}
-      animate={{
-        opacity: 1,
-        transform: "translateY(0px)",
-      }}
-      transition={{
-        duration: reducedMotion ? 0.15 : 0.6,
-        delay: reducedMotion ? 0 : delay,
-        ease: [0.23, 1, 0.32, 1],
-      }}
-    >
-      {children}
-    </motion.div>
-  );
-}
 
 export default function Home() {
   const router = useRouter();
