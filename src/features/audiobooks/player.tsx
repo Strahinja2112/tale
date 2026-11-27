@@ -6,384 +6,432 @@ import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import BookCover from "@/features/library/components/book-cover";
 import {
-	getAudioProgress,
-	saveAudioProgress,
-	type StoredAudiobook,
+  getAudioProgress,
+  saveAudioProgress,
+  type StoredAudiobook,
 } from "@/lib/storage/audiobooks";
 import {
-	ArrowLeft01Icon,
-	BookOpen01Icon,
-	GoBackward15SecIcon,
-	GoForward15SecIcon,
-	PauseIcon,
-	PlayIcon,
-	RepeatIcon,
+  ArrowLeft01Icon,
+  BookOpen01Icon,
+  GoBackward15SecIcon,
+  GoForward15SecIcon,
+  PauseIcon,
+  PlayIcon,
+  RepeatIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 function timeLabel(seconds: number) {
-	if (!Number.isFinite(seconds)) return "0:00";
-	const whole = Math.floor(seconds);
-	const hours = Math.floor(whole / 3600);
-	const minutes = Math.floor((whole % 3600) / 60);
-	const rest = String(whole % 60).padStart(2, "0");
-	return hours
-		? `${hours}:${String(minutes).padStart(2, "0")}:${rest}`
-		: `${minutes}:${rest}`;
+  if (!Number.isFinite(seconds)) return "0:00";
+  const whole = Math.floor(seconds);
+  const hours = Math.floor(whole / 3600);
+  const minutes = Math.floor((whole % 3600) / 60);
+  const rest = String(whole % 60).padStart(2, "0");
+  return hours
+    ? `${hours}:${String(minutes).padStart(2, "0")}:${rest}`
+    : `${minutes}:${rest}`;
 }
 
 export default function AudiobookPlayer({
-	book,
-	onClose,
+  book,
+  onClose,
 }: {
-	book: StoredAudiobook;
-	onClose: () => void;
+  book: StoredAudiobook;
+  onClose: () => void;
 }) {
-	const audio = useRef<HTMLAudioElement>(null);
-	const resumeAt = useRef(0);
-	const durationRef = useRef(0);
-	const ready = useRef(false);
-	const lastSavedAt = useRef(0);
-	const saveQueue = useRef(Promise.resolve());
-	const [duration, setDuration] = useState(0);
-	const [position, setPosition] = useState(0);
-	const [playing, setPlaying] = useState(false);
-	const [loaded, setLoaded] = useState(false);
-	const [rate, setRate] = useState(1);
-	const [error, setError] = useState("");
-	const [speedOpen, setSpeedOpen] = useState(false);
-	const [coverGlow, setCoverGlow] = useState("");
-	const reducedMotion = useReducedMotion();
+  const audio = useRef<HTMLAudioElement>(null);
+  const resumeAt = useRef(0);
+  const durationRef = useRef(0);
+  const ready = useRef(false);
+  const lastSavedAt = useRef(0);
+  const saveQueue = useRef(Promise.resolve());
+  const [duration, setDuration] = useState(0);
+  const [position, setPosition] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [rate, setRate] = useState(1);
+  const [error, setError] = useState("");
+  const [speedOpen, setSpeedOpen] = useState(false);
+  const [coverGlow, setCoverGlow] = useState("");
+  const reducedMotion = useReducedMotion();
 
-	const save = useCallback(
-		(seconds: number) => {
-			saveQueue.current = saveQueue.current
-				.catch(() => {})
-				.then(() => saveAudioProgress(book.id, seconds, durationRef.current))
-				.catch(() => setError("Could not save listening progress."));
-		},
-		[book.id],
-	);
+  const save = useCallback(
+    (seconds: number) => {
+      saveQueue.current = saveQueue.current
+        .catch(() => {})
+        .then(() => saveAudioProgress(book.id, seconds, durationRef.current))
+        .catch(() => setError("Could not save listening progress."));
+    },
+    [book.id],
+  );
 
-	useEffect(() => {
-		const element = audio.current;
-		if (!element) return;
-		ready.current = false;
-		let cancelled = false;
-		const url = URL.createObjectURL(book.file);
-		void getAudioProgress(book.id)
-			.catch(() => {
-				setError("Could not load saved position.");
-				return 0;
-			})
-			.then((seconds) => {
-				if (cancelled) return;
-				resumeAt.current = seconds;
-				element.src = url;
-				element.load();
-			});
-		return () => {
-			cancelled = true;
-			if (ready.current) save(element.currentTime);
-			element.pause();
-			element.removeAttribute("src");
-			element.load();
-			URL.revokeObjectURL(url);
-		};
-	}, [book, save]);
+  useEffect(() => {
+    const element = audio.current;
+    if (!element) return;
+    ready.current = false;
+    let cancelled = false;
+    const url = URL.createObjectURL(book.file);
+    void getAudioProgress(book.id)
+      .catch(() => {
+        setError("Could not load saved position.");
+        return 0;
+      })
+      .then((seconds) => {
+        if (cancelled) return;
+        resumeAt.current = seconds;
+        element.src = url;
+        element.load();
+      });
+    return () => {
+      cancelled = true;
+      if (ready.current) save(element.currentTime);
+      element.pause();
+      element.removeAttribute("src");
+      element.load();
+      URL.revokeObjectURL(url);
+    };
+  }, [book, save]);
 
-	useEffect(() => {
-		const persist = () => {
-			const element = audio.current;
-			if (ready.current && element)
-				void saveAudioProgress(
-					book.id,
-					element.currentTime,
-					durationRef.current,
-				);
-		};
-		window.addEventListener("pagehide", persist);
-		return () => window.removeEventListener("pagehide", persist);
-	}, [book.id]);
+  useEffect(() => {
+    const persist = () => {
+      const element = audio.current;
+      if (ready.current && element)
+        void saveAudioProgress(
+          book.id,
+          element.currentTime,
+          durationRef.current,
+        );
+    };
+    window.addEventListener("pagehide", persist);
+    return () => window.removeEventListener("pagehide", persist);
+  }, [book.id]);
 
-	useEffect(() => {
-		if (!book.cover) return;
-		const url = URL.createObjectURL(book.cover);
-		const image = new Image();
-		image.onload = () => {
-			const canvas = document.createElement("canvas");
-			canvas.width = canvas.height = 1;
-			const context = canvas.getContext("2d");
-			if (!context) return;
-			context.drawImage(image, 0, 0, 1, 1);
-			const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
-			setCoverGlow(`rgb(${r} ${g} ${b})`);
-			URL.revokeObjectURL(url);
-		};
-		image.onerror = () => URL.revokeObjectURL(url);
-		image.src = url;
-		return () => URL.revokeObjectURL(url);
-	}, [book.cover]);
+  useEffect(() => {
+    if (!book.cover) return;
+    const url = URL.createObjectURL(book.cover);
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.drawImage(image, 0, 0, 1, 1);
+      const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+      setCoverGlow(`rgb(${r} ${g} ${b})`);
+      URL.revokeObjectURL(url);
+    };
+    image.onerror = () => URL.revokeObjectURL(url);
+    image.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [book.cover]);
 
-	function seek(seconds: number) {
-		const element = audio.current;
-		if (!element || !Number.isFinite(duration)) return;
-		element.currentTime = Math.max(0, Math.min(duration, seconds));
-		setPosition(element.currentTime);
-		save(element.currentTime);
-	}
+  function seek(seconds: number) {
+    const element = audio.current;
+    if (!element || !Number.isFinite(duration)) return;
+    element.currentTime = Math.max(0, Math.min(duration, seconds));
+    setPosition(element.currentTime);
+    save(element.currentTime);
+  }
 
-	async function toggle() {
-		const element = audio.current;
-		if (!element) return;
-		if (!element.paused) {
-			element.pause();
-			return;
-		}
-		try {
-			await element.play();
-			setError("");
-		} catch {
-			setError(
-				"Could not start playback. Check that this browser supports the file.",
-			);
-		}
-	}
+  async function toggle() {
+    const element = audio.current;
+    if (!element) return;
+    if (!element.paused) {
+      element.pause();
+      return;
+    }
+    try {
+      await element.play();
+      setError("");
+    } catch {
+      setError(
+        "Could not start playback. Check that this browser supports the file.",
+      );
+    }
+  }
 
-	return (
-		<section
-			aria-label={`Listening to ${book.title}`}
-			className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-card text-card-foreground"
-			style={{
-				backgroundImage: coverGlow
-					? `radial-gradient(ellipse at 50% 28%, color-mix(in srgb, ${coverGlow} 42%, transparent), transparent 65%)`
-					: undefined,
-			}}
-		>
-			<motion.header
-				initial={{
-					opacity: 0,
-					transform: reducedMotion ? "translateY(0px)" : "translateY(-12px)",
-				}}
-				animate={{ opacity: 1, transform: "translateY(0px)" }}
-				transition={{
-					duration: reducedMotion ? 0.15 : 0.2,
-					ease: [0.23, 1, 0.32, 1],
-				}}
-				className="z-20 flex shrink-0 items-center gap-2 bg-card/95 px-3 py-2"
-			>
-				<Button
-					variant="ghost"
-					size="icon"
-					onPress={onClose}
-					aria-label="Back to audiobooks"
-				>
-					<HugeiconsIcon icon={ArrowLeft01Icon} className="size-5" />
-				</Button>
-				<div className="min-w-0 flex-1">
-					<h1 className="truncate font-serif text-xl font-semibold">
-						{book.title}
-						{book.author ? ` - ${book.author}` : ""}
-					</h1>
-				</div>
-			</motion.header>
-			{!loaded && !error && (
-				<div className="absolute inset-0 z-30 grid place-items-center bg-card">
-					<BookLoader label="Opening audiobook…" />
-				</div>
-			)}
-			<main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-6 py-5 sm:gap-6 sm:py-8">
-				<div className="w-[min(82vw,30rem)] shrink-0 overflow-hidden rounded-xl shadow-2xl shadow-black/35 ring-1 ring-border/50">
-					<BookCover book={book} square />
-				</div>
-				<div className="max-w-xl text-center">
-					<h2 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
-						{book.title}
-					</h2>
-					{book.author && (
-						<p className="mt-2 text-sm text-muted-foreground sm:text-base">
-							{book.author}
-						</p>
-					)}
-					<p className="mt-1 text-xs text-muted-foreground">001</p>
-				</div>
-				<div className="w-full max-w-2xl px-1">
-					<div>
-						<Slider
-							minValue={0}
-							maxValue={duration || 1}
-							step={1}
-							value={[position]}
-							isDisabled={!duration}
-							aria-label="Playback position"
-							onChange={(values) =>
-								seek(Array.isArray(values) ? values[0] : values)
-							}
-						/>
-						<div
-							className="mt-2 flex justify-between text-xs tabular-nums text-muted-foreground"
-							aria-live="polite"
-						>
-							<span>{timeLabel(position)}</span>
-							<span>{timeLabel(Math.max(0, duration - position))} left</span>
-							<span>{timeLabel(duration)}</span>
-						</div>
-					</div>
-					<div className="flex items-center justify-center gap-5 py-4 pt-12">
-						<Button
-							variant="ghost"
-							size="sm"
-							className="size-18 flex-col gap-1 px-1 text-muted-foreground"
-							aria-label="Back 15 seconds"
-							isDisabled={!duration}
-							onPress={() => seek((audio.current?.currentTime ?? 0) - 15)}
-						>
-							<HugeiconsIcon icon={GoBackward15SecIcon} className="size-9" />
-						</Button>
-						<Button
-							variant="ghost"
-							size="sm"
-							className="size-20 rounded-2xl bg-muted text-foreground shadow-lg hover:bg-muted/80"
-							aria-label={playing ? "Pause" : "Play"}
-							isDisabled={!duration}
-							onPress={() => void toggle()}
-						>
-							<HugeiconsIcon
-								icon={playing ? PauseIcon : PlayIcon}
-								className="size-9"
-							/>
-						</Button>
-						<Button
-							variant="ghost"
-							size="sm"
-							className="size-18 flex-col gap-1 px-1 text-muted-foreground"
-							aria-label="Forward 15 seconds"
-							isDisabled={!duration}
-							onPress={() => seek((audio.current?.currentTime ?? 0) + 15)}
-						>
-							<HugeiconsIcon icon={GoForward15SecIcon} className="size-9" />
-						</Button>
-					</div>
-				</div>
-				<audio
-					ref={audio}
-					preload="metadata"
-					onLoadedMetadata={(event) => {
-						const element = event.currentTarget;
-						const length = Number.isFinite(element.duration)
-							? element.duration
-							: 0;
-						setDuration(length);
-						durationRef.current = length;
-						element.currentTime = Math.min(
-							resumeAt.current,
-							Math.max(0, length - 1),
-						);
-						setPosition(element.currentTime);
-						ready.current = true;
-						setLoaded(true);
-					}}
-					onTimeUpdate={(event) => {
-						const seconds = event.currentTarget.currentTime;
-						setPosition(seconds);
-						if (ready.current && Date.now() - lastSavedAt.current >= 5000) {
-							lastSavedAt.current = Date.now();
-							save(seconds);
-						}
-					}}
-					onPlay={() => setPlaying(true)}
-					onPause={(event) => {
-						setPlaying(false);
-						if (ready.current) save(event.currentTarget.currentTime);
-					}}
-					onEnded={() => {
-						if (audio.current) audio.current.currentTime = 0;
-						setPosition(0);
-						save(0);
-					}}
-					onError={() =>
-						setError("This browser could not play this audio file.")
-					}
-				/>
-				{error && (
-					<p
-						role="alert"
-						className="max-w-lg text-center text-sm text-destructive"
-					>
-						{error}
-					</p>
-				)}
-			</main>
-			<motion.footer
-				initial={{
-					opacity: 0,
-					transform: reducedMotion ? "translateY(0px)" : "translateY(12px)",
-				}}
-				animate={{ opacity: 1, transform: "translateY(0px)" }}
-				transition={{
-					duration: reducedMotion ? 0.15 : 0.2,
-					ease: [0.23, 1, 0.32, 1],
-				}}
-				className="z-20 w-full shrink-0 bg-card/95 px-4 py-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
-			>
-				<div className="grid grid-cols-3">
-					<Button
-						variant="ghost"
-						size="sm"
-						className="h-14 flex-col gap-1 px-1"
-						onPress={() => setSpeedOpen(true)}
-						aria-label={`Playback speed, ${rate} times`}
-					>
-						<span className="font-medium">{rate.toFixed(1)}×</span>
-						<span className="text-xs">Speed</span>
-					</Button>
-					<Button
-						variant="ghost"
-						size="sm"
-						className="h-14 flex-col gap-1 px-1"
-						aria-label="Repeat"
-					>
-						<HugeiconsIcon icon={RepeatIcon} className="size-5" />
-						<span className="text-xs">Repeat</span>
-					</Button>
-					<Button
-						variant="ghost"
-						size="sm"
-						className="h-14 flex-col gap-1 px-1"
-						aria-label="Chapters"
-					>
-						<HugeiconsIcon icon={BookOpen01Icon} className="size-5" />
-						<span className="text-xs">Chapters</span>
-					</Button>
-				</div>
-			</motion.footer>
-			<Dialog isOpen={speedOpen} onOpenChange={setSpeedOpen}>
-				<DialogHeader>
-					<DialogTitle>Playback speed</DialogTitle>
-				</DialogHeader>
-				<div
-					className="flex snap-x gap-3 overflow-x-auto py-3"
-					aria-label="Choose playback speed"
-				>
-					{[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3].map((speed) => (
-						<Button
-							key={speed}
-							variant={rate === speed ? "default" : "outline"}
-							className="min-w-16 snap-center"
-							onPress={() => {
-								setRate(speed);
-								if (audio.current) audio.current.playbackRate = speed;
-								setSpeedOpen(false);
-							}}
-							aria-pressed={rate === speed}
-						>
-							{speed}×
-						</Button>
-					))}
-				</div>
-			</Dialog>
-		</section>
-	);
+  return (
+    <section
+      aria-label={`Listening to ${book.title}`}
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-card text-card-foreground"
+      style={{
+        backgroundImage: coverGlow
+          ? `radial-gradient(ellipse at 50% 28%, color-mix(in srgb, ${coverGlow} 42%, transparent), transparent 65%)`
+          : undefined,
+      }}
+    >
+      <motion.header
+        initial={{
+          opacity: 0,
+          transform: reducedMotion ? "translateY(0px)" : "translateY(-12px)",
+        }}
+        animate={{ opacity: 1, transform: "translateY(0px)" }}
+        transition={{
+          duration: reducedMotion ? 0.15 : 0.2,
+          ease: [0.23, 1, 0.32, 1],
+        }}
+        className="z-20 flex shrink-0 items-center gap-2 bg-card/95 px-3 py-2"
+      >
+        <Button
+          variant="ghost"
+          size="icon"
+          onPress={onClose}
+          aria-label="Back to audiobooks"
+        >
+          <HugeiconsIcon icon={ArrowLeft01Icon} className="size-5" />
+        </Button>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-serif text-xl font-semibold">
+            {book.title}
+            {book.author ? ` - ${book.author}` : ""}
+          </h1>
+        </div>
+      </motion.header>
+      {!loaded && !error && (
+        <div className="absolute inset-0 z-30 grid place-items-center bg-card">
+          <BookLoader label="Opening audiobook…" />
+        </div>
+      )}
+      <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-6 py-5 sm:gap-6 sm:py-8">
+        <motion.div
+          initial={{
+            opacity: 0,
+            transform: reducedMotion ? "translateY(0px)" : "translateY(12px)",
+          }}
+          animate={{ opacity: 1, transform: "translateY(0px)" }}
+          transition={{
+            duration: reducedMotion ? 0.15 : 0.6,
+            delay: reducedMotion ? 0 : 0.12,
+            ease: [0.23, 1, 0.32, 1],
+          }}
+          className="w-[min(82vw,30rem)] shrink-0 overflow-hidden rounded-xl shadow-2xl shadow-black/35 ring-1 ring-border/50"
+        >
+          <BookCover book={book} square />
+        </motion.div>
+        <motion.div
+          initial={{
+            opacity: 0,
+            transform: reducedMotion ? "translateY(0px)" : "translateY(12px)",
+          }}
+          animate={{ opacity: 1, transform: "translateY(0px)" }}
+          transition={{
+            duration: reducedMotion ? 0.15 : 0.6,
+            delay: reducedMotion ? 0 : 0.2,
+            ease: [0.23, 1, 0.32, 1],
+          }}
+          className="max-w-xl text-center"
+        >
+          <h2 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
+            {book.title}
+          </h2>
+          {book.author && (
+            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+              {book.author}
+            </p>
+          )}
+          <p className="mt-1 text-xs text-muted-foreground">001</p>
+        </motion.div>
+        <motion.div
+          initial={{
+            opacity: 0,
+            transform: reducedMotion ? "translateY(0px)" : "translateY(12px)",
+          }}
+          animate={{ opacity: 1, transform: "translateY(0px)" }}
+          transition={{
+            duration: reducedMotion ? 0.15 : 0.6,
+            delay: reducedMotion ? 0 : 0.28,
+            ease: [0.23, 1, 0.32, 1],
+          }}
+          className="w-full max-w-2xl px-1"
+        >
+          <div>
+            <Slider
+              minValue={0}
+              maxValue={duration || 1}
+              step={1}
+              value={[position]}
+              isDisabled={!duration}
+              aria-label="Playback position"
+              onChange={(values) =>
+                seek(Array.isArray(values) ? values[0] : values)
+              }
+            />
+            <div
+              className="mt-2 flex justify-between text-xs tabular-nums text-muted-foreground"
+              aria-live="polite"
+            >
+              <span>{timeLabel(position)}</span>
+              <span>{timeLabel(Math.max(0, duration - position))} left</span>
+              <span>{timeLabel(duration)}</span>
+            </div>
+          </div>
+          <div className="flex items-center justify-center gap-5 py-4 pt-12">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="size-18 flex-col gap-1 px-1 text-muted-foreground"
+              aria-label="Back 15 seconds"
+              isDisabled={!duration}
+              onPress={() => seek((audio.current?.currentTime ?? 0) - 15)}
+            >
+              <HugeiconsIcon icon={GoBackward15SecIcon} className="size-9" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="size-20 rounded-2xl bg-muted text-foreground shadow-lg hover:bg-muted/80"
+              aria-label={playing ? "Pause" : "Play"}
+              isDisabled={!duration}
+              onPress={() => void toggle()}
+            >
+              <HugeiconsIcon
+                icon={playing ? PauseIcon : PlayIcon}
+                className="size-9"
+              />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="size-18 flex-col gap-1 px-1 text-muted-foreground"
+              aria-label="Forward 15 seconds"
+              isDisabled={!duration}
+              onPress={() => seek((audio.current?.currentTime ?? 0) + 15)}
+            >
+              <HugeiconsIcon icon={GoForward15SecIcon} className="size-9" />
+            </Button>
+          </div>
+        </motion.div>
+        <audio
+          ref={audio}
+          preload="metadata"
+          onLoadedMetadata={(event) => {
+            const element = event.currentTarget;
+            const length = Number.isFinite(element.duration)
+              ? element.duration
+              : 0;
+            setDuration(length);
+            durationRef.current = length;
+            element.currentTime = Math.min(
+              resumeAt.current,
+              Math.max(0, length - 1),
+            );
+            setPosition(element.currentTime);
+            ready.current = true;
+            setLoaded(true);
+          }}
+          onTimeUpdate={(event) => {
+            const seconds = event.currentTarget.currentTime;
+            setPosition(seconds);
+            if (ready.current && Date.now() - lastSavedAt.current >= 5000) {
+              lastSavedAt.current = Date.now();
+              save(seconds);
+            }
+          }}
+          onPlay={() => setPlaying(true)}
+          onPause={(event) => {
+            setPlaying(false);
+            if (ready.current) save(event.currentTarget.currentTime);
+          }}
+          onEnded={() => {
+            if (audio.current) audio.current.currentTime = 0;
+            setPosition(0);
+            save(0);
+          }}
+          onError={() =>
+            setError("This browser could not play this audio file.")
+          }
+        />
+        {error && (
+          <p
+            role="alert"
+            className="max-w-lg text-center text-sm text-destructive"
+          >
+            {error}
+          </p>
+        )}
+      </main>
+      <motion.footer
+        initial={{
+          opacity: 0,
+          transform: reducedMotion ? "translateY(0px)" : "translateY(12px)",
+        }}
+        animate={{ opacity: 1, transform: "translateY(0px)" }}
+        transition={{
+          duration: reducedMotion ? 0.15 : 0.2,
+          ease: [0.23, 1, 0.32, 1],
+        }}
+        className="z-20 w-full shrink-0 bg-card/95 px-4 py-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      >
+        <motion.div
+          initial={{
+            opacity: 0,
+            transform: reducedMotion ? "translateY(0px)" : "translateY(12px)",
+          }}
+          animate={{ opacity: 1, transform: "translateY(0px)" }}
+          transition={{
+            duration: reducedMotion ? 0.15 : 0.6,
+            delay: reducedMotion ? 0 : 0.36,
+            ease: [0.23, 1, 0.32, 1],
+          }}
+          className="grid grid-cols-3"
+        >
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-14 flex-col gap-1 px-1"
+            onPress={() => setSpeedOpen(true)}
+            aria-label={`Playback speed, ${rate} times`}
+          >
+            <span className="font-medium">{rate.toFixed(1)}×</span>
+            <span className="text-xs">Speed</span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-14 flex-col gap-1 px-1"
+            aria-label="Repeat"
+          >
+            <HugeiconsIcon icon={RepeatIcon} className="size-5" />
+            <span className="text-xs">Repeat</span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-14 flex-col gap-1 px-1"
+            aria-label="Chapters"
+          >
+            <HugeiconsIcon icon={BookOpen01Icon} className="size-5" />
+            <span className="text-xs">Chapters</span>
+          </Button>
+        </motion.div>
+      </motion.footer>
+      <Dialog isOpen={speedOpen} onOpenChange={setSpeedOpen}>
+        <DialogHeader>
+          <DialogTitle>Playback speed</DialogTitle>
+        </DialogHeader>
+        <div
+          className="flex snap-x gap-3 overflow-x-auto py-3"
+          aria-label="Choose playback speed"
+        >
+          {[0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3].map((speed) => (
+            <Button
+              key={speed}
+              variant={rate === speed ? "default" : "outline"}
+              className="min-w-16 snap-center"
+              onPress={() => {
+                setRate(speed);
+                if (audio.current) audio.current.playbackRate = speed;
+                setSpeedOpen(false);
+              }}
+              aria-pressed={rate === speed}
+            >
+              {speed}×
+            </Button>
+          ))}
+        </div>
+      </Dialog>
+    </section>
+  );
 }
