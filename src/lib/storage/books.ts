@@ -5,6 +5,7 @@ export type StoredBook = {
   title: string;
   author?: string;
   cover?: Blob | null;
+  format?: "epub" | "pdf";
   file: File;
   addedAt: number;
 };
@@ -68,7 +69,8 @@ export async function addBook(
   title: string,
   author?: string,
   cover?: Blob | null,
-): Promise<void> {
+  format: "epub" | "pdf" = "epub",
+): Promise<string> {
   const db = await database(BOOK_DATABASE);
   try {
     const existing = await request<StoredBook[]>(
@@ -79,13 +81,14 @@ export async function addBook(
         (book) => book.file.name === file.name && book.file.size === file.size,
       )
     ) {
-      throw new Error("This EPUB is already in your library.");
+      throw new Error("This book is already in your library.");
     }
     const book: StoredBook = {
       id: crypto.randomUUID(),
       title,
       author,
       cover: cover ?? null,
+      format,
       file,
       addedAt: Date.now(),
     };
@@ -96,6 +99,7 @@ export async function addBook(
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error);
     });
+    return book.id;
   } finally {
     db.close();
   }
