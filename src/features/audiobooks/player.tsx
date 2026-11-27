@@ -153,6 +153,16 @@ export default function AudiobookPlayer({
     }
   }
 
+  function restore(element: HTMLAudioElement) {
+    const length = Number.isFinite(element.duration) ? element.duration : 0;
+    setDuration(length);
+    durationRef.current = length;
+    if (!length || ready.current) return;
+    element.currentTime = Math.min(resumeAt.current, Math.max(0, length - 1));
+    setPosition(element.currentTime);
+    ready.current = true;
+  }
+
   return (
     <section
       aria-label={`Listening to ${book.title}`}
@@ -308,20 +318,10 @@ export default function AudiobookPlayer({
           ref={audio}
           preload="metadata"
           onLoadedMetadata={(event) => {
-            const element = event.currentTarget;
-            const length = Number.isFinite(element.duration)
-              ? element.duration
-              : 0;
-            setDuration(length);
-            durationRef.current = length;
-            element.currentTime = Math.min(
-              resumeAt.current,
-              Math.max(0, length - 1),
-            );
-            setPosition(element.currentTime);
-            ready.current = true;
+            restore(event.currentTarget);
             setLoaded(true);
           }}
+          onDurationChange={(event) => restore(event.currentTarget)}
           onTimeUpdate={(event) => {
             const seconds = event.currentTarget.currentTime;
             setPosition(seconds);
