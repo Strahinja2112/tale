@@ -2,9 +2,10 @@
   "name": "tale",
   "version": "0.1.0",
   "private": true,
-  "description": "A personal EPUB reader and audiobook player built with Next.js.",
+  "description": "A personal EPUB/PDF reader and audiobook player built with Next.js.",
   "keywords": [
     "epub",
+    "pdf",
     "audiobook",
     "ebook-reader",
     "pwa",

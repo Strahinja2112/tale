@@ -1,6 +1,6 @@
 # Tale
 
-A personal EPUB reader and audiobook player built with Next.js. Import DRM-free EPUBs or single-file MP3/M4B audiobooks and resume where you left off. Books and progress stay in browser storage on each device.
+A personal EPUB/PDF reader and audiobook player built with Next.js. Import your EPUBs, PDFs, or single-file MP3/M4B audiobooks. Files stay in browser storage on each device.
 
 ## Development
 
@@ -15,7 +15,7 @@ Open http://localhost:3000. Build with `pnpm build`. The reader is client-side; 
 
 ## Use
 
-Add an EPUB from your device, choose **Read**, and navigate with the page buttons or chapter menu. Text size and reading theme are saved locally. Choose **Listen** to add an MP3 or M4B audiobook. Playback position is saved locally; you can seek, skip 15 seconds, and change speed. Remove deletes a book and its progress from this device.
+Choose **Add book** to open one file picker for EPUB, PDF, MP3, or M4B. Tale opens EPUBs and PDFs in Read and audio files in Listen. EPUB reading position and audiobook playback position are saved locally. PDF viewing uses your browser's PDF viewer. Remove deletes a book and its progress from this device.
 
 Install the PWA from a supported browser after deploying over HTTPS. Open the app and a book while online before relying on offline use, so the reader assets can be cached.
 
