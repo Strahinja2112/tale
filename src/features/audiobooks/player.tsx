@@ -87,6 +87,7 @@ export default function AudiobookPlayer({
     return () => {
       cancelled = true;
       if (ready.current) save(element.currentTime);
+      ready.current = false;
       element.pause();
       element.removeAttribute("src");
       element.load();
