@@ -82,7 +82,7 @@ export default function BookTile({
 					className="group cursor-pointer block w-full touch-manipulation rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 				>
 					<BookCover book={book} compact={false} />
-					<span className={cn("mt-3 truncate font-serif text-lg leading-snug")}>
+					<span className="mt-3 block truncate font-serif text-lg leading-snug">
 						{book.title}
 					</span>
 					<span
