@@ -3,6 +3,7 @@ import { database } from "@/lib/storage/database";
 export type StoredAudiobook = {
   id: string;
   title: string;
+  author?: string;
   cover?: Blob | null;
   file: File;
   addedAt: number;
@@ -56,7 +57,7 @@ export async function getAudiobook(
 
 export async function saveAudiobookCover(
   id: string,
-  cover: Blob,
+  cover: Blob | null,
 ): Promise<void> {
   const db = await database(AUDIO_DATABASE);
   try {
@@ -76,7 +77,10 @@ export async function saveAudiobookCover(
   }
 }
 
-export async function addAudiobook(file: File): Promise<void> {
+export async function addAudiobook(
+  file: File,
+  metadata?: { title?: string; author?: string; cover?: Blob | null },
+): Promise<string> {
   if (!/\.(mp3|m4b)$/i.test(file.name) || !file.size)
     throw new Error("Choose a nonempty MP3 or M4B file.");
 
@@ -95,7 +99,11 @@ export async function addAudiobook(file: File): Promise<void> {
     const book: StoredAudiobook = {
       id: crypto.randomUUID(),
       title:
-        file.name.replace(/\.(mp3|m4b)$/i, "").trim() || "Untitled audiobook",
+        metadata?.title ||
+        file.name.replace(/\.(mp3|m4b)$/i, "").trim() ||
+        "Untitled audiobook",
+      author: metadata?.author,
+      cover: metadata?.cover ?? null,
       file,
       addedAt: Date.now(),
     };
@@ -106,6 +114,7 @@ export async function addAudiobook(file: File): Promise<void> {
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error);
     });
+    return book.id;
   } finally {
     db.close();
   }

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AudiobookTile from "@/features/audiobooks/tile";
 import Reveal from "@/features/library/components/reveal";
+import { readAudioMetadata } from "@/lib/audio-metadata";
 import {
   addAudiobook,
   deleteAudioProgress,
@@ -33,6 +34,8 @@ export default function AudiobookLibrary() {
   const router = useRouter();
   const reducedMotion = useReducedMotion();
   const input = useRef<HTMLInputElement>(null);
+  const coverJobs = useRef(new Set<string>());
+  const manualCovers = useRef(new Set<string>());
   const [books, setBooks] = useState<StoredAudiobook[]>([]);
   const [progress, setProgress] = useState<
     Awaited<ReturnType<typeof listAudioProgress>>
@@ -64,6 +67,32 @@ export default function AudiobookLibrary() {
   }, []);
 
   useEffect(() => {
+    for (const book of books) {
+      if (book.cover !== undefined || coverJobs.current.has(book.id)) continue;
+      coverJobs.current.add(book.id);
+      void readAudioMetadata(book.file)
+        .then(async ({ cover }) => {
+          if (manualCovers.current.has(book.id)) return;
+          await saveAudiobookCover(book.id, cover);
+          setBooks((current) =>
+            current.map((item) =>
+              item.id === book.id ? { ...item, cover } : item,
+            ),
+          );
+        })
+        .catch(() => {
+          if (manualCovers.current.has(book.id)) return;
+          setBooks((current) =>
+            current.map((item) =>
+              item.id === book.id ? { ...item, cover: null } : item,
+            ),
+          );
+        })
+        .finally(() => coverJobs.current.delete(book.id));
+    }
+  }, [books]);
+
+  useEffect(() => {
     const frame = requestAnimationFrame(() => {
       setHeadline(headlines[Math.floor(Math.random() * headlines.length)]);
     });
@@ -79,7 +108,8 @@ export default function AudiobookLibrary() {
     if (!file) return;
     setBusy(true);
     try {
-      await addAudiobook(file);
+      const metadata = await readAudioMetadata(file).catch(() => undefined);
+      await addAudiobook(file, metadata);
       await refresh();
       toast.success(`Added ${file.name}.`);
       void navigator.storage?.persist?.().catch(() => {});
@@ -131,6 +161,7 @@ export default function AudiobookLibrary() {
         file.size > 20_000_000
       )
         throw new Error("Choose an image under 20 MB.");
+      manualCovers.current.add(id);
       await saveAudiobookCover(id, file);
       setBooks((current) =>
         current.map((book) =>
@@ -140,6 +171,7 @@ export default function AudiobookLibrary() {
       toast.success("Audiobook cover updated.");
       return true;
     } catch (error) {
+      manualCovers.current.delete(id);
       toast.error(
         error instanceof Error
           ? error.message
@@ -154,7 +186,9 @@ export default function AudiobookLibrary() {
   }
 
   const matches = books.filter((book) =>
-    book.title.toLowerCase().includes(debouncedQuery.trim().toLowerCase()),
+    `${book.title} ${book.author ?? ""}`
+      .toLowerCase()
+      .includes(debouncedQuery.trim().toLowerCase()),
   );
   const continuing = matches
     .filter((book) => (progress.get(book.id)?.seconds ?? 0) > 0)

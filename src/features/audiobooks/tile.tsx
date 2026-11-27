@@ -84,8 +84,7 @@ export default function AudiobookTile({
             {book.title}
           </span>
           <span className="mt-1 block line-clamp-1 text-sm text-muted-foreground">
-            {book.file.name.toLowerCase().endsWith(".m4b") ? "M4B" : "MP3"}{" "}
-            audiobook
+            {book.author || "Unknown author"}
           </span>
           {continued && progress !== undefined && (
             <div
@@ -110,8 +109,7 @@ export default function AudiobookTile({
               {book.title}
             </DrawerTitle>
             <DrawerDescription>
-              {book.file.name.toLowerCase().endsWith(".m4b") ? "M4B" : "MP3"}{" "}
-              audiobook
+              {book.author || "Unknown author"}
             </DrawerDescription>
           </DrawerHeader>
           <input

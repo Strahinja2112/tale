@@ -140,6 +140,7 @@ export default function AudiobookPlayer({
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-serif text-xl font-semibold">
             {book.title}
+            {book.author ? ` - ${book.author}` : ""}
           </h1>
         </div>
       </motion.header>

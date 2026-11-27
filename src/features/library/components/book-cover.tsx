@@ -2,7 +2,26 @@
 
 import type { StoredBook } from "@/lib/storage/books";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
+
+function CoverImage({ cover, square }: { cover: Blob; square: boolean }) {
+  const image = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const url = URL.createObjectURL(cover);
+    if (image.current) image.current.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [cover]);
+  return (
+    <img
+      ref={image}
+      alt=""
+      className={cn(
+        "h-full w-full",
+        square ? "object-contain" : "object-cover",
+      )}
+    />
+  );
+}
 
 export default function BookCover({
   book,
@@ -13,26 +32,16 @@ export default function BookCover({
   compact?: boolean;
   square?: boolean;
 }) {
-  const [url, setUrl] = useState<string>();
-  useEffect(() => {
-    if (!book.cover) {
-      setUrl(undefined);
-      return;
-    }
-    const objectUrl = URL.createObjectURL(book.cover);
-    setUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [book.cover]);
   return (
     <div
       className={cn(
         "flex w-full items-center justify-center overflow-hidden rounded-lg bg-muted text-center font-serif text-xl text-foreground",
         square ? "aspect-square" : compact ? "aspect-[3/4]" : "aspect-[2/3]",
-        !url && "p-4",
+        !book.cover && "p-4",
       )}
     >
-      {url ? (
-        <img src={url} alt="" className="h-full w-full object-cover" />
+      {book.cover ? (
+        <CoverImage cover={book.cover} square={square} />
       ) : (
         book.title
       )}
