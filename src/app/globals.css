@@ -2,10 +2,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-html {
-	/* font-size: 20px; */
-}
-
 @custom-variant dark (&:is(.dark *, .midnight *, .olive *, .sepia *));
 
 @theme inline {

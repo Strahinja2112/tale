@@ -389,7 +389,7 @@ export default function AudiobookPlayer({
 								<span className="text-xs">Speed</span>
 							</span>
 						</Button>
-						<Popover placement="top" className="w-72 items-center gap-3 px-5">
+						<Popover placement="top" className="w-80 items-center gap-3 px-5">
 							<div className="relative flex h-7 w-full justify-between">
 								{[0.5, 1, 1.5, 2, 2.5, 3].map((speed) => (
 									<div
