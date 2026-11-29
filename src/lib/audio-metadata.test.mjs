@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readAudioChapters, readAudioMetadata } from "./audio-metadata.ts";
+import {
+  audioChapterTimeline,
+  readAudioChapters,
+  readAudioMetadata,
+} from "./audio-metadata.ts";
 
 test("reads embedded MP3 title, author, and cover", async () => {
   const frame = (name, data) => {
@@ -93,4 +97,31 @@ test("reads MP3 chapter titles and start times", async () => {
       { title: "Second chapter", start: 30 },
     ],
   );
+});
+
+test("chapter timeline follows playback and falls back to the whole book", () => {
+  const chapters = [
+    { title: "First", start: 10 },
+    { title: "Second", start: 40 },
+  ];
+  assert.deepEqual(audioChapterTimeline(chapters, 25, 100), {
+    title: "First",
+    start: 10,
+    end: 40,
+  });
+  assert.deepEqual(audioChapterTimeline(chapters, 40, 100), {
+    title: "Second",
+    start: 40,
+    end: 100,
+  });
+  assert.deepEqual(audioChapterTimeline(chapters, 5, 100), {
+    title: undefined,
+    start: 0,
+    end: 10,
+  });
+  assert.deepEqual(audioChapterTimeline([], 25, 100), {
+    title: undefined,
+    start: 0,
+    end: 100,
+  });
 });

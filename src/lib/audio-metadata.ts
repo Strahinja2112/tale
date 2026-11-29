@@ -33,3 +33,16 @@ export async function readAudioChapters(file: File) {
     }))
     .sort((a, b) => a.start - b.start);
 }
+
+export function audioChapterTimeline(
+  chapters: { title: string; start: number }[],
+  position: number,
+  duration: number,
+) {
+  const index = chapters.findLastIndex(
+    ({ start }) => start <= position && start < duration,
+  );
+  const start = chapters[index]?.start ?? 0;
+  const end = Math.min(duration, chapters[index + 1]?.start ?? duration);
+  return { title: chapters[index]?.title, start, end };
+}

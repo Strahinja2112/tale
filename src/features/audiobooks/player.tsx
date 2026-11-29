@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 import BookCover from "@/features/library/components/book-cover";
-import { readAudioChapters } from "@/lib/audio-metadata";
+import { audioChapterTimeline, readAudioChapters } from "@/lib/audio-metadata";
 import {
 	getAudioProgress,
 	saveAudioProgress,
@@ -60,7 +60,13 @@ export default function AudiobookPlayer({
 	const [error, setError] = useState("");
 	const [coverGlow, setCoverGlow] = useState("");
 	const reducedMotion = useReducedMotion();
-	const chapter = chapters.findLast(({ start }) => start <= position)?.title;
+	const timeline = audioChapterTimeline(chapters, position, duration);
+	const chapter = timeline.title;
+	const chapterDuration = timeline.end - timeline.start;
+	const chapterPosition = Math.max(
+		0,
+		Math.min(position - timeline.start, chapterDuration),
+	);
 
 	const save = useCallback(
 		(seconds: number) => {
@@ -259,16 +265,7 @@ export default function AudiobookPlayer({
 					<h2 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
 						{book.title}
 					</h2>
-					{book.author && (
-						<p className="mt-2 text-sm text-muted-foreground sm:text-base">
-							{book.author}
-						</p>
-					)}
-					{chapter && (
-						<p className="mt-2 text-sm text-muted-foreground sm:text-base">
-							{chapter}
-						</p>
-					)}
+					{chapter && <p className="mt-8 text-muted-foreground">{chapter}</p>}
 				</motion.div>
 				<motion.div
 					initial={{
@@ -285,12 +282,14 @@ export default function AudiobookPlayer({
 				>
 					<div>
 						<Slider
-							minValue={0}
-							maxValue={duration || 1}
+							minValue={timeline.start}
+							maxValue={timeline.end || 1}
 							step={1}
-							value={[position]}
+							value={[timeline.start + chapterPosition]}
 							isDisabled={!duration}
-							aria-label="Playback position"
+							aria-label={
+								chapters.length ? "Chapter position" : "Playback position"
+							}
 							onChange={(values) =>
 								seek(Array.isArray(values) ? values[0] : values)
 							}
@@ -299,9 +298,9 @@ export default function AudiobookPlayer({
 							className="mt-2 flex justify-between text-xs tabular-nums text-muted-foreground"
 							aria-live="polite"
 						>
-							<span>{timeLabel(position)}</span>
-							<span>{timeLabel(Math.max(0, duration - position))} left</span>
-							<span>{timeLabel(duration)}</span>
+							<span>{timeLabel(chapterPosition)}</span>
+							<span>{timeLabel(chapterDuration - chapterPosition)} left</span>
+							<span>{timeLabel(chapterDuration)}</span>
 						</div>
 					</div>
 					<div className="flex items-center justify-center gap-5 py-4 pt-12">
