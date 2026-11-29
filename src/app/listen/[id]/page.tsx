@@ -2,60 +2,60 @@
 
 import { BookLoader } from "@/components/book-loader";
 import { Button } from "@/components/ui/button";
-import AudiobookPlayer from "@/features/audiobooks/player";
+import AudiobookPlayer from "@/features/audiobooks/player/player";
 import { getAudiobook, type StoredAudiobook } from "@/lib/storage/audiobooks";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
 export default function Page() {
-  return (
-    <Suspense fallback={<LoadingScreen />}>
-      <ListenPage />
-    </Suspense>
-  );
+	return (
+		<Suspense fallback={<LoadingScreen />}>
+			<ListenPage />
+		</Suspense>
+	);
 }
 
 function ListenPage() {
-  const { id } = useParams<{ id: string }>();
-  const router = useRouter();
-  const [book, setBook] = useState<StoredAudiobook | null>(null);
-  const [error, setError] = useState("");
+	const { id } = useParams<{ id: string }>();
+	const router = useRouter();
+	const [book, setBook] = useState<StoredAudiobook | null>(null);
+	const [error, setError] = useState("");
 
-  useEffect(() => {
-    let cancelled = false;
-    void getAudiobook(id)
-      .then((stored) => {
-        if (cancelled) return;
-        if (stored) setBook(stored);
-        else setError("This audiobook is no longer in your library.");
-      })
-      .catch(() => {
-        if (!cancelled) setError("Could not open this audiobook.");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [id]);
+	useEffect(() => {
+		let cancelled = false;
+		void getAudiobook(id)
+			.then((stored) => {
+				if (cancelled) return;
+				if (stored) setBook(stored);
+				else setError("This audiobook is no longer in your library.");
+			})
+			.catch(() => {
+				if (!cancelled) setError("Could not open this audiobook.");
+			});
+		return () => {
+			cancelled = true;
+		};
+	}, [id]);
 
-  if (book?.id === id)
-    return (
-      <AudiobookPlayer book={book} onClose={() => router.push("/listen")} />
-    );
-  if (!error) return <LoadingScreen />;
-  return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
-      <p role="alert">{error}</p>
-      <Button className="mt-4" onPress={() => router.push("/listen")}>
-        Back to audiobooks
-      </Button>
-    </main>
-  );
+	if (book?.id === id)
+		return (
+			<AudiobookPlayer book={book} onClose={() => router.push("/listen")} />
+		);
+	if (!error) return <LoadingScreen />;
+	return (
+		<main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
+			<p role="alert">{error}</p>
+			<Button className="mt-4" onPress={() => router.push("/listen")}>
+				Back to audiobooks
+			</Button>
+		</main>
+	);
 }
 
 function LoadingScreen() {
-  return (
-    <main className="fixed inset-0 z-50 grid place-items-center bg-background text-muted-foreground">
-      <BookLoader label="Opening audiobook…" />
-    </main>
-  );
+	return (
+		<main className="fixed inset-0 z-50 grid place-items-center bg-background text-muted-foreground">
+			<BookLoader label="Opening audiobook…" />
+		</main>
+	);
 }

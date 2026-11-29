@@ -18,19 +18,21 @@ import {
 	saveAudioProgress,
 	type StoredAudiobook,
 } from "@/lib/storage/audiobooks";
+import { cn, minToH } from "@/lib/utils";
 import {
 	ArrowLeft01Icon,
 	BookOpen01Icon,
 	GoBackward15SecIcon,
 	GoForward15SecIcon,
+	Moon02Icon,
 	PauseIcon,
 	PlayIcon,
-	Moon02Icon,
 	Search01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import PlayerHeader from "./header";
 
 function timeLabel(seconds: number) {
 	if (!Number.isFinite(seconds)) return "0:00";
@@ -67,6 +69,7 @@ export default function AudiobookPlayer({
 	const [rate, setRate] = useState(1);
 	const [sleepMinutes, setSleepMinutes] = useState(30);
 	const [sleepUntil, setSleepUntil] = useState<number | null>(null);
+	const [timerNow, setTimerNow] = useState(() => Date.now());
 	const [timerOpen, setTimerOpen] = useState(false);
 	const [chaptersOpen, setChaptersOpen] = useState(false);
 	const [chapterQuery, setChapterQuery] = useState("");
@@ -102,11 +105,18 @@ export default function AudiobookPlayer({
 
 	useEffect(() => {
 		if (sleepUntil === null) return;
-		const timer = window.setTimeout(() => {
-			audio.current?.pause();
-			setSleepUntil(null);
-		}, Math.max(0, sleepUntil - Date.now()));
-		return () => window.clearTimeout(timer);
+		const tick = window.setInterval(() => setTimerNow(Date.now()), 1000);
+		const timer = window.setTimeout(
+			() => {
+				audio.current?.pause();
+				setSleepUntil(null);
+			},
+			Math.max(0, sleepUntil - Date.now()),
+		);
+		return () => {
+			window.clearInterval(tick);
+			window.clearTimeout(timer);
+		};
 	}, [sleepUntil]);
 
 	useEffect(() => {
@@ -219,6 +229,12 @@ export default function AudiobookPlayer({
 		ready.current = true;
 	}
 
+	if (!loaded && !error) {
+		<div className="absolute inset-0 z-30 grid place-items-center bg-card">
+			<BookLoader label="Opening audiobook…" />
+		</div>;
+	}
+
 	return (
 		<section
 			aria-label={`Listening to ${book.title}`}
@@ -229,38 +245,7 @@ export default function AudiobookPlayer({
 					: undefined,
 			}}
 		>
-			<motion.header
-				initial={{
-					opacity: 0,
-					transform: reducedMotion ? "translateY(0px)" : "translateY(-12px)",
-				}}
-				animate={{ opacity: 1, transform: "translateY(0px)" }}
-				transition={{
-					duration: reducedMotion ? 0.15 : 0.2,
-					ease: [0.23, 1, 0.32, 1],
-				}}
-				className="z-20 flex shrink-0 items-center gap-2 px-3 py-2"
-			>
-				<Button
-					variant="ghost"
-					size="icon"
-					onPress={onClose}
-					aria-label="Back to audiobooks"
-				>
-					<HugeiconsIcon icon={ArrowLeft01Icon} className="size-5" />
-				</Button>
-				<div className="min-w-0 flex-1">
-					<h1 className="truncate font-serif text-xl font-semibold">
-						{book.title}
-						{book.author ? ` - ${book.author}` : ""}
-					</h1>
-				</div>
-			</motion.header>
-			{!loaded && !error && (
-				<div className="absolute inset-0 z-30 grid place-items-center bg-card">
-					<BookLoader label="Opening audiobook…" />
-				</div>
-			)}
+			<PlayerHeader book={book} onClose={onClose} />
 			<main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-6 py-5 sm:gap-6 sm:py-8">
 				<motion.div
 					initial={{
@@ -329,7 +314,9 @@ export default function AudiobookPlayer({
 							aria-live="polite"
 						>
 							<span>{timeLabel(position)}</span>
-							<span>{timeLabel(Math.max(0, duration - position) / rate)} left</span>
+							<span>
+								{timeLabel(Math.max(0, duration - position) / rate)} left
+							</span>
 							<span>{timeLabel(duration)}</span>
 						</div>
 					</div>
@@ -446,18 +433,6 @@ export default function AudiobookPlayer({
 							</span>
 						</Button>
 						<Popover placement="top" className="w-80 items-center gap-3 px-5">
-							<div className="relative flex h-7 w-full justify-between">
-								{[0.5, 1, 1.5, 2, 2.5, 3].map((speed) => (
-									<div
-										key={speed}
-										className="absolute flex -translate-x-1/2 flex-col items-center gap-1 text-[10px] tabular-nums text-muted-foreground"
-										style={{ left: `${((speed - 0.5) / 2.5) * 100}%` }}
-									>
-										<span className="h-2 w-px bg-border" />
-										<span>{speed}×</span>
-									</div>
-								))}
-							</div>
 							<Slider
 								orientation="horizontal"
 								minValue={0.5}
@@ -491,6 +466,18 @@ export default function AudiobookPlayer({
 									}
 								}}
 							/>
+							<div className="relative flex h-7 w-full justify-between">
+								{[0.5, 1, 1.5, 2, 2.5, 3].map((speed) => (
+									<div
+										key={speed}
+										className="absolute flex -translate-x-1/2 flex-col items-center gap-1 text-[10px] tabular-nums text-muted-foreground"
+										style={{ left: `${((speed - 0.5) / 2.5) * 100}%` }}
+									>
+										<span className="h-2 w-px bg-border" />
+										<span>{speed}×</span>
+									</div>
+								))}
+							</div>
 						</Popover>
 					</PopoverTrigger>
 					<PopoverTrigger isOpen={timerOpen} onOpenChange={setTimerOpen}>
@@ -501,64 +488,95 @@ export default function AudiobookPlayer({
 							aria-label={sleepUntil ? "Night timer active" : "Night timer"}
 						>
 							<HugeiconsIcon icon={Moon02Icon} className="size-5" />
-							<span className="text-xs">{sleepUntil ? "Timer on" : "Night timer"}</span>
+							<span className="text-xs">
+								{sleepUntil ? "Timer on" : "Night timer"}
+							</span>
 						</Button>
-						<Popover placement="top" className="w-80 gap-4 px-5">
-							<div>
-								<p className="font-medium">Night timer</p>
-								<p className="mt-1 text-xs text-muted-foreground">
-									Playback pauses automatically when the timer ends.
-								</p>
-							</div>
-							<div className="flex items-center justify-between text-sm">
-								<span>Pause in</span>
-								<span className="font-medium tabular-nums">{sleepMinutes} min</span>
-							</div>
-							<Slider
-								minValue={5}
-								maxValue={120}
-								step={5}
-								value={[sleepMinutes]}
-								aria-label="Minutes until playback pauses"
-								onChange={(values) =>
-									setSleepMinutes(Array.isArray(values) ? values[0] : values)
-								}
-							/>
-							<div className="flex justify-between text-xs tabular-nums text-muted-foreground">
-								<span>5 min</span>
-								<span>2 hr</span>
-							</div>
-							{sleepUntil && (
-								<p className="text-xs text-muted-foreground">
-									Active timer pauses at{" "}
-									{new Date(sleepUntil).toLocaleTimeString([], {
-										hour: "numeric",
-										minute: "2-digit",
-									})}
-									.
-								</p>
+						<Popover
+							placement="top"
+							className={cn("gap-4 px-5", sleepUntil ? "w-38" : "w-80")}
+						>
+							{sleepUntil === null ? (
+								<>
+									<div className="flex">
+										<p className="text-2xl font-medium tabular-nums">
+											<span className="text-muted-foreground">Set for:</span>{" "}
+											{sleepMinutes}min
+										</p>
+									</div>
+									<Slider
+										minValue={5}
+										maxValue={120}
+										step={5}
+										value={[sleepMinutes]}
+										aria-label="Minutes until playback pauses"
+										onChange={(values) =>
+											setSleepMinutes(
+												Array.isArray(values) ? values[0] : values,
+											)
+										}
+									/>
+									<div className="relative flex h-7 w-full justify-between">
+										{[5, 30, 60, 120].map((minutes) => (
+											<div
+												key={minutes}
+												className="absolute flex -translate-x-1/2 flex-col items-center gap-1 text-[10px] tabular-nums text-muted-foreground"
+												style={{
+													left: `${((minutes - 5) / 115) * 100}%`,
+												}}
+											>
+												<span className="h-2 w-px bg-border" />
+												<span>{minToH(minutes)}</span>
+											</div>
+										))}
+									</div>
+								</>
+							) : (
+								<motion.div
+									key={sleepUntil}
+									initial={{
+										opacity: 0,
+										transform: reducedMotion
+											? "translateY(0px)"
+											: "translateY(8px)",
+									}}
+									animate={{ opacity: 1, transform: "translateY(0px)" }}
+									transition={{
+										duration: reducedMotion ? 0.15 : 0.2,
+										ease: [0.23, 1, 0.32, 1],
+									}}
+									className="flex flex-col items-center gap-1 py-1 text-center"
+								>
+									<span className="text-xs text-muted-foreground">
+										Playback pauses in
+									</span>
+									<span
+										role="timer"
+										className="text-3xl font-medium tabular-nums"
+									>
+										{timeLabel(
+											Math.max(0, Math.ceil((sleepUntil - timerNow) / 1000)),
+										)}
+									</span>
+								</motion.div>
 							)}
-							<div className="flex gap-2">
+							<div className="flex justify-center">
 								<Button
 									className="flex-1"
 									onPress={() => {
-										setSleepUntil(Date.now() + sleepMinutes * 60_000);
-										setTimerOpen(false);
+										if (!sleepUntil) {
+											const now = Date.now();
+											setTimerNow(now);
+											setSleepUntil(now + sleepMinutes * 60_000);
+
+											return;
+										}
+
+										setSleepUntil(null);
 									}}
 								>
-									{sleepUntil ? "Restart timer" : "Start timer"}
+									{!sleepUntil ? "Start timer" : "Cancel"}
 								</Button>
-								{sleepUntil && (
-									<Button
-										variant="ghost"
-										onPress={() => {
-											setSleepUntil(null);
-											setTimerOpen(false);
-										}}
-									>
-										Cancel
-									</Button>
-								)}
 							</div>
 						</Popover>
 					</PopoverTrigger>
@@ -613,7 +631,9 @@ export default function AudiobookPlayer({
 							<span className="w-7 shrink-0 text-xs tabular-nums text-muted-foreground">
 								{String(index + 1).padStart(2, "0")}
 							</span>
-							<span className="min-w-0 flex-1 text-sm font-medium">{label}</span>
+							<span className="min-w-0 flex-1 text-sm font-medium">
+								{label}
+							</span>
 							<span className="shrink-0 text-xs tabular-nums text-muted-foreground">
 								{timeLabel(item.start)}
 							</span>
