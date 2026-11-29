@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 import BookCover from "@/features/library/components/book-cover";
+import { readAudioChapters } from "@/lib/audio-metadata";
 import {
 	getAudioProgress,
 	saveAudioProgress,
@@ -50,12 +51,16 @@ export default function AudiobookPlayer({
 	const saveQueue = useRef(Promise.resolve());
 	const [duration, setDuration] = useState(0);
 	const [position, setPosition] = useState(0);
+	const [chapters, setChapters] = useState<
+		Awaited<ReturnType<typeof readAudioChapters>>
+	>([]);
 	const [playing, setPlaying] = useState(false);
 	const [loaded, setLoaded] = useState(false);
 	const [rate, setRate] = useState(1);
 	const [error, setError] = useState("");
 	const [coverGlow, setCoverGlow] = useState("");
 	const reducedMotion = useReducedMotion();
+	const chapter = chapters.findLast(({ start }) => start <= position)?.title;
 
 	const save = useCallback(
 		(seconds: number) => {
@@ -66,6 +71,20 @@ export default function AudiobookPlayer({
 		},
 		[book.id],
 	);
+
+	useEffect(() => {
+		let cancelled = false;
+		void readAudioChapters(book.file)
+			.then((found) => {
+				if (!cancelled) setChapters(found);
+			})
+			.catch(() => {
+				// Playback still works when chapter metadata is unreadable.
+			});
+		return () => {
+			cancelled = true;
+		};
+	}, [book.file]);
 
 	useEffect(() => {
 		const element = audio.current;
@@ -198,6 +217,9 @@ export default function AudiobookPlayer({
 						{book.title}
 						{book.author ? ` - ${book.author}` : ""}
 					</h1>
+					{chapter && (
+						<p className="truncate text-sm text-muted-foreground">{chapter}</p>
+					)}
 				</div>
 			</motion.header>
 			{!loaded && !error && (
@@ -240,6 +262,11 @@ export default function AudiobookPlayer({
 					{book.author && (
 						<p className="mt-2 text-sm text-muted-foreground sm:text-base">
 							{book.author}
+						</p>
+					)}
+					{chapter && (
+						<p className="mt-2 text-sm text-muted-foreground sm:text-base">
+							{chapter}
 						</p>
 					)}
 				</motion.div>

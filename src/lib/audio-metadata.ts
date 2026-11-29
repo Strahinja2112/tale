@@ -11,3 +11,25 @@ export async function readAudioMetadata(file: File) {
         : null,
   };
 }
+
+export async function readAudioChapters(file: File) {
+  const { parseBlob } = await import("music-metadata");
+  const { format } = await parseBlob(file, {
+    duration: false,
+    skipCovers: true,
+    includeChapters: true,
+  });
+  return (format.chapters ?? [])
+    .filter(
+      ({ start, timeScale }) =>
+        Number.isFinite(start) &&
+        start >= 0 &&
+        (timeScale === undefined ||
+          (Number.isFinite(timeScale) && timeScale > 0)),
+    )
+    .map(({ title, start, timeScale }) => ({
+      title: title.trim(),
+      start: start / (timeScale ?? 1),
+    }))
+    .sort((a, b) => a.start - b.start);
+}

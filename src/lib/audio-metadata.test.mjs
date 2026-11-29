@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readAudioMetadata } from "./audio-metadata.ts";
+import { readAudioChapters, readAudioMetadata } from "./audio-metadata.ts";
 
 test("reads embedded MP3 title, author, and cover", async () => {
   const frame = (name, data) => {
@@ -47,4 +47,50 @@ test("reads embedded MP3 title, author, and cover", async () => {
   assert.equal(result.author, "Sample Author");
   assert.equal(result.cover?.type, "image/png");
   assert.equal(result.cover?.size, png.length);
+});
+
+test("reads MP3 chapter titles and start times", async () => {
+  const frame = (name, data) => {
+    const header = Buffer.alloc(10);
+    header.write(name);
+    header.writeUInt32BE(data.length, 4);
+    return Buffer.concat([header, data]);
+  };
+  const chapter = (name, milliseconds) => {
+    const timing = Buffer.alloc(16, 0xff);
+    timing.writeUInt32BE(milliseconds, 0);
+    timing.writeUInt32BE(milliseconds + 30_000, 4);
+    return frame(
+      "CHAP",
+      Buffer.concat([
+        Buffer.from(`${name}\0`),
+        timing,
+        frame("TIT2", Buffer.from(`\0${name}`)),
+      ]),
+    );
+  };
+  const body = Buffer.concat([
+    chapter("Second chapter", 30_000),
+    chapter("First chapter", 0),
+  ]);
+  const header = Buffer.from([
+    0x49,
+    0x44,
+    0x33,
+    3,
+    0,
+    0,
+    (body.length >> 21) & 0x7f,
+    (body.length >> 14) & 0x7f,
+    (body.length >> 7) & 0x7f,
+    body.length & 0x7f,
+  ]);
+
+  assert.deepEqual(
+    await readAudioChapters(new Blob([header, body], { type: "audio/mpeg" })),
+    [
+      { title: "First chapter", start: 0 },
+      { title: "Second chapter", start: 30 },
+    ],
+  );
 });
