@@ -235,9 +235,6 @@ export default function AudiobookPlayer({
 						{book.title}
 						{book.author ? ` - ${book.author}` : ""}
 					</h1>
-					{chapter && (
-						<p className="truncate text-sm text-muted-foreground">{chapter}</p>
-					)}
 				</div>
 			</motion.header>
 			{!loaded && !error && (
@@ -277,11 +274,11 @@ export default function AudiobookPlayer({
 					<h2 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
 						{book.title}
 					</h2>
-					{chapter && (
-						<p className="mt-8 tabular-nums text-muted-foreground">
-							{chapter} ({timeLabel(chapterPosition)} / {timeLabel(chapterDuration)})
-						</p>
-					)}
+					<p className="mt-5 tabular-nums text-muted-foreground">
+						{chapter
+							? `${chapter} (${timeLabel(chapterPosition)} / ${timeLabel(chapterDuration)})`
+							: book.author}
+					</p>
 				</motion.div>
 				<motion.div
 					initial={{
