@@ -57,6 +57,7 @@ export default function AudiobookPlayer({
 	const [playing, setPlaying] = useState(false);
 	const [loaded, setLoaded] = useState(false);
 	const [rate, setRate] = useState(1);
+	const [sleepMinutes, setSleepMinutes] = useState(30);
 	const [sleepUntil, setSleepUntil] = useState<number | null>(null);
 	const [timerOpen, setTimerOpen] = useState(false);
 	const [error, setError] = useState("");
@@ -486,33 +487,63 @@ export default function AudiobookPlayer({
 							<HugeiconsIcon icon={Moon02Icon} className="size-5" />
 							<span className="text-xs">{sleepUntil ? "Timer on" : "Night timer"}</span>
 						</Button>
-						<Popover placement="top" className="w-48 gap-2">
-							<p className="text-sm font-medium">Pause after</p>
-							{[15, 30, 45, 60].map((minutes) => (
-								<Button
-									key={minutes}
-									variant="ghost"
-									className="justify-start"
-									onPress={() => {
-										setSleepUntil(Date.now() + minutes * 60_000);
-										setTimerOpen(false);
-									}}
-								>
-									{minutes} minutes
-								</Button>
-							))}
+						<Popover placement="top" className="w-80 gap-4 px-5">
+							<div>
+								<p className="font-medium">Night timer</p>
+								<p className="mt-1 text-xs text-muted-foreground">
+									Playback pauses automatically when the timer ends.
+								</p>
+							</div>
+							<div className="flex items-center justify-between text-sm">
+								<span>Pause in</span>
+								<span className="font-medium tabular-nums">{sleepMinutes} min</span>
+							</div>
+							<Slider
+								minValue={5}
+								maxValue={120}
+								step={5}
+								value={[sleepMinutes]}
+								aria-label="Minutes until playback pauses"
+								onChange={(values) =>
+									setSleepMinutes(Array.isArray(values) ? values[0] : values)
+								}
+							/>
+							<div className="flex justify-between text-xs tabular-nums text-muted-foreground">
+								<span>5 min</span>
+								<span>2 hr</span>
+							</div>
 							{sleepUntil && (
+								<p className="text-xs text-muted-foreground">
+									Active timer pauses at{" "}
+									{new Date(sleepUntil).toLocaleTimeString([], {
+										hour: "numeric",
+										minute: "2-digit",
+									})}
+									.
+								</p>
+							)}
+							<div className="flex gap-2">
 								<Button
-									variant="ghost"
-									className="justify-start text-destructive"
+									className="flex-1"
 									onPress={() => {
-										setSleepUntil(null);
+										setSleepUntil(Date.now() + sleepMinutes * 60_000);
 										setTimerOpen(false);
 									}}
 								>
-									Cancel timer
+									{sleepUntil ? "Restart timer" : "Start timer"}
 								</Button>
-							)}
+								{sleepUntil && (
+									<Button
+										variant="ghost"
+										onPress={() => {
+											setSleepUntil(null);
+											setTimerOpen(false);
+										}}
+									>
+										Cancel
+									</Button>
+								)}
+							</div>
 						</Popover>
 					</PopoverTrigger>
 					<Button
