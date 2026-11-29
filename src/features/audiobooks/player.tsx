@@ -265,7 +265,11 @@ export default function AudiobookPlayer({
 					<h2 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">
 						{book.title}
 					</h2>
-					{chapter && <p className="mt-8 text-muted-foreground">{chapter}</p>}
+					{chapter && (
+						<p className="mt-8 text-muted-foreground">
+							{chapter} ({timeLabel(chapterPosition)} / {timeLabel(chapterDuration)})
+						</p>
+					)}
 				</motion.div>
 				<motion.div
 					initial={{
@@ -282,14 +286,12 @@ export default function AudiobookPlayer({
 				>
 					<div>
 						<Slider
-							minValue={timeline.start}
-							maxValue={timeline.end || 1}
+							minValue={0}
+							maxValue={duration || 1}
 							step={1}
-							value={[timeline.start + chapterPosition]}
+							value={[position]}
 							isDisabled={!duration}
-							aria-label={
-								chapters.length ? "Chapter position" : "Playback position"
-							}
+							aria-label="Playback position"
 							onChange={(values) =>
 								seek(Array.isArray(values) ? values[0] : values)
 							}
@@ -298,9 +300,9 @@ export default function AudiobookPlayer({
 							className="mt-2 flex justify-between text-xs tabular-nums text-muted-foreground"
 							aria-live="polite"
 						>
-							<span>{timeLabel(chapterPosition)}</span>
-							<span>{timeLabel(chapterDuration - chapterPosition)} left</span>
-							<span>{timeLabel(chapterDuration)}</span>
+							<span>{timeLabel(position)}</span>
+							<span>{timeLabel(Math.max(0, duration - position))} left</span>
+							<span>{timeLabel(duration)}</span>
 						</div>
 					</div>
 					<div className="flex items-center justify-center gap-5 py-4 pt-12">
