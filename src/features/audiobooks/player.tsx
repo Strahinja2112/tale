@@ -2,7 +2,14 @@
 
 import { BookLoader } from "@/components/book-loader";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
+import {
+	SheetContent,
+	SheetDescription,
+	SheetHeader,
+	SheetTitle,
+} from "@/components/ui/sheet";
 import { Slider } from "@/components/ui/slider";
 import BookCover from "@/features/library/components/book-cover";
 import { audioChapterTimeline, readAudioChapters } from "@/lib/audio-metadata";
@@ -19,6 +26,7 @@ import {
 	PauseIcon,
 	PlayIcon,
 	Moon02Icon,
+	Search01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
@@ -60,6 +68,8 @@ export default function AudiobookPlayer({
 	const [sleepMinutes, setSleepMinutes] = useState(30);
 	const [sleepUntil, setSleepUntil] = useState<number | null>(null);
 	const [timerOpen, setTimerOpen] = useState(false);
+	const [chaptersOpen, setChaptersOpen] = useState(false);
+	const [chapterQuery, setChapterQuery] = useState("");
 	const [error, setError] = useState("");
 	const [coverGlow, setCoverGlow] = useState("");
 	const reducedMotion = useReducedMotion();
@@ -70,6 +80,15 @@ export default function AudiobookPlayer({
 		0,
 		Math.min(position - timeline.start, chapterDuration),
 	);
+	const visibleChapters = chapters
+		.map((item, index) => ({
+			item,
+			index,
+			label: item.title || `Chapter ${index + 1}`,
+		}))
+		.filter(({ label }) =>
+			label.toLowerCase().includes(chapterQuery.trim().toLowerCase()),
+		);
 
 	const save = useCallback(
 		(seconds: number) => {
@@ -548,12 +567,65 @@ export default function AudiobookPlayer({
 						size="sm"
 						className="h-14 flex-col gap-1 px-1"
 						aria-label="Chapters"
+						isDisabled={!duration || chapters.length === 0}
+						onPress={() => setChaptersOpen(true)}
 					>
 						<HugeiconsIcon icon={BookOpen01Icon} className="size-5" />
 						<span className="text-xs">Chapters</span>
 					</Button>
 				</motion.div>
 			</motion.footer>
+			<SheetContent
+				isOpen={chaptersOpen}
+				onOpenChange={setChaptersOpen}
+				className="w-full max-w-lg! bg-card/80 backdrop-blur-xs rounded-l-xl border-border/50"
+			>
+				<SheetHeader className="shrink-0 border-b px-4 py-4 pr-12">
+					<SheetTitle className="font-serif text-xl">Chapters</SheetTitle>
+					<SheetDescription>{book.title}</SheetDescription>
+					<div className="relative mt-3 -mr-8">
+						<HugeiconsIcon
+							icon={Search01Icon}
+							aria-hidden="true"
+							className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+						/>
+						<Input
+							type="search"
+							aria-label="Search chapters"
+							placeholder="Search chapters"
+							value={chapterQuery}
+							onChange={(event) => setChapterQuery(event.target.value)}
+							className="h-9 pl-9"
+						/>
+					</div>
+				</SheetHeader>
+				<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-1">
+					{visibleChapters.map(({ item, index, label }) => (
+						<button
+							key={`${item.start}-${index}`}
+							type="button"
+							onClick={() => {
+								setChaptersOpen(false);
+								seek(item.start);
+							}}
+							className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+						>
+							<span className="w-7 shrink-0 text-xs tabular-nums text-muted-foreground">
+								{String(index + 1).padStart(2, "0")}
+							</span>
+							<span className="min-w-0 flex-1 text-sm font-medium">{label}</span>
+							<span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+								{timeLabel(item.start)}
+							</span>
+						</button>
+					))}
+					{visibleChapters.length === 0 && (
+						<p className="px-3 py-6 text-sm text-muted-foreground">
+							No chapters found.
+						</p>
+					)}
+				</div>
+			</SheetContent>
 		</section>
 	);
 }
