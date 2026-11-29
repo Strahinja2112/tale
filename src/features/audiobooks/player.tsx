@@ -266,7 +266,7 @@ export default function AudiobookPlayer({
 						{book.title}
 					</h2>
 					{chapter && (
-						<p className="mt-8 text-muted-foreground">
+						<p className="mt-8 tabular-nums text-muted-foreground">
 							{chapter} ({timeLabel(chapterPosition)} / {timeLabel(chapterDuration)})
 						</p>
 					)}
@@ -301,7 +301,7 @@ export default function AudiobookPlayer({
 							aria-live="polite"
 						>
 							<span>{timeLabel(position)}</span>
-							<span>{timeLabel(Math.max(0, duration - position))} left</span>
+							<span>{timeLabel(Math.max(0, duration - position) / rate)} left</span>
 							<span>{timeLabel(duration)}</span>
 						</div>
 					</div>
