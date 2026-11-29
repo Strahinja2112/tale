@@ -18,7 +18,7 @@ import {
 	GoForward15SecIcon,
 	PauseIcon,
 	PlayIcon,
-	RepeatIcon,
+	Moon02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
@@ -57,6 +57,8 @@ export default function AudiobookPlayer({
 	const [playing, setPlaying] = useState(false);
 	const [loaded, setLoaded] = useState(false);
 	const [rate, setRate] = useState(1);
+	const [sleepUntil, setSleepUntil] = useState<number | null>(null);
+	const [timerOpen, setTimerOpen] = useState(false);
 	const [error, setError] = useState("");
 	const [coverGlow, setCoverGlow] = useState("");
 	const reducedMotion = useReducedMotion();
@@ -77,6 +79,15 @@ export default function AudiobookPlayer({
 		},
 		[book.id],
 	);
+
+	useEffect(() => {
+		if (sleepUntil === null) return;
+		const timer = window.setTimeout(() => {
+			audio.current?.pause();
+			setSleepUntil(null);
+		}, Math.max(0, sleepUntil - Date.now()));
+		return () => window.clearTimeout(timer);
+	}, [sleepUntil]);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -465,15 +476,45 @@ export default function AudiobookPlayer({
 							/>
 						</Popover>
 					</PopoverTrigger>
-					<Button
-						variant="ghost"
-						size="sm"
-						className="h-14 flex-col gap-1 px-1"
-						aria-label="Repeat"
-					>
-						<HugeiconsIcon icon={RepeatIcon} className="size-5" />
-						<span className="text-xs">Repeat</span>
-					</Button>
+					<PopoverTrigger isOpen={timerOpen} onOpenChange={setTimerOpen}>
+						<Button
+							variant="ghost"
+							size="sm"
+							className="h-14 flex-col gap-1 px-1"
+							aria-label={sleepUntil ? "Night timer active" : "Night timer"}
+						>
+							<HugeiconsIcon icon={Moon02Icon} className="size-5" />
+							<span className="text-xs">{sleepUntil ? "Timer on" : "Night timer"}</span>
+						</Button>
+						<Popover placement="top" className="w-48 gap-2">
+							<p className="text-sm font-medium">Pause after</p>
+							{[15, 30, 45, 60].map((minutes) => (
+								<Button
+									key={minutes}
+									variant="ghost"
+									className="justify-start"
+									onPress={() => {
+										setSleepUntil(Date.now() + minutes * 60_000);
+										setTimerOpen(false);
+									}}
+								>
+									{minutes} minutes
+								</Button>
+							))}
+							{sleepUntil && (
+								<Button
+									variant="ghost"
+									className="justify-start text-destructive"
+									onPress={() => {
+										setSleepUntil(null);
+										setTimerOpen(false);
+									}}
+								>
+									Cancel timer
+								</Button>
+							)}
+						</Popover>
+					</PopoverTrigger>
 					<Button
 						variant="ghost"
 						size="sm"
