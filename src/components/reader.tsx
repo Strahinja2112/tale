@@ -285,6 +285,36 @@ export default function Reader({ book: stored, onClose }: Props) {
     }
   }
 
+  async function nextPage() {
+    const rendered = rendition.current!;
+    const manager = (
+      rendered as Rendition & {
+        manager: {
+          container: HTMLElement;
+          layout: { delta: number };
+          scrollBy: (x: number, y: number, silent: boolean) => void;
+          settings: { axis: string; direction: string };
+        };
+      }
+    ).manager;
+    const { container } = manager;
+    const remaining =
+      container.scrollWidth - container.scrollLeft - container.offsetWidth;
+
+    // epub.js skips a short final page when less than one full page width remains.
+    if (
+      manager.settings.axis === "horizontal" &&
+      manager.settings.direction !== "rtl" &&
+      remaining > 0 &&
+      remaining < manager.layout.delta
+    ) {
+      manager.scrollBy(manager.layout.delta, 0, true);
+      await rendered.reportLocation();
+    } else {
+      await rendered.next();
+    }
+  }
+
   return (
     <section
       aria-label={`Reading ${stored.title}`}
@@ -371,7 +401,7 @@ export default function Reader({ book: stored, onClose }: Props) {
             type="button"
             aria-label="Next page"
             disabled={!ready}
-            onClick={() => void navigate(() => rendition.current!.next())}
+            onClick={() => void navigate(nextPage)}
             className="cursor-e-resize disabled:cursor-default"
           />
         </div>
