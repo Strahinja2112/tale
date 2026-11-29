@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import type { ReactNode } from "react";
 import {
   SliderFill,
   Slider as SliderPrimitive,
@@ -15,10 +16,12 @@ type SliderProps<T extends SliderValue = SliderValue> = Omit<
   "className"
 > & {
   className?: string;
+  valueTooltip?: (value: number) => ReactNode;
 };
 
 function Slider<T extends SliderValue = SliderValue>({
   className,
+  valueTooltip,
   ...props
 }: SliderProps<T>) {
   return (
@@ -47,8 +50,20 @@ function Slider<T extends SliderValue = SliderValue>({
                 data-slot="slider-thumb"
                 key={index}
                 index={index}
-                className="block size-4 shrink-0 rounded-4xl border border-primary bg-white shadow-sm ring-ring/50 transition-colors select-none group-data-horizontal:top-[50%] group-data-vertical:left-[50%] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
-              />
+                className={cn(
+                  "block size-4 shrink-0 rounded-4xl border border-primary bg-white shadow-sm ring-ring/50 transition-colors select-none group-data-horizontal:top-[50%] group-data-vertical:left-[50%] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50",
+                  valueTooltip && "group/thumb relative",
+                )}
+              >
+                {valueTooltip && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-foreground px-2 py-1 text-[11px] leading-none font-medium text-background tabular-nums opacity-0 shadow-md transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/thumb:opacity-100 group-focus-visible/thumb:opacity-100 group-data-[dragging]/thumb:opacity-100 motion-reduce:transition-none"
+                  >
+                    {valueTooltip(state.values[index])}
+                  </span>
+                )}
+              </SliderThumb>
             ))}
           </>
         );

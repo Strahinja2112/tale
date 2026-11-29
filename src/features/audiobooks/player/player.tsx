@@ -498,18 +498,13 @@ export default function AudiobookPlayer({
 						>
 							{sleepUntil === null ? (
 								<>
-									<div className="flex">
-										<p className="text-2xl font-medium tabular-nums">
-											<span className="text-muted-foreground">Set for:</span>{" "}
-											{sleepMinutes}min
-										</p>
-									</div>
 									<Slider
 										minValue={5}
 										maxValue={120}
 										step={5}
 										value={[sleepMinutes]}
 										aria-label="Minutes until playback pauses"
+										valueTooltip={minToH}
 										onChange={(values) =>
 											setSleepMinutes(
 												Array.isArray(values) ? values[0] : values,
