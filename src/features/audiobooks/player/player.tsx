@@ -393,11 +393,6 @@ export default function AudiobookPlayer({
 					dragControls.start(event);
 				}}
 			/>
-			{!loaded && !error && (
-				<div className="pointer-events-none absolute inset-0 grid place-items-center">
-					<BookLoader label="Opening audiobook…" />
-				</div>
-			)}
 			<main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-6 py-5 sm:gap-6 sm:py-8">
 				<motion.div
 					initial={{
