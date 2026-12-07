@@ -37,13 +37,13 @@ import PlayerHeader from "./header";
 import MiniPlayer from "./mini-player";
 import type { StopPlayback } from "./playback-provider";
 
-function timeLabel(seconds: number) {
+function timeLabel(seconds: number, showHours = false) {
 	if (!Number.isFinite(seconds)) return "0:00";
 	const whole = Math.floor(seconds);
 	const hours = Math.floor(whole / 3600);
 	const minutes = Math.floor((whole % 3600) / 60);
 	const rest = String(whole % 60).padStart(2, "0");
-	return hours
+	return hours || showHours
 		? `${hours}:${String(minutes).padStart(2, "0")}:${rest}`
 		: `${minutes}:${rest}`;
 }
@@ -783,10 +783,13 @@ export default function AudiobookPlayer({
 			{showMiniPlayer && (
 				<MiniPlayer
 					book={book}
+					chapter={chapter}
+					elapsed={timeLabel(position, true)}
 					playing={playing}
 					position={position}
 					duration={duration}
 					onToggle={() => void toggle()}
+					onSkip={(seconds) => seek(position + seconds)}
 				/>
 			)}
 		</>
