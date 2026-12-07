@@ -322,7 +322,7 @@ export default function AudiobookLibrary() {
 							Import an MP3 or M4B to start listening.
 						</p>
 						<div className="mt-6 flex justify-center">
-							<AddBookButton />
+							<AddBookButton shelf="listen" />
 						</div>
 					</section>
 				</Reveal>

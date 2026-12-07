@@ -18,6 +18,7 @@ import { toast } from "sonner";
 
 export default function AppLayout({ children }: PropsWithChildren) {
 	const pathname = usePathname();
+	const shelf = pathname === "/read" ? "read" : "listen";
 	const { activeBook } = useAudiobookPlayback();
 	const [defaultFolder, updateDefaultFolder] =
 		useState<FileSystemDirectoryHandle | null>(null);
@@ -76,7 +77,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
 					</nav>
 					<div className="flex items-center gap-2">
 						<div className="hidden sm:block">
-							<AddBookButton />
+							<AddBookButton shelf={shelf} />
 						</div>
 						<SettingsDrawer />
 					</div>
@@ -126,7 +127,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
             />
             Stats
           </button> */}
-					<AddBookButton mobile />
+					<AddBookButton shelf={shelf} mobile />
 				</div>
 			</nav>
 		</AppShellContext.Provider>

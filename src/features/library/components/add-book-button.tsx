@@ -21,9 +21,12 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-const accepted = {
+const ebookTypes = {
 	"application/epub+zip": [".epub"],
 	"application/pdf": [".pdf"],
+};
+
+const audiobookTypes = {
 	"audio/mpeg": [".mp3"],
 	"audio/mp4": [".m4b"],
 };
@@ -31,13 +34,16 @@ const accepted = {
 type FilePickerWindow = Window & {
 	showOpenFilePicker?: (options: {
 		startIn: FileSystemDirectoryHandle;
+		excludeAcceptAllOption: boolean;
 		types: { accept: Record<string, string[]> }[];
 	}) => Promise<FileSystemFileHandle[]>;
 };
 
 export default function AddBookButton({
+	shelf,
 	mobile = false,
 }: {
+	shelf: "listen" | "read";
 	mobile?: boolean;
 }) {
 	const { defaultFolder } = useAppShell();
@@ -45,6 +51,9 @@ export default function AddBookButton({
 	const input = useRef<HTMLInputElement>(null);
 	const folderInput = useRef<HTMLInputElement>(null);
 	const [busy, setBusy] = useState(false);
+	const isListenShelf = shelf === "listen";
+	const accepted = isListenShelf ? audiobookTypes : ebookTypes;
+	const extensions = Object.values(accepted).flat();
 
 	function finishImport(
 		message: string,
@@ -88,10 +97,14 @@ export default function AddBookButton({
 			const format = file.name
 				.toLowerCase()
 				.match(/\.(epub|pdf|mp3|m4b)$/)?.[1];
-			if (!format || !file.size)
-				throw new Error("Choose a nonempty EPUB, PDF, MP3, or M4B file.");
+			if (!format || !file.size || !extensions.includes(`.${format}`)) {
+				throw new Error(
+					isListenShelf
+						? "Choose a nonempty MP3 or M4B file."
+						: "Choose a nonempty EPUB or PDF file.",
+				);
+			}
 
-			let route: string;
 			if (format === "epub") {
 				toast.loading("Checking EPUB file…", { id: toastId });
 				const signature = new Uint8Array(await file.slice(0, 4).arrayBuffer());
@@ -111,7 +124,6 @@ export default function AddBookButton({
 					metadata.author,
 					metadata.cover,
 				);
-				route = "/read";
 			} else if (format === "pdf") {
 				toast.loading("Checking PDF file…", { id: toastId });
 				const signature = new TextDecoder().decode(
@@ -127,15 +139,17 @@ export default function AddBookButton({
 					null,
 					"pdf",
 				);
-				route = "/read";
 			} else {
 				toast.loading("Reading audiobook details and cover…", { id: toastId });
 				const metadata = await readAudioMetadata(file).catch(() => undefined);
 				toast.loading("Saving audiobook to your library…", { id: toastId });
 				await addAudiobook(file, metadata);
-				route = "/";
 			}
-			finishImport(`Added ${file.name}.`, toastId, route);
+			finishImport(
+				`Added ${file.name}.`,
+				toastId,
+				isListenShelf ? "/" : "/read",
+			);
 		} catch (error) {
 			toast.error(
 				error instanceof Error ? error.message : "Could not import this file.",
@@ -154,6 +168,7 @@ export default function AddBookButton({
 			void picker
 				.call(window, {
 					startIn: defaultFolder,
+					excludeAcceptAllOption: true,
 					types: [{ accept: accepted }],
 				})
 				.then(async ([handle]) => {
@@ -169,87 +184,96 @@ export default function AddBookButton({
 		input.current?.click();
 	}
 
+	const addButton = (
+		<Button
+			variant={mobile ? "ghost" : "default"}
+			size={mobile ? "sm" : "default"}
+			className={
+				mobile
+					? "min-h-14 flex-col gap-1 rounded-xl px-4 text-muted-foreground"
+					: undefined
+			}
+			isDisabled={busy}
+			aria-label={isListenShelf ? "Add audiobook" : "Add ebook"}
+			onPress={isListenShelf ? undefined : openPicker}
+		>
+			{mobile && (
+				<HugeiconsIcon icon={Add01Icon} strokeWidth={1.7} className="size-5" />
+			)}
+			{busy ? "Adding…" : "Add"}
+		</Button>
+	);
+
 	return (
 		<>
 			<input
 				ref={input}
 				type="file"
-				accept=".epub,.pdf,.mp3,.m4b,application/epub+zip,application/pdf,audio/mpeg,audio/mp4"
+				accept={[...extensions, ...Object.keys(accepted)].join(",")}
 				className="sr-only"
-				aria-label="Choose book or audiobook file"
+				aria-label={
+					isListenShelf ? "Choose audiobook file" : "Choose ebook file"
+				}
 				disabled={busy}
 				onChange={(event) => {
 					const file = event.target.files?.[0];
 					if (file) void importFile(file);
 				}}
 			/>
-			<input
-				ref={(element) => {
-					folderInput.current = element;
-					element?.setAttribute("webkitdirectory", "");
-				}}
-				type="file"
-				hidden
-				disabled={busy}
-				onChange={(event) => {
-					const files = Array.from(event.target.files ?? []);
-					if (files.length) void importFolder(files);
-				}}
-			/>
-			<DropdownMenuTrigger>
-				<Button
-					variant={mobile ? "ghost" : "default"}
-					size={mobile ? "sm" : "default"}
-					className={
-						mobile
-							? "min-h-14 flex-col gap-1 rounded-xl px-4 text-muted-foreground"
-							: undefined
-					}
-					isDisabled={busy}
-					aria-label="Add to library"
-				>
-					{mobile && (
-						<HugeiconsIcon
-							icon={Add01Icon}
-							strokeWidth={1.7}
-							className="size-5"
-						/>
-					)}
-					{busy ? "Adding…" : "Add"}
-				</Button>
-				<DropdownMenu
-					aria-label="Add to library"
-					placement={"bottom"}
-					className={
-						"[&_[role=menu]]:grid [&_[role=menu]]:grid-cols-2 bg-background/80! backdrop-blur-xs"
-					}
-				>
-					<DropdownMenuItem
-						className={"min-h-14 flex-col justify-center gap-2"}
-						textValue="Book or audiobook file"
-						onAction={openPicker}
-					>
-						<HugeiconsIcon
-							icon={FileAddIcon}
-							strokeWidth={1.7}
-							className="size-5"
-						/>
-						File
-					</DropdownMenuItem>
-					<DropdownMenuItem
-						className={"min-h-14 flex-col justify-center gap-2"}
-						textValue="Audiobook folder"
-						onAction={() => folderInput.current?.click()}
-					>
-						<HugeiconsIcon
-							icon={FolderAddIcon}
-							strokeWidth={1.7}
-							className="size-5"
-						/>
-						Folder
-					</DropdownMenuItem>
-				</DropdownMenu>
-			</DropdownMenuTrigger>
+			{isListenShelf ? (
+				<>
+					<input
+						ref={(element) => {
+							folderInput.current = element;
+							element?.setAttribute("webkitdirectory", "");
+						}}
+						type="file"
+						hidden
+						disabled={busy}
+						onChange={(event) => {
+							const files = Array.from(event.target.files ?? []);
+							if (files.length) void importFolder(files);
+						}}
+					/>
+					<DropdownMenuTrigger>
+						{addButton}
+						<DropdownMenu
+							aria-label="Add to library"
+							placement={"bottom"}
+							className={
+								"[&_[role=menu]]:grid [&_[role=menu]]:grid-cols-2 bg-background/80! backdrop-blur-xs"
+							}
+						>
+							<DropdownMenuItem
+								className={"min-h-14 flex-col justify-center gap-2"}
+								textValue="Audiobook file"
+								onAction={openPicker}
+							>
+								<HugeiconsIcon
+									icon={FileAddIcon}
+									strokeWidth={1.7}
+									className="size-5"
+								/>
+								File
+							</DropdownMenuItem>
+							<DropdownMenuItem
+								className={"min-h-14 flex-col justify-center gap-2"}
+								textValue="Audiobook folder"
+								onAction={() => folderInput.current?.click()}
+							>
+								<HugeiconsIcon
+									icon={FolderAddIcon}
+									strokeWidth={1.7}
+									className="size-5"
+								/>
+								Folder
+							</DropdownMenuItem>
+						</DropdownMenu>
+					</DropdownMenuTrigger>
+				</>
+			) : (
+				addButton
+			)}
 		</>
 	);
 }

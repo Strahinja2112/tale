@@ -207,10 +207,10 @@ export default function Home() {
 					<section className="mt-8 rounded-xl border border-dashed border-border px-6 py-16 text-center">
 						<h2 className="font-serif text-2xl">Your shelf is ready.</h2>
 						<p className="mt-3 text-muted-foreground">
-							Add an EPUB to start your collection.
+							Add an EPUB or PDF to start your collection.
 						</p>
 						<div className="mt-6 flex justify-center">
-							<AddBookButton />
+							<AddBookButton shelf="read" />
 						</div>
 					</section>
 				</Reveal>
