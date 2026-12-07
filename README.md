@@ -1,24 +1,55 @@
 # Tale
 
-A personal EPUB/PDF reader and audiobook player built with Next.js. Import your EPUBs, PDFs, or single-file MP3/M4B audiobooks. Files stay in browser storage on each device.
+Tale is a browser app for reading your own ebooks and listening to audiobooks. Import a file from your device and pick up where you left off in the same browser. Tale needs no account and keeps your library in browser storage.
 
-## Development
+## Get started
+
+1. Open Tale and select **Add book**.
+2. Choose one file from your device. Tale opens the shelf for that format after importing.
+3. Select the book on the shelf to start reading or listening.
+
+| File format                  | Shelf      | What to expect                                                                                       |
+| ---------------------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
+| EPUB (`.epub`)               | **Read**   | Tale’s ebook reader saves your reading position.                                                     |
+| PDF (`.pdf`)                 | **Read**   | Your browser’s built-in PDF viewer handles the document. Tale saves reading position for EPUBs only. |
+| MP3 (`.mp3`) or M4B (`.m4b`) | **Listen** | Choose a single audio file per audiobook. Tale saves your playback position.                         |
+
+## Read an ebook
+
+In an EPUB, click or tap the left or right side of the page to turn it. Use the center of the page to show or hide the reading controls.
+
+- Use the progress slider to jump to a different part of the book.
+- Open **Chapters** to find and jump to a chapter when the book includes a table of contents.
+- Use the reader controls to change the text size or switch between light and dark pages.
+- Return to **Continue reading** on the **Read** shelf to resume.
+
+## Listen to an audiobook
+
+Open a title on the **Listen** shelf and press **Play**. Use the playback slider to seek or the skip buttons to move back or forward by 15 seconds. You can change playback speed or set the **Night timer** to pause after a set number of minutes.
+
+If the audio file contains chapter markers, open **Chapters** to find and play a chapter. Return to **Continue listening** to resume from your saved position.
+
+## Manage your library
+
+- Use the search field on either shelf to find a title or author.
+- Press and hold a book tile to open its options. You can add or change its cover image, remove saved progress to start over, or remove the imported book and its progress.
+- Open **Settings** to choose the **Light**, **Dark**, **Olive**, or **Midnight** appearance.
+- If your browser supports folder selection, use **Settings → Default book folder** to choose where **Add book** opens. The regular file picker is available in other browsers.
+
+## Keep your books and progress
+
+Tale stores imported files and progress in the browser profile you use to open the app. Use the same browser profile and app address to find your library again. Other browsers and devices have their own libraries.
+
+Keep your original files somewhere you back up. Clearing site data can erase your imported books and progress. You can import the original files again if that happens.
+
+## Run Tale locally
+
+From a checkout of this repository, use Node.js 20.9 or later and pnpm. To serve the production version locally, run the following commands, then open <http://localhost:3000>.
 
 ```sh
-pnpm install
-pnpm dev
+pnpm install --frozen-lockfile
+pnpm build
+pnpm start
 ```
 
-Install the pre-commit hook once per clone with `pnpm hooks:install`.
-
-Open http://localhost:3000. Build with `pnpm build`. The reader is client-side; no account or server database is required.
-
-## Use
-
-Choose **Add book** to open one file picker for EPUB, PDF, MP3, or M4B. Tale opens EPUBs and PDFs in Read and audio files in Listen. EPUB reading position and audiobook playback position are saved locally. PDF viewing uses your browser's PDF viewer. Remove deletes a book and its progress from this device.
-
-Install the PWA from a supported browser after deploying over HTTPS. Open the app and a book while online before relying on offline use, so the reader assets can be cached.
-
-Keep your original EPUBs. Clearing browser data can erase books and progress. Books are not uploaded by Tale.
-
-See [PLAN.md](PLAN.md) for the remaining acceptance checks and later scope.
+For development, run `pnpm dev` and open the same address. To enable the repository’s pre-commit hook, run `pnpm hooks:install` once per clone.
