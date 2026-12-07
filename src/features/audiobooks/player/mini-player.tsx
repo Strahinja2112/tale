@@ -38,31 +38,28 @@ export default function MiniPlayer({
 	return (
 		<section
 			aria-label="Mini player"
-			className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm overflow-hidden rounded-sm border bg-background/80 backdrop-blur-xs text-card-foreground shadow-lg sm:bottom-4 sm:max-w-lg"
+			className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm overflow-hidden rounded-sm border bg-card/80 backdrop-blur-xs text-card-foreground shadow-lg sm:bottom-4 sm:max-w-lg"
 		>
-			<div className="flex min-h-13 items-center pr-1">
+			<div className="flex min-h-13 items-center">
 				<Link
 					href={`/listen/${book.id}`}
 					aria-label={`Expand player for ${book.title}`}
 					aria-description={chapter}
-					className="flex min-h-13 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+					className="flex min-h-13 min-w-0 flex-1 items-center gap-3 rounded-lg p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 				>
-					<div className="grid size-9 shrink-0 place-items-center rounded overflow-hidden bg-muted text-muted-foreground">
+					<div className="grid size-11 shrink-0 place-items-center rounded overflow-hidden bg-muted text-muted-foreground">
 						{book.cover ? (
-							<BookCover book={book} square />
+							<BookCover book={book} square className="rounded!" />
 						) : (
 							<HugeiconsIcon icon={BookHeadphonesIcon} className="size-5" />
 						)}
 					</div>
-					<div className="min-w-0">
+					<div className="min-w-0 flex flex-col">
 						<div className="truncate text-sm font-medium">
 							{book.title} - {chapter}
 						</div>
-						<div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-							<span className="shrink-0 tabular-nums">
-								{elapsed} / {timeLabel(duration)}
-							</span>
-							{/* {chapter && <span className="truncate">{chapter}</span>} */}
+						<div className="flex items-center gap-1.5 text-[10px] text-muted-foreground shrink-0 tabular-nums">
+							{elapsed} / {timeLabel(duration)}
 						</div>
 					</div>
 				</Link>

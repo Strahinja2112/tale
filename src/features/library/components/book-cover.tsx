@@ -21,17 +21,20 @@ export default function BookCover({
 	book,
 	compact = false,
 	square = false,
+	className,
 }: {
 	book: StoredBook;
 	compact?: boolean;
 	square?: boolean;
+	className?: string;
 }) {
 	return (
 		<div
 			className={cn(
-				"flex w-full items-center justify-center overflow-hidden rounded bg-muted text-center font-serif text-xl text-foreground",
+				"flex w-full items-center justify-center overflow-hidden rounded-lg bg-muted text-center font-serif text-xl text-foreground",
 				square ? "aspect-square" : compact ? "aspect-[3/4]" : "aspect-[2/3]",
 				!book.cover && "p-4",
+				className,
 			)}
 		>
 			{book.cover ? <CoverImage cover={book.cover} /> : book.title}
