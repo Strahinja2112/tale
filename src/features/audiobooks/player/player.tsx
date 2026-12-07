@@ -1,6 +1,5 @@
 "use client";
 
-import { BookLoader } from "@/components/book-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
@@ -26,6 +25,7 @@ import { motion, useDragControls, useReducedMotion } from "motion/react";
 import {
 	useCallback,
 	useEffect,
+	useEffectEvent,
 	useMemo,
 	useRef,
 	useState,
@@ -75,7 +75,6 @@ export default function AudiobookPlayer({
 		Awaited<ReturnType<typeof readAudioChapters>>
 	>([]);
 	const [playing, setPlaying] = useState(false);
-	const [loaded, setLoaded] = useState(false);
 	const [rate, setRate] = useState(1);
 	const [sleepMinutes, setSleepMinutes] = useState(30);
 	const [sleepUntil, setSleepUntil] = useState<number | null>(null);
@@ -316,6 +315,79 @@ export default function AudiobookPlayer({
 		}
 	}
 
+	const handleMediaAction = useEffectEvent(
+		({ action, seekTime }: MediaSessionActionDetails) => {
+			const element = audio.current;
+			if (!element) return;
+			const seconds = ready.current ? currentPosition(element) : position;
+
+			switch (action) {
+				case "play":
+					if (!ready.current) resumePlayback.current = true;
+					else if (element.paused) void toggle();
+					break;
+				case "pause":
+					resumePlayback.current = false;
+					element.pause();
+					break;
+				case "seekbackward":
+					seek(seconds - 15);
+					break;
+				case "seekforward":
+					seek(seconds + 15);
+					break;
+				case "seekto":
+					if (seekTime !== undefined && Number.isFinite(seekTime))
+						seek(seekTime);
+					break;
+			}
+		},
+	);
+
+	useEffect(() => {
+		const session = navigator.mediaSession;
+		if (!session) return;
+
+		const actions: MediaSessionAction[] = [
+			"play",
+			"pause",
+			"seekbackward",
+			"seekforward",
+			"seekto",
+		];
+		const registered = actions.filter((action) => {
+			try {
+				session.setActionHandler(action, (details) =>
+					handleMediaAction(details),
+				);
+				return true;
+			} catch {
+				// Action availability varies by browser and device.
+				return false;
+			}
+		});
+		return () => {
+			for (const action of registered) session.setActionHandler(action, null);
+			session.playbackState = "none";
+			session.setPositionState?.();
+		};
+	}, []);
+
+	useEffect(() => {
+		if (navigator.mediaSession) {
+			navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+		}
+	}, [playing]);
+
+	useEffect(() => {
+		if (!Number.isFinite(duration) || duration <= 0) return;
+		navigator.mediaSession?.setPositionState?.({
+			duration,
+			position: Math.max(0, Math.min(position, duration)),
+			playbackRate: rate,
+		});
+	}, [duration, position, rate]);
+
 	function restore(element: HTMLAudioElement) {
 		const length = Number.isFinite(element.duration) ? element.duration : 0;
 		if (!length || ready.current) return;
@@ -339,10 +411,7 @@ export default function AudiobookPlayer({
 		<audio
 			ref={audio}
 			preload="metadata"
-			onLoadedMetadata={(event) => {
-				restore(event.currentTarget);
-				setLoaded(true);
-			}}
+			onLoadedMetadata={(event) => restore(event.currentTarget)}
 			onDurationChange={(event) => restore(event.currentTarget)}
 			onTimeUpdate={(event) => {
 				if (!ready.current) return;
