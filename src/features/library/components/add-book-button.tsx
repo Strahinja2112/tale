@@ -11,7 +11,7 @@ import { readAudioMetadata, readAudiobookFolder } from "@/lib/audio-metadata";
 import { readEpubMetadata } from "@/lib/epub-metadata";
 import { addAudiobook } from "@/lib/storage/audiobooks";
 import { addBook } from "@/lib/storage/books";
-import { Add01Icon } from "@hugeicons/core-free-icons";
+import { FileAddIcon, FolderAddIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -23,6 +23,9 @@ const accepted = {
 	"audio/mpeg": [".mp3"],
 	"audio/mp4": [".m4b"],
 };
+
+const mobileButtonClass =
+	"min-h-14 min-w-12 flex-col gap-1 rounded-xl px-2 text-muted-foreground";
 
 type FilePickerWindow = Window & {
 	showOpenFilePicker?: (options: {
@@ -192,39 +195,54 @@ export default function AddBookButton({
 					if (files.length) void importFolder(files);
 				}}
 			/>
-			<DropdownMenuTrigger>
-				<Button
-					variant={mobile ? "ghost" : "default"}
-					size={mobile ? "sm" : "default"}
-					className={
-						mobile
-							? "min-h-14 flex-col gap-1 rounded-xl px-4 text-muted-foreground"
-							: undefined
-					}
-					isDisabled={busy}
-					aria-label="Add to library"
-				>
-					{mobile && (
+			{mobile ? (
+				<div className="flex gap-1">
+					<Button
+						variant="ghost"
+						size="sm"
+						className={mobileButtonClass}
+						isDisabled={busy}
+						aria-label="Add file"
+						onPress={openPicker}
+					>
 						<HugeiconsIcon
-							icon={Add01Icon}
+							icon={FileAddIcon}
 							strokeWidth={1.7}
 							className="size-5"
 						/>
-					)}
-					<span>{busy ? "Adding…" : "Add"}</span>
-				</Button>
-				<DropdownMenu
-					aria-label="Add to library"
-					placement={mobile ? "top end" : "bottom end"}
-				>
-					<DropdownMenuItem onAction={openPicker}>
-						Book or audiobook file
-					</DropdownMenuItem>
-					<DropdownMenuItem onAction={() => folderInput.current?.click()}>
-						Audiobook folder
-					</DropdownMenuItem>
-				</DropdownMenu>
-			</DropdownMenuTrigger>
+						File
+					</Button>
+					<Button
+						variant="ghost"
+						size="sm"
+						className={mobileButtonClass}
+						isDisabled={busy}
+						aria-label="Add audiobook folder"
+						onPress={() => folderInput.current?.click()}
+					>
+						<HugeiconsIcon
+							icon={FolderAddIcon}
+							strokeWidth={1.7}
+							className="size-5"
+						/>
+						Folder
+					</Button>
+				</div>
+			) : (
+				<DropdownMenuTrigger>
+					<Button isDisabled={busy} aria-label="Add to library">
+						{busy ? "Adding…" : "Add"}
+					</Button>
+					<DropdownMenu aria-label="Add to library" placement="bottom end">
+						<DropdownMenuItem onAction={openPicker}>
+							Book or audiobook file
+						</DropdownMenuItem>
+						<DropdownMenuItem onAction={() => folderInput.current?.click()}>
+							Audiobook folder
+						</DropdownMenuItem>
+					</DropdownMenu>
+				</DropdownMenuTrigger>
+			)}
 		</>
 	);
 }

@@ -27,7 +27,7 @@ In an EPUB, click or tap the left or right side of the page to turn it. Use the 
 
 Open a title on the **Listen** shelf and press **Play**. Use the playback slider to seek or the skip buttons to move back or forward by 15 seconds. You can change playback speed or set the **Night timer** to pause after a set number of minutes.
 
-To import an audiobook split across files, choose **Add → Audiobook folder** and select the folder for that title. Tale uses the folder name as the title and orders tracks by path, so `Chapter 2.mp3` plays before `Chapter 10.mp3`. Playback advances through the tracks automatically.
+To import an audiobook split across files, choose **Add → Audiobook folder** on desktop or **Folder** on mobile, then select the folder for that title. Tale uses the folder name as the title and orders tracks by path, so `Chapter 2.mp3` plays before `Chapter 10.mp3`. Playback advances through the tracks automatically.
 
 Open **Chapters** to jump to a track in a folder import or to an embedded chapter in a single-file audiobook. Return to **Continue listening** to resume from your saved position.
 
