@@ -25,9 +25,17 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useDragControls, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	type RefObject,
+} from "react";
 import PlayerHeader from "./header";
 import MiniPlayer from "./mini-player";
+import type { StopPlayback } from "./playback-provider";
 
 function timeLabel(seconds: number) {
 	if (!Number.isFinite(seconds)) return "0:00";
@@ -42,11 +50,13 @@ function timeLabel(seconds: number) {
 
 export default function AudiobookPlayer({
 	book,
+	stopPlaybackRef,
 	expanded,
 	showMiniPlayer,
 	onClose,
 }: {
 	book: StoredAudiobook;
+	stopPlaybackRef: RefObject<StopPlayback | null>;
 	expanded: boolean;
 	showMiniPlayer: boolean;
 	onClose: () => void;
@@ -146,6 +156,21 @@ export default function AudiobookPlayer({
 		},
 		[book.file, tracks],
 	);
+
+	useEffect(() => {
+		stopPlaybackRef.current = (id) => {
+			if (id !== book.id) return;
+			const element = audio.current;
+			if (ready.current && element) void save(currentPosition(element));
+			ready.current = false;
+			resumePlayback.current = false;
+			element?.pause();
+			return saveQueue.current;
+		};
+		return () => {
+			stopPlaybackRef.current = null;
+		};
+	}, [book.id, currentPosition, save, stopPlaybackRef]);
 
 	useEffect(() => {
 		if (sleepUntil === null) return;

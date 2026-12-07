@@ -1,7 +1,7 @@
 "use client";
 
-import { BookLoader } from "@/components/book-loader";
 import { Input } from "@/components/ui/input";
+import { useAudiobookPlayback } from "@/features/audiobooks/player/playback-provider";
 import AudiobookTile from "@/features/audiobooks/tile";
 import AddBookButton from "@/features/library/components/add-book-button";
 import Reveal from "@/features/library/components/reveal";
@@ -33,6 +33,7 @@ const selectedHeadline =
 
 export default function AudiobookLibrary() {
 	const router = useRouter();
+	const { setActiveBook, stopActiveBook } = useAudiobookPlayback();
 	const reducedMotion = useReducedMotion();
 	const coverJobs = useRef(new Set<string>());
 	const manualCovers = useRef(new Set<string>());
@@ -44,7 +45,7 @@ export default function AudiobookLibrary() {
 	const [headline, setHeadline] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
 	const [debouncedQuery, setDebouncedQuery] = useState("");
-	const [openingBook, startOpeningBook] = useTransition();
+	const [, startOpeningBook] = useTransition();
 
 	async function refresh() {
 		const [storedBooks, savedProgress] = await Promise.all([
@@ -118,6 +119,7 @@ export default function AudiobookLibrary() {
 		)
 			return;
 		try {
+			await stopActiveBook(book.id);
 			await removeAudiobook(book.id);
 			await refresh();
 			toast.success("Audiobook removed.");
@@ -130,6 +132,7 @@ export default function AudiobookLibrary() {
 		if (!window.confirm(`Delete listening progress for “${book.title}”?`))
 			return;
 		try {
+			await stopActiveBook(book.id);
 			await deleteAudioProgress(book.id);
 			await refresh();
 			toast.success("Listening progress deleted.");
@@ -148,6 +151,9 @@ export default function AudiobookLibrary() {
 				throw new Error("Choose an image under 20 MB.");
 			manualCovers.current.add(id);
 			await saveAudiobookCover(id, file);
+			setActiveBook((book) =>
+				book?.id === id ? { ...book, cover: file } : book,
+			);
 			setBooks((current) =>
 				current.map((book) =>
 					book.id === id ? { ...book, cover: file } : book,
