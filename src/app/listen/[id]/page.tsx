@@ -39,7 +39,11 @@ function ListenPage() {
 
 	if (book?.id === id)
 		return (
-			<AudiobookPlayer book={book} onClose={() => router.push("/listen")} />
+			<AudiobookPlayer
+				key={book.id}
+				book={book}
+				onClose={() => router.push("/listen")}
+			/>
 		);
 	if (!error) return <LoadingScreen />;
 	return (

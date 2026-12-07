@@ -20,7 +20,6 @@ import {
 } from "@/lib/storage/audiobooks";
 import { cn, minToH } from "@/lib/utils";
 import {
-	ArrowLeft01Icon,
 	BookOpen01Icon,
 	GoBackward15SecIcon,
 	GoForward15SecIcon,
@@ -31,7 +30,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PlayerHeader from "./header";
 
 function timeLabel(seconds: number) {
@@ -55,6 +54,19 @@ export default function AudiobookPlayer({
 	const audio = useRef<HTMLAudioElement>(null);
 	const tickRate = useRef<number | null>(null);
 	const resumeAt = useRef(0);
+	const trackIndex = useRef(0);
+	const objectUrl = useRef<string | null>(null);
+	const resumePlayback = useRef(false);
+	const tracks = useMemo(() => {
+		let start = 0;
+		return book.tracks?.map((track) => {
+			const part = { ...track, start };
+			start += track.duration;
+			return part;
+		});
+	}, [book.tracks]);
+	const lastTrack = tracks?.at(-1);
+	const bookDuration = lastTrack ? lastTrack.start + lastTrack.duration : 0;
 	const durationRef = useRef(0);
 	const ready = useRef(false);
 	const lastSavedAt = useRef(0);
@@ -76,14 +88,20 @@ export default function AudiobookPlayer({
 	const [error, setError] = useState("");
 	const [coverGlow, setCoverGlow] = useState("");
 	const reducedMotion = useReducedMotion();
-	const timeline = audioChapterTimeline(chapters, position, duration);
+	const chapterList = tracks
+		? tracks.map(({ file, start }) => ({
+				title: file.name.replace(/\.(mp3|m4b)$/i, ""),
+				start,
+			}))
+		: chapters;
+	const timeline = audioChapterTimeline(chapterList, position, duration);
 	const chapter = timeline.title;
 	const chapterDuration = timeline.end - timeline.start;
 	const chapterPosition = Math.max(
 		0,
 		Math.min(position - timeline.start, chapterDuration),
 	);
-	const visibleChapters = chapters
+	const visibleChapters = chapterList
 		.map((item, index) => ({
 			item,
 			index,
@@ -103,11 +121,36 @@ export default function AudiobookPlayer({
 		[book.id],
 	);
 
+	const currentPosition = useCallback(
+		(element: HTMLAudioElement) =>
+			(tracks?.[trackIndex.current]?.start ?? 0) + element.currentTime,
+		[tracks],
+	);
+
+	const loadTrack = useCallback(
+		(index: number, seconds: number, autoplay: boolean) => {
+			const element = audio.current;
+			if (!element) return;
+			ready.current = false;
+			resumeAt.current = seconds;
+			resumePlayback.current = autoplay;
+			trackIndex.current = index;
+			const track = tracks?.[index];
+			const url = URL.createObjectURL(track?.file ?? book.file);
+			if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+			objectUrl.current = url;
+			element.src = url;
+			element.load();
+		},
+		[book.file, tracks],
+	);
+
 	useEffect(() => {
 		if (sleepUntil === null) return;
 		const tick = window.setInterval(() => setTimerNow(Date.now()), 1000);
 		const timer = window.setTimeout(
 			() => {
+				resumePlayback.current = false;
 				audio.current?.pause();
 				setSleepUntil(null);
 			},
@@ -120,6 +163,7 @@ export default function AudiobookPlayer({
 	}, [sleepUntil]);
 
 	useEffect(() => {
+		if (tracks) return;
 		let cancelled = false;
 		void readAudioChapters(book.file)
 			.then((found) => {
@@ -131,14 +175,13 @@ export default function AudiobookPlayer({
 		return () => {
 			cancelled = true;
 		};
-	}, [book.file]);
+	}, [book.file, tracks]);
 
 	useEffect(() => {
 		const element = audio.current;
 		if (!element) return;
 		ready.current = false;
 		let cancelled = false;
-		const url = URL.createObjectURL(book.file);
 		void getAudioProgress(book.id)
 			.catch(() => {
 				setError("Could not load saved position.");
@@ -146,26 +189,29 @@ export default function AudiobookPlayer({
 			})
 			.then((seconds) => {
 				if (cancelled || seconds === null) return;
-				resumeAt.current = seconds;
-				element.src = url;
-				element.load();
+				const index = Math.max(
+					0,
+					tracks?.findLastIndex(({ start }) => start <= seconds) ?? 0,
+				);
+				loadTrack(index, seconds - (tracks?.[index]?.start ?? 0), false);
 			});
 		return () => {
 			cancelled = true;
-			if (ready.current) save(element.currentTime);
+			if (ready.current) save(currentPosition(element));
 			ready.current = false;
 			element.pause();
 			element.removeAttribute("src");
 			element.load();
-			URL.revokeObjectURL(url);
+			if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+			objectUrl.current = null;
 		};
-	}, [book, save]);
+	}, [book.id, currentPosition, loadTrack, save, tracks]);
 
 	useEffect(() => {
 		const persist = () => {
 			if (document.visibilityState === "visible") return;
 			const element = audio.current;
-			if (ready.current && element) save(element.currentTime);
+			if (ready.current && element) save(currentPosition(element));
 		};
 		window.addEventListener("pagehide", persist);
 		document.addEventListener("visibilitychange", persist);
@@ -173,7 +219,7 @@ export default function AudiobookPlayer({
 			window.removeEventListener("pagehide", persist);
 			document.removeEventListener("visibilitychange", persist);
 		};
-	}, [save]);
+	}, [currentPosition, save]);
 
 	useEffect(() => {
 		if (!book.cover) return;
@@ -194,17 +240,37 @@ export default function AudiobookPlayer({
 		return () => URL.revokeObjectURL(url);
 	}, [book.cover]);
 
-	function seek(seconds: number) {
+	function seek(seconds: number, autoplay = false) {
 		const element = audio.current;
-		if (!element || !Number.isFinite(duration)) return;
-		element.currentTime = Math.max(0, Math.min(duration, seconds));
-		setPosition(element.currentTime);
-		save(element.currentTime);
+		if (!element || !duration) return;
+		const target = Math.max(0, Math.min(duration, seconds));
+		const index = Math.max(
+			0,
+			tracks?.findLastIndex(({ start }) => start <= target) ?? 0,
+		);
+		const offset = target - (tracks?.[index]?.start ?? 0);
+		if (index !== trackIndex.current || !ready.current) {
+			loadTrack(
+				index,
+				offset,
+				autoplay ||
+					resumePlayback.current ||
+					(!element.paused && !element.ended),
+			);
+		} else {
+			element.currentTime = offset;
+		}
+		setPosition(target);
+		save(target);
 	}
 
 	async function toggle() {
 		const element = audio.current;
 		if (!element) return;
+		if (!ready.current) {
+			resumePlayback.current = !resumePlayback.current;
+			return;
+		}
 		if (!element.paused) {
 			element.pause();
 			return;
@@ -221,18 +287,21 @@ export default function AudiobookPlayer({
 
 	function restore(element: HTMLAudioElement) {
 		const length = Number.isFinite(element.duration) ? element.duration : 0;
-		setDuration(length);
-		durationRef.current = length;
 		if (!length || ready.current) return;
-		element.currentTime = Math.min(resumeAt.current, Math.max(0, length - 1));
-		setPosition(element.currentTime);
+		const total = bookDuration || length;
+		setDuration(total);
+		durationRef.current = total;
+		element.currentTime = Math.min(
+			resumeAt.current,
+			tracks ? length : Math.max(0, length - 1),
+		);
+		setPosition(currentPosition(element));
 		ready.current = true;
-	}
-
-	if (!loaded && !error) {
-		<div className="absolute inset-0 z-30 grid place-items-center bg-card">
-			<BookLoader label="Opening audiobook…" />
-		</div>;
+		element.playbackRate = rate;
+		if (resumePlayback.current) {
+			resumePlayback.current = false;
+			void element.play().catch(() => setPlaying(false));
+		}
 	}
 
 	return (
@@ -246,6 +315,11 @@ export default function AudiobookPlayer({
 			}}
 		>
 			<PlayerHeader book={book} onClose={onClose} />
+			{!loaded && !error && (
+				<div className="pointer-events-none absolute inset-0 grid place-items-center">
+					<BookLoader label="Opening audiobook…" />
+				</div>
+			)}
 			<main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-6 py-5 sm:gap-6 sm:py-8">
 				<motion.div
 					initial={{
@@ -327,7 +401,7 @@ export default function AudiobookPlayer({
 							className="size-18 flex-col gap-1 px-1 text-muted-foreground"
 							aria-label="Back 15 seconds"
 							isDisabled={!duration}
-							onPress={() => seek((audio.current?.currentTime ?? 0) - 15)}
+							onPress={() => seek(position - 15)}
 						>
 							<HugeiconsIcon icon={GoBackward15SecIcon} className="size-9" />
 						</Button>
@@ -350,7 +424,7 @@ export default function AudiobookPlayer({
 							className="size-18 flex-col gap-1 px-1 text-muted-foreground"
 							aria-label="Forward 15 seconds"
 							isDisabled={!duration}
-							onPress={() => seek((audio.current?.currentTime ?? 0) + 15)}
+							onPress={() => seek(position + 15)}
 						>
 							<HugeiconsIcon icon={GoForward15SecIcon} className="size-9" />
 						</Button>
@@ -365,9 +439,10 @@ export default function AudiobookPlayer({
 					}}
 					onDurationChange={(event) => restore(event.currentTarget)}
 					onTimeUpdate={(event) => {
-						const seconds = event.currentTarget.currentTime;
+						if (!ready.current) return;
+						const seconds = currentPosition(event.currentTarget);
 						setPosition(seconds);
-						if (ready.current && Date.now() - lastSavedAt.current >= 5000) {
+						if (Date.now() - lastSavedAt.current >= 5000) {
 							lastSavedAt.current = Date.now();
 							save(seconds);
 						}
@@ -375,12 +450,13 @@ export default function AudiobookPlayer({
 					onPlay={() => setPlaying(true)}
 					onPause={(event) => {
 						setPlaying(false);
-						if (ready.current) save(event.currentTarget.currentTime);
+						if (ready.current) save(currentPosition(event.currentTarget));
 					}}
 					onEnded={() => {
-						if (audio.current) audio.current.currentTime = 0;
-						setPosition(0);
-						save(0);
+						if (!ready.current) return;
+						const next = tracks?.[trackIndex.current + 1];
+						if (next) seek(next.start, true);
+						else seek(0);
 					}}
 					onError={() =>
 						setError("This browser could not play this audio file.")
@@ -580,7 +656,7 @@ export default function AudiobookPlayer({
 						size="sm"
 						className="h-14 flex-col gap-1 px-1"
 						aria-label="Chapters"
-						isDisabled={!duration || chapters.length === 0}
+						isDisabled={!duration || chapterList.length === 0}
 						onPress={() => setChaptersOpen(true)}
 					>
 						<HugeiconsIcon icon={BookOpen01Icon} className="size-5" />
