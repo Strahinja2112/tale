@@ -237,6 +237,22 @@ export default function AudiobookPlayer({
 	}, [currentPosition, save]);
 
 	useEffect(() => {
+		if (!navigator.mediaSession || typeof MediaMetadata === "undefined") return;
+		const coverUrl = book.cover ? URL.createObjectURL(book.cover) : null;
+		navigator.mediaSession.metadata = new MediaMetadata({
+			title: book.title,
+			artist: book.author,
+			artwork: coverUrl
+				? [{ src: coverUrl, type: book.cover?.type }]
+				: [{ src: "/icon-512.png", sizes: "512x512", type: "image/png" }],
+		});
+		return () => {
+			navigator.mediaSession.metadata = null;
+			if (coverUrl) URL.revokeObjectURL(coverUrl);
+		};
+	}, [book.title, book.author, book.cover]);
+
+	useEffect(() => {
 		if (!book.cover) return;
 		const url = URL.createObjectURL(book.cover);
 		const image = new Image();
