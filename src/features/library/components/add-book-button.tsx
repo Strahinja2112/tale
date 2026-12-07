@@ -220,7 +220,9 @@ export default function AddBookButton({
 				<DropdownMenu
 					aria-label="Add to library"
 					placement={"bottom"}
-					className={"[&_[role=menu]]:grid [&_[role=menu]]:grid-cols-2"}
+					className={
+						"[&_[role=menu]]:grid [&_[role=menu]]:grid-cols-2 bg-background/80! backdrop-blur-xs"
+					}
 				>
 					<DropdownMenuItem
 						className={"min-h-14 flex-col justify-center gap-2"}
