@@ -51,14 +51,14 @@ export default function AppLayout({ children }: PropsWithChildren) {
 					>
 						<Link
 							href="/"
-							aria-current={pathname.startsWith("/listen") ? "page" : undefined}
+							aria-current={pathname === "/" ? "page" : undefined}
 							className="rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent aria-[current=page]:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
 						>
 							Listen
 						</Link>
 						<Link
 							href="/read"
-							aria-current={pathname === "/" ? "page" : undefined}
+							aria-current={pathname === "/read" ? "page" : undefined}
 							className="rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent aria-[current=page]:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
 						>
 							Read
@@ -80,7 +80,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
 				<div className="mx-auto flex max-w-sm items-center justify-around">
 					<Link
 						href="/"
-						aria-current={pathname.startsWith("/listen") ? "page" : undefined}
+						aria-current={pathname === "/" ? "page" : undefined}
 						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-primary transition-colors hover:bg-accent/70 focus-visible:outline-2 focus-visible:outline-ring"
 					>
 						<HugeiconsIcon
@@ -93,7 +93,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
 					<Link
 						href="/read"
 						onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-						aria-current={pathname === "/" ? "page" : undefined}
+						aria-current={pathname === "/read" ? "page" : undefined}
 						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-primary transition-colors hover:bg-accent/70 focus-visible:outline-2 focus-visible:outline-ring"
 					>
 						<HugeiconsIcon

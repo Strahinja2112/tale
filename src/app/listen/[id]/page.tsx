@@ -42,14 +42,14 @@ function ListenPage() {
 			<AudiobookPlayer
 				key={book.id}
 				book={book}
-				onClose={() => router.push("/listen")}
+				onClose={() => router.push("/")}
 			/>
 		);
 	if (!error) return <LoadingScreen />;
 	return (
 		<main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
 			<p role="alert">{error}</p>
-			<Button className="mt-4" onPress={() => router.push("/listen")}>
+			<Button className="mt-4" onPress={() => router.push("/")}>
 				Back to audiobooks
 			</Button>
 		</main>

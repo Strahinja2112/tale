@@ -42,9 +42,9 @@ function ReadPage() {
 
   if (book) {
     return book.format === "pdf" ? (
-      <PdfReader book={book} onClose={() => router.push("/")} />
+      <PdfReader book={book} onClose={() => router.push("/read")} />
     ) : (
-      <Reader book={book} onClose={() => router.push("/")} />
+      <Reader book={book} onClose={() => router.push("/read")} />
     );
   }
   if (!error) return <LoadingScreen />;
@@ -52,7 +52,7 @@ function ReadPage() {
   return (
     <main className="p-5">
       <p role="alert">{error}</p>
-      <Button onPress={() => router.push("/")} className="mt-4">
+      <Button onPress={() => router.push("/read")} className="mt-4">
         Back to library
       </Button>
     </main>

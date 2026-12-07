@@ -69,7 +69,7 @@ export default function AddBookButton({
 			);
 			toast.loading("Saving audiobook to your library…", { id: toastId });
 			await addAudiobook(tracks, { ...metadata, title });
-			finishImport(`Added ${title}.`, toastId, "/listen");
+			finishImport(`Added ${title}.`, toastId, "/");
 		} catch (error) {
 			toast.error(
 				error instanceof Error
@@ -113,7 +113,7 @@ export default function AddBookButton({
 					metadata.author,
 					metadata.cover,
 				);
-				route = `/`;
+				route = "/read";
 			} else if (format === "pdf") {
 				toast.loading("Checking PDF file…", { id: toastId });
 				const signature = new TextDecoder().decode(
@@ -129,13 +129,13 @@ export default function AddBookButton({
 					null,
 					"pdf",
 				);
-				route = `/`;
+				route = "/read";
 			} else {
 				toast.loading("Reading audiobook details and cover…", { id: toastId });
 				const metadata = await readAudioMetadata(file).catch(() => undefined);
 				toast.loading("Saving audiobook to your library…", { id: toastId });
 				await addAudiobook(file, metadata);
-				route = `/listen`;
+				route = "/";
 			}
 			finishImport(`Added ${file.name}.`, toastId, route);
 		} catch (error) {
