@@ -705,9 +705,9 @@ export default function AudiobookPlayer({
 				isOpen={chaptersOpen}
 				onOpenChange={setChaptersOpen}
 				showCloseButton={false}
-				className="w-full max-w-lg! bg-card/80 backdrop-blur-xs rounded-l-xl border-border/50"
+				className="w-full max-w-lg! bg-card/80 backdrop-blur-xs rounded-l-lg border-border/50"
 			>
-				<SheetHeader className="shrink-0 p-4">
+				<SheetHeader className="shrink-0 px-4 py-4">
 					<div className="relative">
 						<HugeiconsIcon
 							icon={Search01Icon}
@@ -735,13 +735,10 @@ export default function AudiobookPlayer({
 							}}
 							className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
 						>
-							<span className="w-7 shrink-0 text-xs tabular-nums text-muted-foreground">
-								{String(index + 1).padStart(2, "0")}
-							</span>
-							<span className="min-w-0 flex-1 text-sm font-medium">
+							<span className="min-w-0 flex-1 text-base font-medium">
 								{label}
 							</span>
-							<span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+							<span className="shrink-0 tabular-nums text-muted-foreground">
 								{timeLabel(item.start)}
 							</span>
 						</button>
