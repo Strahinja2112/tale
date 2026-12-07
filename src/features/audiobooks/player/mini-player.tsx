@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import BookCover from "@/features/library/components/book-cover";
 import type { StoredAudiobook } from "@/lib/storage/audiobooks";
+import { timeLabel } from "@/lib/utils";
 import {
 	BookHeadphonesIcon,
 	GoBackward15SecIcon,
@@ -37,7 +38,7 @@ export default function MiniPlayer({
 	return (
 		<section
 			aria-label="Mini player"
-			className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-lg sm:bottom-4 sm:max-w-lg"
+			className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm overflow-hidden rounded-sm border bg-background/80 backdrop-blur-xs text-card-foreground shadow-lg sm:bottom-4 sm:max-w-lg"
 		>
 			<div className="flex min-h-13 items-center pr-1">
 				<Link
@@ -46,7 +47,7 @@ export default function MiniPlayer({
 					aria-description={chapter}
 					className="flex min-h-13 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 				>
-					<div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
+					<div className="grid size-9 shrink-0 place-items-center rounded overflow-hidden bg-muted text-muted-foreground">
 						{book.cover ? (
 							<BookCover book={book} square />
 						) : (
@@ -54,10 +55,14 @@ export default function MiniPlayer({
 						)}
 					</div>
 					<div className="min-w-0">
-						<div className="truncate text-sm font-medium">{book.title}</div>
+						<div className="truncate text-sm font-medium">
+							{book.title} - {chapter}
+						</div>
 						<div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-							<span className="shrink-0 tabular-nums">{elapsed}</span>
-							{chapter && <span className="truncate">{chapter}</span>}
+							<span className="shrink-0 tabular-nums">
+								{elapsed} / {timeLabel(duration)}
+							</span>
+							{/* {chapter && <span className="truncate">{chapter}</span>} */}
 						</div>
 					</div>
 				</Link>

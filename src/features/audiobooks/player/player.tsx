@@ -13,7 +13,7 @@ import {
 	saveAudioProgress,
 	type StoredAudiobook,
 } from "@/lib/storage/audiobooks";
-import { cn, minToH } from "@/lib/utils";
+import { cn, minToH, timeLabel } from "@/lib/utils";
 import {
 	BookOpen01Icon,
 	GoBackward15SecIcon,
@@ -36,17 +36,6 @@ import {
 import PlayerHeader from "./header";
 import MiniPlayer from "./mini-player";
 import type { StopPlayback } from "./playback-provider";
-
-function timeLabel(seconds: number, showHours = false) {
-	if (!Number.isFinite(seconds)) return "0:00";
-	const whole = Math.floor(seconds);
-	const hours = Math.floor(whole / 3600);
-	const minutes = Math.floor((whole % 3600) / 60);
-	const rest = String(whole % 60).padStart(2, "0");
-	return hours || showHours
-		? `${hours}:${String(minutes).padStart(2, "0")}:${rest}`
-		: `${minutes}:${rest}`;
-}
 
 export default function AudiobookPlayer({
 	book,
