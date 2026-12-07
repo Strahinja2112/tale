@@ -8,11 +8,10 @@ import {
 	BookHeadphonesIcon,
 	GoBackward15SecIcon,
 	GoForward15SecIcon,
-	PauseIcon,
-	PlayIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
+import PlaybackIcon from "./playback-icon";
 
 export default function MiniPlayer({
 	book,
@@ -79,10 +78,7 @@ export default function MiniPlayer({
 					isDisabled={!duration}
 					onPress={onToggle}
 				>
-					<HugeiconsIcon
-						icon={playing ? PauseIcon : PlayIcon}
-						className="size-5"
-					/>
+					<PlaybackIcon playing={playing} className="size-5" />
 				</Button>
 				<Button
 					variant="ghost"

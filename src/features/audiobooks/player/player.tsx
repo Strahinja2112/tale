@@ -19,8 +19,6 @@ import {
 	GoBackward15SecIcon,
 	GoForward15SecIcon,
 	Moon02Icon,
-	PauseIcon,
-	PlayIcon,
 	Search01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -35,6 +33,7 @@ import {
 } from "react";
 import PlayerHeader from "./header";
 import MiniPlayer from "./mini-player";
+import PlaybackIcon from "./playback-icon";
 import type { StopPlayback } from "./playback-provider";
 
 export default function AudiobookPlayer({
@@ -486,10 +485,7 @@ export default function AudiobookPlayer({
 							isDisabled={!duration}
 							onPress={() => void toggle()}
 						>
-							<HugeiconsIcon
-								icon={playing ? PauseIcon : PlayIcon}
-								className="size-9"
-							/>
+							<PlaybackIcon playing={playing} className="size-9" />
 						</Button>
 						<Button
 							variant="ghost"
