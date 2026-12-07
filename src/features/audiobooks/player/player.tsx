@@ -330,9 +330,11 @@ export default function AudiobookPlayer({
 					resumePlayback.current = false;
 					element.pause();
 					break;
+				case "previoustrack":
 				case "seekbackward":
 					seek(seconds - 15);
 					break;
+				case "nexttrack":
 				case "seekforward":
 					seek(seconds + 15);
 					break;
@@ -355,6 +357,9 @@ export default function AudiobookPlayer({
 			"seekforward",
 			"seekto",
 		];
+		// Android's compact media card uses the previous and next action slots.
+		if (/Android/i.test(navigator.userAgent))
+			actions.push("previoustrack", "nexttrack");
 		const registered = actions.filter((action) => {
 			try {
 				session.setActionHandler(action, (details) =>
