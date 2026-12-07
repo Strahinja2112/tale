@@ -7,11 +7,7 @@ import {
 	getDefaultFolder,
 	setDefaultFolder,
 } from "@/lib/storage/default-folder";
-import {
-	BookHeadphonesIcon,
-	BookOpen01Icon,
-	ChartIcon,
-} from "@hugeicons/core-free-icons";
+import { BookHeadphonesIcon, BookOpen01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -55,17 +51,17 @@ export default function AppLayout({ children }: PropsWithChildren) {
 					>
 						<Link
 							href="/"
-							aria-current={pathname === "/" ? "page" : undefined}
-							className="rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent aria-[current=page]:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-						>
-							Read
-						</Link>
-						<Link
-							href="/listen"
 							aria-current={pathname.startsWith("/listen") ? "page" : undefined}
 							className="rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent aria-[current=page]:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
 						>
 							Listen
+						</Link>
+						<Link
+							href="/read"
+							aria-current={pathname === "/" ? "page" : undefined}
+							className="rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent aria-[current=page]:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+						>
+							Read
 						</Link>
 					</nav>
 					<div className="flex items-center gap-2">
@@ -84,6 +80,18 @@ export default function AppLayout({ children }: PropsWithChildren) {
 				<div className="mx-auto flex max-w-sm items-center justify-around">
 					<Link
 						href="/"
+						aria-current={pathname.startsWith("/listen") ? "page" : undefined}
+						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-primary transition-colors hover:bg-accent/70 focus-visible:outline-2 focus-visible:outline-ring"
+					>
+						<HugeiconsIcon
+							icon={BookHeadphonesIcon}
+							strokeWidth={1.7}
+							className="size-5"
+						/>
+						Listen
+					</Link>
+					<Link
+						href="/read"
 						onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
 						aria-current={pathname === "/" ? "page" : undefined}
 						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-primary transition-colors hover:bg-accent/70 focus-visible:outline-2 focus-visible:outline-ring"
@@ -94,18 +102,6 @@ export default function AppLayout({ children }: PropsWithChildren) {
 							className="size-5"
 						/>
 						Read
-					</Link>
-					<Link
-						href="/listen"
-						aria-current={pathname.startsWith("/listen") ? "page" : undefined}
-						className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-4 text-sm font-medium text-primary transition-colors hover:bg-accent/70 focus-visible:outline-2 focus-visible:outline-ring"
-					>
-						<HugeiconsIcon
-							icon={BookHeadphonesIcon}
-							strokeWidth={1.7}
-							className="size-5"
-						/>
-						Listen
 					</Link>
 					{/* <button
             type="button"

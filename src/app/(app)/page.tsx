@@ -1,5 +1,5 @@
-import Library from "@/features/library/library";
+import AudiobookLibrary from "@/features/audiobooks/library";
 
 export default function Page() {
-  return <Library />;
+  return <AudiobookLibrary />;
 }
