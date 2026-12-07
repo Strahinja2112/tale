@@ -44,9 +44,9 @@ export default function MiniPlayer({
 					href={`/listen/${book.id}`}
 					aria-label={`Expand player for ${book.title}`}
 					aria-description={chapter}
-					className="flex min-h-13 min-w-0 flex-1 items-center gap-3 rounded-lg p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+					className="flex min-h-13 min-w-0 flex-1 items-center gap-2 rounded-lg p-1.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 				>
-					<div className="grid size-11 shrink-0 place-items-center rounded overflow-hidden bg-muted text-muted-foreground">
+					<div className="grid size-12 shrink-0 place-items-center rounded overflow-hidden bg-muted text-muted-foreground">
 						{book.cover ? (
 							<BookCover book={book} square className="rounded!" />
 						) : (
@@ -57,7 +57,7 @@ export default function MiniPlayer({
 						<div className="truncate text-sm font-medium">
 							{book.title} - {chapter}
 						</div>
-						<div className="flex items-center gap-1.5 text-[10px] text-muted-foreground shrink-0 tabular-nums">
+						<div className="flex items-center gap-1.5 text-xs text-muted-foreground shrink-0 tabular-nums">
 							{elapsed} / {timeLabel(duration)}
 						</div>
 					</div>

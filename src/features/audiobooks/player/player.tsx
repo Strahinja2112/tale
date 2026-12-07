@@ -467,7 +467,7 @@ export default function AudiobookPlayer({
 					: undefined,
 			}}
 		>
-			<PlayerHeader
+			{/* <PlayerHeader
 				book={book}
 				onClose={collapse}
 				onPointerDown={(event) => {
@@ -476,7 +476,7 @@ export default function AudiobookPlayer({
 						return;
 					dragControls.start(event);
 				}}
-			/>
+			/> */}
 			<main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-6 py-5 sm:gap-6 sm:py-8">
 				<motion.div
 					initial={{

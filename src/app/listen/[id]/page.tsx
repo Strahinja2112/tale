@@ -47,6 +47,7 @@ function ListenPage() {
 	if (failure?.id !== id) {
 		return null;
 	}
+
 	return (
 		<main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
 			<p role="alert">{failure.message}</p>
