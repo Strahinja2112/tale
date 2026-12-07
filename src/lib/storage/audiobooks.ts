@@ -1,11 +1,18 @@
 import { database } from "@/lib/storage/database";
 
+export type AudiobookTrack = {
+  file: File;
+  path: string;
+  duration: number;
+};
+
 export type StoredAudiobook = {
   id: string;
   title: string;
   author?: string;
   cover?: Blob | null;
   file: File;
+  tracks?: [AudiobookTrack, ...AudiobookTrack[]];
   addedAt: number;
 };
 
@@ -78,38 +85,65 @@ export async function saveAudiobookCover(
 }
 
 export async function addAudiobook(
-  file: File,
+  source: File | [AudiobookTrack, ...AudiobookTrack[]],
   metadata?: { title?: string; author?: string; cover?: Blob | null },
 ): Promise<string> {
-  if (!/\.(mp3|m4b)$/i.test(file.name) || !file.size)
+  const tracks = Array.isArray(source) ? source : undefined;
+  const file = Array.isArray(source) ? source[0].file : source;
+  if (
+    (tracks?.map((track) => track.file) ?? [file]).some(
+      (part) => !/\.(mp3|m4b)$/i.test(part.name) || !part.size,
+    )
+  )
     throw new Error("Choose a nonempty MP3 or M4B file.");
+  if (
+    tracks?.some(({ duration }) => !Number.isFinite(duration) || duration <= 0)
+  )
+    throw new Error("Could not determine the length of every audiobook track.");
 
+  const book: StoredAudiobook = {
+    id: crypto.randomUUID(),
+    title:
+      metadata?.title ||
+      file.name.replace(/\.(mp3|m4b)$/i, "").trim() ||
+      "Untitled audiobook",
+    author: metadata?.author,
+    cover: metadata?.cover ?? null,
+    file,
+    tracks,
+    addedAt: Date.now(),
+  };
   const db = await database(AUDIO_DATABASE);
   try {
-    const existing = await request<StoredAudiobook[]>(
-      db.transaction(BOOKS).objectStore(BOOKS).getAll(),
-    );
-    if (
-      existing.some(
-        (book) => book.file.name === file.name && book.file.size === file.size,
-      )
-    )
-      throw new Error("This audiobook is already in your library.");
-
-    const book: StoredAudiobook = {
-      id: crypto.randomUUID(),
-      title:
-        metadata?.title ||
-        file.name.replace(/\.(mp3|m4b)$/i, "").trim() ||
-        "Untitled audiobook",
-      author: metadata?.author,
-      cover: metadata?.cover ?? null,
-      file,
-      addedAt: Date.now(),
-    };
     await new Promise<void>((resolve, reject) => {
       const transaction = db.transaction(BOOKS, "readwrite");
-      transaction.objectStore(BOOKS).add(book);
+      const store = transaction.objectStore(BOOKS);
+      const lookup = store.getAll();
+      lookup.onsuccess = () => {
+        const duplicate = (lookup.result as StoredAudiobook[]).some(
+          (existing) => {
+            if (!tracks)
+              return (
+                !existing.tracks &&
+                existing.file.name === file.name &&
+                existing.file.size === file.size
+              );
+            return (
+              existing.tracks?.length === tracks.length &&
+              existing.tracks.every(
+                (track, index) =>
+                  track.path === tracks[index].path &&
+                  track.file.size === tracks[index].file.size,
+              )
+            );
+          },
+        );
+        if (duplicate) {
+          reject(new Error("This audiobook is already in your library."));
+          return;
+        }
+        store.add(book);
+      };
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error);
