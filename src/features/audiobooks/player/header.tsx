@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { StoredAudiobook } from "@/lib/storage/audiobooks";
-import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
+import { ChevronDownIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion } from "motion/react";
 import React from "react";
@@ -28,9 +28,9 @@ export default function PlayerHeader({ book, onClose }: Props) {
 				variant="ghost"
 				size="icon"
 				onPress={onClose}
-				aria-label="Back to audiobooks"
+				aria-label="Collapse audiobook player"
 			>
-				<HugeiconsIcon icon={ArrowLeft01Icon} className="size-5" />
+				<HugeiconsIcon icon={ChevronDownIcon} className="size-5" />
 			</Button>
 			<div className="min-w-0 flex-1">
 				<h1 className="truncate font-serif text-xl font-semibold">

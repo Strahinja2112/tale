@@ -48,6 +48,7 @@ function PlaybackHost({ book }: { book: StoredAudiobook }) {
 			key={book.id}
 			book={book}
 			expanded={pathname === `/listen/${book.id}`}
+			showMiniPlayer={pathname === "/" || pathname === "/read"}
 			onClose={() => router.replace("/")}
 		/>
 	);

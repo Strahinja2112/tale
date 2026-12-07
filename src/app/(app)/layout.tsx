@@ -1,5 +1,6 @@
 "use client";
 
+import { useAudiobookPlayback } from "@/features/audiobooks/player/playback-provider";
 import { AppShellContext } from "@/features/library/app-shell-context";
 import AddBookButton from "@/features/library/components/add-book-button";
 import SettingsDrawer from "@/features/settings/settings-drawer";
@@ -9,6 +10,7 @@ import {
 } from "@/lib/storage/default-folder";
 import { BookHeadphonesIcon, BookOpen01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { cn } from "cn";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type PropsWithChildren } from "react";
@@ -16,6 +18,7 @@ import { toast } from "sonner";
 
 export default function AppLayout({ children }: PropsWithChildren) {
 	const pathname = usePathname();
+	const { activeBook } = useAudiobookPlayback();
 	const [defaultFolder, updateDefaultFolder] =
 		useState<FileSystemDirectoryHandle | null>(null);
 
@@ -37,7 +40,14 @@ export default function AppLayout({ children }: PropsWithChildren) {
 				setDefaultFolder: saveDefaultFolder,
 			}}
 		>
-			<div className="flex flex-1 flex-col pb-24 sm:pb-0">
+			<div
+				className={cn(
+					"flex flex-1 flex-col",
+					activeBook
+						? "pb-[calc(9.5rem+env(safe-area-inset-bottom))] sm:pb-20"
+						: "pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-0",
+				)}
+			>
 				<div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-5 sm:px-8 sm:py-8">
 					<span
 						className="flex size-10 items-center justify-center rounded-full bg-accent font-serif text-xl text-accent-foreground"
@@ -75,7 +85,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
 			</div>
 			<nav
 				aria-label="App navigation"
-				className="fixed inset-x-0 bottom-0 z-40 rounded-t-2xl bg-linear-to-b from-transparent via-background/80 to-background px-5 pb-4 pt-3 backdrop-blur-[2px] sm:hidden"
+				className="fixed inset-x-0 bottom-0 z-40 rounded-t-2xl bg-linear-to-b from-transparent via-background/80 to-background px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-[2px] sm:hidden"
 			>
 				<div className="mx-auto flex max-w-sm items-center justify-around">
 					<Link

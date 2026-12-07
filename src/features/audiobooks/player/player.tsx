@@ -32,6 +32,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PlayerHeader from "./header";
+import MiniPlayer from "./mini-player";
 
 function timeLabel(seconds: number) {
 	if (!Number.isFinite(seconds)) return "0:00";
@@ -47,10 +48,12 @@ function timeLabel(seconds: number) {
 export default function AudiobookPlayer({
 	book,
 	expanded,
+	showMiniPlayer,
 	onClose,
 }: {
 	book: StoredAudiobook;
 	expanded: boolean;
+	showMiniPlayer: boolean;
 	onClose: () => void;
 }) {
 	const audio = useRef<HTMLAudioElement>(null);
@@ -119,6 +122,7 @@ export default function AudiobookPlayer({
 				.catch(() => {})
 				.then(() => saveAudioProgress(book.id, seconds, durationRef.current))
 				.catch(() => setError("Could not save listening progress."));
+			return saveQueue.current;
 		},
 		[book.id],
 	);
@@ -354,6 +358,11 @@ export default function AudiobookPlayer({
 				onClose={() => {
 					setChaptersOpen(false);
 					setTimerOpen(false);
+					if (ready.current && audio.current) {
+						void save(currentPosition(audio.current)).then(() => {
+							window.dispatchEvent(new Event("tale:library-updated"));
+						});
+					}
 					onClose();
 				}}
 			/>
@@ -733,6 +742,15 @@ export default function AudiobookPlayer({
 		<>
 			{media}
 			{expanded && fullPlayer}
+			{showMiniPlayer && (
+				<MiniPlayer
+					book={book}
+					playing={playing}
+					position={position}
+					duration={duration}
+					onToggle={() => void toggle()}
+				/>
+			)}
 		</>
 	);
 }
