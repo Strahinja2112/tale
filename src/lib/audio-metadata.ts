@@ -1,3 +1,5 @@
+import type { AudiobookTrack } from "@/lib/storage/audiobooks";
+
 export async function readAudioMetadata(file: File) {
 	const { parseBlob, selectCover } = await import("music-metadata");
 	const { common } = await parseBlob(file, { duration: false });
@@ -45,4 +47,50 @@ export function audioChapterTimeline(
 	const start = chapters[index]?.start ?? 0;
 	const end = Math.min(duration, chapters[index + 1]?.start ?? duration);
 	return { title: chapters[index]?.title, start, end };
+}
+
+function readTrackDuration(file: File): Promise<number> {
+	return new Promise((resolve, reject) => {
+		const audio = new Audio();
+		const url = URL.createObjectURL(file);
+
+		function finish(duration: number) {
+			clearTimeout(timeout);
+			audio.onloadedmetadata = null;
+			audio.onerror = null;
+			audio.removeAttribute("src");
+			audio.load();
+			URL.revokeObjectURL(url);
+			if (Number.isFinite(duration) && duration > 0) resolve(duration);
+			else reject(new Error(`Could not read the length of "${file.name}".`));
+		}
+
+		const timeout = setTimeout(() => finish(0), 15_000);
+		audio.preload = "metadata";
+		audio.onloadedmetadata = () => finish(audio.duration);
+		audio.onerror = () => finish(0);
+		audio.src = url;
+	});
+}
+
+export async function readAudiobookFolder(files: File[]) {
+	const order = new Intl.Collator(undefined, { numeric: true });
+	const [first, ...remaining] = files
+		.filter((file) => /\.(mp3|m4b)$/i.test(file.name))
+		.sort((a, b) => order.compare(a.webkitRelativePath, b.webkitRelativePath));
+	if (!first) throw new Error("Choose a folder containing MP3 or M4B files.");
+
+	async function readTrack(file: File): Promise<AudiobookTrack> {
+		return {
+			file,
+			path: file.webkitRelativePath,
+			duration: await readTrackDuration(file),
+		};
+	}
+
+	const tracks: [AudiobookTrack, ...AudiobookTrack[]] = [
+		await readTrack(first),
+	];
+	for (const file of remaining) tracks.push(await readTrack(file));
+	return { title: first.webkitRelativePath.split("/")[0], tracks };
 }

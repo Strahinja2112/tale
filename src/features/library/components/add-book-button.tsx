@@ -2,7 +2,12 @@
 
 import { Button } from "@/components/ui/button";
 import { useAppShell } from "@/features/library/app-shell-context";
-import { readAudioMetadata } from "@/lib/audio-metadata";
+import {
+	DropdownMenu,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { readAudioMetadata, readAudiobookFolder } from "@/lib/audio-metadata";
 import { readEpubMetadata } from "@/lib/epub-metadata";
 import { addAudiobook } from "@/lib/storage/audiobooks";
 import { addBook } from "@/lib/storage/books";
@@ -34,7 +39,43 @@ export default function AddBookButton({
 	const { defaultFolder } = useAppShell();
 	const router = useRouter();
 	const input = useRef<HTMLInputElement>(null);
+	const folderInput = useRef<HTMLInputElement>(null);
 	const [busy, setBusy] = useState(false);
+
+	function finishImport(
+		message: string,
+		toastId: string | number,
+		route: string,
+	) {
+		toast.success(message, { id: toastId });
+		window.dispatchEvent(new Event("tale:library-updated"));
+		void navigator.storage?.persist?.().catch(() => {});
+		router.push(route);
+	}
+
+	async function importFolder(files: File[]) {
+		setBusy(true);
+		const toastId = toast.loading("Reading audiobook tracks…");
+		try {
+			const { title, tracks } = await readAudiobookFolder(files);
+			const metadata = await readAudioMetadata(tracks[0].file).catch(
+				() => undefined,
+			);
+			toast.loading("Saving audiobook to your library…", { id: toastId });
+			await addAudiobook(tracks, { ...metadata, title });
+			finishImport(`Added ${title}.`, toastId, "/listen");
+		} catch (error) {
+			toast.error(
+				error instanceof Error
+					? error.message
+					: "Could not import this folder.",
+				{ id: toastId },
+			);
+		} finally {
+			setBusy(false);
+			if (folderInput.current) folderInput.current.value = "";
+		}
+	}
 
 	async function importFile(file: File) {
 		setBusy(true);
@@ -46,7 +87,6 @@ export default function AddBookButton({
 			if (!format || !file.size)
 				throw new Error("Choose a nonempty EPUB, PDF, MP3, or M4B file.");
 
-			let id: string;
 			let route: string;
 			if (format === "epub") {
 				toast.loading("Checking EPUB file…", { id: toastId });
@@ -91,10 +131,7 @@ export default function AddBookButton({
 				await addAudiobook(file, metadata);
 				route = `/listen`;
 			}
-			toast.success(`Added ${file.name}.`, { id: toastId });
-			window.dispatchEvent(new Event("tale:library-updated"));
-			void navigator.storage?.persist?.().catch(() => {});
-			router.push(route);
+			finishImport(`Added ${file.name}.`, toastId, route);
 		} catch (error) {
 			toast.error(
 				error instanceof Error ? error.message : "Could not import this file.",
@@ -142,27 +179,52 @@ export default function AddBookButton({
 					if (file) void importFile(file);
 				}}
 			/>
-			<Button
-				variant={mobile ? "ghost" : "default"}
-				size={mobile ? "sm" : "default"}
-				className={
-					mobile
-						? "min-h-14 flex-col gap-1 rounded-xl px-4 text-muted-foreground"
-						: undefined
-				}
-				isDisabled={busy}
-				aria-label="Add book or audiobook"
-				onPress={openPicker}
-			>
-				{mobile && (
-					<HugeiconsIcon
-						icon={Add01Icon}
-						strokeWidth={1.7}
-						className="size-5"
-					/>
-				)}
-				<span>{busy ? "Adding…" : "Add"}</span>
-			</Button>
+			<input
+				ref={(element) => {
+					folderInput.current = element;
+					element?.setAttribute("webkitdirectory", "");
+				}}
+				type="file"
+				hidden
+				disabled={busy}
+				onChange={(event) => {
+					const files = Array.from(event.target.files ?? []);
+					if (files.length) void importFolder(files);
+				}}
+			/>
+			<DropdownMenuTrigger>
+				<Button
+					variant={mobile ? "ghost" : "default"}
+					size={mobile ? "sm" : "default"}
+					className={
+						mobile
+							? "min-h-14 flex-col gap-1 rounded-xl px-4 text-muted-foreground"
+							: undefined
+					}
+					isDisabled={busy}
+					aria-label="Add to library"
+				>
+					{mobile && (
+						<HugeiconsIcon
+							icon={Add01Icon}
+							strokeWidth={1.7}
+							className="size-5"
+						/>
+					)}
+					<span>{busy ? "Adding…" : "Add"}</span>
+				</Button>
+				<DropdownMenu
+					aria-label="Add to library"
+					placement={mobile ? "top end" : "bottom end"}
+				>
+					<DropdownMenuItem onAction={openPicker}>
+						Book or audiobook file
+					</DropdownMenuItem>
+					<DropdownMenuItem onAction={() => folderInput.current?.click()}>
+						Audiobook folder
+					</DropdownMenuItem>
+				</DropdownMenu>
+			</DropdownMenuTrigger>
 		</>
 	);
 }
