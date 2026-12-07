@@ -4,12 +4,7 @@ import { BookLoader } from "@/components/book-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
-import {
-	SheetContent,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-} from "@/components/ui/sheet";
+import { SheetContent, SheetHeader } from "@/components/ui/sheet";
 import { Slider } from "@/components/ui/slider";
 import BookCover from "@/features/library/components/book-cover";
 import { audioChapterTimeline, readAudioChapters } from "@/lib/audio-metadata";
@@ -29,7 +24,7 @@ import {
 	Search01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useDragControls, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PlayerHeader from "./header";
 import MiniPlayer from "./mini-player";
@@ -93,6 +88,7 @@ export default function AudiobookPlayer({
 	const [error, setError] = useState("");
 	const [coverGlow, setCoverGlow] = useState("");
 	const reducedMotion = useReducedMotion();
+	const dragControls = useDragControls();
 	const chapterList = tracks
 		? tracks.map(({ file, start }) => ({
 				title: file.name.replace(/\.(mp3|m4b)$/i, ""),
@@ -343,10 +339,30 @@ export default function AudiobookPlayer({
 		/>
 	);
 
+	function collapse() {
+		setChaptersOpen(false);
+		setTimerOpen(false);
+		if (ready.current && audio.current) {
+			void save(currentPosition(audio.current)).then(() => {
+				window.dispatchEvent(new Event("tale:library-updated"));
+			});
+		}
+		onClose();
+	}
+
 	const fullPlayer = (
-		<section
+		<motion.section
 			aria-label={`Listening to ${book.title}`}
 			className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-card text-card-foreground"
+			drag="y"
+			dragControls={dragControls}
+			dragListener={false}
+			dragConstraints={{ top: 0, bottom: 0 }}
+			dragElastic={{ top: 0, bottom: reducedMotion ? 0 : 0.55 }}
+			dragMomentum={false}
+			onDragEnd={(_, { offset, velocity }) => {
+				if (offset.y >= 80 || (offset.y >= 24 && velocity.y >= 600)) collapse();
+			}}
 			style={{
 				backgroundImage: coverGlow
 					? `radial-gradient(ellipse at 50% 28%, color-mix(in srgb, ${coverGlow} 42%, transparent), transparent 65%)`
@@ -355,15 +371,12 @@ export default function AudiobookPlayer({
 		>
 			<PlayerHeader
 				book={book}
-				onClose={() => {
-					setChaptersOpen(false);
-					setTimerOpen(false);
-					if (ready.current && audio.current) {
-						void save(currentPosition(audio.current)).then(() => {
-							window.dispatchEvent(new Event("tale:library-updated"));
-						});
-					}
-					onClose();
+				onClose={collapse}
+				onPointerDown={(event) => {
+					if (event.pointerType === "mouse" || !event.isPrimary) return;
+					if (event.target instanceof Element && event.target.closest("button"))
+						return;
+					dragControls.start(event);
 				}}
 			/>
 			{!loaded && !error && (
@@ -735,7 +748,7 @@ export default function AudiobookPlayer({
 					)}
 				</div>
 			</SheetContent>
-		</section>
+		</motion.section>
 	);
 
 	return (

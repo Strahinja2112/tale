@@ -31,6 +31,8 @@ To import an audiobook split across files, choose **Add → Audiobook folder** o
 
 Open **Chapters** to jump to a track in a folder import or to an embedded chapter in a single-file audiobook. Return to **Continue listening** to resume from your saved position.
 
+Tap the down chevron or swipe down from the top of the player to keep listening while you browse. The mini-player appears on both shelves. Tap its cover or title to expand it again.
+
 ## Manage your library
 
 - Use the search field on either shelf to find a title or author.

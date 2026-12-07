@@ -3,14 +3,15 @@ import { StoredAudiobook } from "@/lib/storage/audiobooks";
 import { ChevronDownIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion } from "motion/react";
-import React from "react";
+import type { PointerEventHandler } from "react";
 
 type Props = {
 	onClose(): void;
+	onPointerDown: PointerEventHandler<HTMLElement>;
 	book: StoredAudiobook;
 };
 
-export default function PlayerHeader({ book, onClose }: Props) {
+export default function PlayerHeader({ book, onClose, onPointerDown }: Props) {
 	return (
 		<motion.header
 			initial={{
@@ -22,7 +23,8 @@ export default function PlayerHeader({ book, onClose }: Props) {
 				duration: 0.2,
 				ease: [0.23, 1, 0.32, 1],
 			}}
-			className="z-20 flex shrink-0 items-center gap-2 px-3 py-2"
+			onPointerDown={onPointerDown}
+			className="z-20 flex shrink-0 touch-pan-x items-center gap-2 px-3 py-2"
 		>
 			<Button
 				variant="ghost"
