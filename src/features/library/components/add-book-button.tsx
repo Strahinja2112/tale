@@ -28,8 +28,6 @@ const accepted = {
 	"audio/mp4": [".m4b"],
 };
 
-const mobileMenuItemClass = "min-h-14 flex-col justify-center gap-1";
-
 type FilePickerWindow = Window & {
 	showOpenFilePicker?: (options: {
 		startIn: FileSystemDirectoryHandle;
@@ -221,40 +219,32 @@ export default function AddBookButton({
 				</Button>
 				<DropdownMenu
 					aria-label="Add to library"
-					placement={mobile ? "top end" : "bottom end"}
-					className={
-						mobile
-							? "[&_[role=menu]]:grid [&_[role=menu]]:grid-cols-2"
-							: undefined
-					}
+					placement={"bottom"}
+					className={"[&_[role=menu]]:grid [&_[role=menu]]:grid-cols-2"}
 				>
 					<DropdownMenuItem
-						className={mobile ? mobileMenuItemClass : undefined}
+						className={"min-h-14 flex-col justify-center gap-2"}
 						textValue="Book or audiobook file"
 						onAction={openPicker}
 					>
-						{mobile && (
-							<HugeiconsIcon
-								icon={FileAddIcon}
-								strokeWidth={1.7}
-								className="size-5"
-							/>
-						)}
-						{mobile ? "File" : "Book or audiobook file"}
+						<HugeiconsIcon
+							icon={FileAddIcon}
+							strokeWidth={1.7}
+							className="size-5"
+						/>
+						File
 					</DropdownMenuItem>
 					<DropdownMenuItem
-						className={mobile ? mobileMenuItemClass : undefined}
+						className={"min-h-14 flex-col justify-center gap-2"}
 						textValue="Audiobook folder"
 						onAction={() => folderInput.current?.click()}
 					>
-						{mobile && (
-							<HugeiconsIcon
-								icon={FolderAddIcon}
-								strokeWidth={1.7}
-								className="size-5"
-							/>
-						)}
-						{mobile ? "Folder" : "Audiobook folder"}
+						<HugeiconsIcon
+							icon={FolderAddIcon}
+							strokeWidth={1.7}
+							className="size-5"
+						/>
+						Folder
 					</DropdownMenuItem>
 				</DropdownMenu>
 			</DropdownMenuTrigger>
