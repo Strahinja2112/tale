@@ -46,9 +46,11 @@ function timeLabel(seconds: number) {
 
 export default function AudiobookPlayer({
 	book,
+	expanded,
 	onClose,
 }: {
 	book: StoredAudiobook;
+	expanded: boolean;
 	onClose: () => void;
 }) {
 	const audio = useRef<HTMLAudioElement>(null);
@@ -304,7 +306,40 @@ export default function AudiobookPlayer({
 		}
 	}
 
-	return (
+	const media = (
+		<audio
+			ref={audio}
+			preload="metadata"
+			onLoadedMetadata={(event) => {
+				restore(event.currentTarget);
+				setLoaded(true);
+			}}
+			onDurationChange={(event) => restore(event.currentTarget)}
+			onTimeUpdate={(event) => {
+				if (!ready.current) return;
+				const seconds = currentPosition(event.currentTarget);
+				setPosition(seconds);
+				if (Date.now() - lastSavedAt.current >= 5000) {
+					lastSavedAt.current = Date.now();
+					save(seconds);
+				}
+			}}
+			onPlay={() => setPlaying(true)}
+			onPause={(event) => {
+				setPlaying(false);
+				if (ready.current) save(currentPosition(event.currentTarget));
+			}}
+			onEnded={() => {
+				if (!ready.current) return;
+				const next = tracks?.[trackIndex.current + 1];
+				if (next) seek(next.start, true);
+				else seek(0);
+			}}
+			onError={() => setError("This browser could not play this audio file.")}
+		/>
+	);
+
+	const fullPlayer = (
 		<section
 			aria-label={`Listening to ${book.title}`}
 			className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-card text-card-foreground"
@@ -314,7 +349,14 @@ export default function AudiobookPlayer({
 					: undefined,
 			}}
 		>
-			<PlayerHeader book={book} onClose={onClose} />
+			<PlayerHeader
+				book={book}
+				onClose={() => {
+					setChaptersOpen(false);
+					setTimerOpen(false);
+					onClose();
+				}}
+			/>
 			{!loaded && !error && (
 				<div className="pointer-events-none absolute inset-0 grid place-items-center">
 					<BookLoader label="Opening audiobook…" />
@@ -430,38 +472,6 @@ export default function AudiobookPlayer({
 						</Button>
 					</div>
 				</motion.div>
-				<audio
-					ref={audio}
-					preload="metadata"
-					onLoadedMetadata={(event) => {
-						restore(event.currentTarget);
-						setLoaded(true);
-					}}
-					onDurationChange={(event) => restore(event.currentTarget)}
-					onTimeUpdate={(event) => {
-						if (!ready.current) return;
-						const seconds = currentPosition(event.currentTarget);
-						setPosition(seconds);
-						if (Date.now() - lastSavedAt.current >= 5000) {
-							lastSavedAt.current = Date.now();
-							save(seconds);
-						}
-					}}
-					onPlay={() => setPlaying(true)}
-					onPause={(event) => {
-						setPlaying(false);
-						if (ready.current) save(currentPosition(event.currentTarget));
-					}}
-					onEnded={() => {
-						if (!ready.current) return;
-						const next = tracks?.[trackIndex.current + 1];
-						if (next) seek(next.start, true);
-						else seek(0);
-					}}
-					onError={() =>
-						setError("This browser could not play this audio file.")
-					}
-				/>
 				{error && (
 					<p
 						role="alert"
@@ -667,12 +677,11 @@ export default function AudiobookPlayer({
 			<SheetContent
 				isOpen={chaptersOpen}
 				onOpenChange={setChaptersOpen}
+				showCloseButton={false}
 				className="w-full max-w-lg! bg-card/80 backdrop-blur-xs rounded-l-xl border-border/50"
 			>
-				<SheetHeader className="shrink-0 border-b px-4 py-4 pr-12">
-					<SheetTitle className="font-serif text-xl">Chapters</SheetTitle>
-					<SheetDescription>{book.title}</SheetDescription>
-					<div className="relative mt-3 -mr-8">
+				<SheetHeader className="shrink-0 p-4">
+					<div className="relative">
 						<HugeiconsIcon
 							icon={Search01Icon}
 							aria-hidden="true"
@@ -718,5 +727,12 @@ export default function AudiobookPlayer({
 				</div>
 			</SheetContent>
 		</section>
+	);
+
+	return (
+		<>
+			{media}
+			{expanded && fullPlayer}
+		</>
 	);
 }

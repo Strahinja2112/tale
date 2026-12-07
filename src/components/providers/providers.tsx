@@ -1,5 +1,6 @@
 "use client";
 
+import PlaybackProvider from "@/features/audiobooks/player/playback-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider, useTheme } from "next-themes";
 import { PropsWithChildren, useEffect } from "react";
@@ -21,7 +22,7 @@ export default function Providers({ children }: PropsWithChildren) {
       enableSystem
       disableTransitionOnChange
     >
-      {children}
+      <PlaybackProvider>{children}</PlaybackProvider>
       <MigratePaperTheme />
       <Toaster position="top-center" />
     </ThemeProvider>
