@@ -9,12 +9,9 @@ import {
 	DrawerTitle,
 } from "@/components/ui/drawer";
 import BookCover from "@/features/library/components/book-cover";
+import ChangeCoverButton from "@/features/library/components/change-cover-button";
 import type { StoredBook } from "@/lib/storage/books";
-import {
-	Delete02Icon,
-	HistoryIcon,
-	ImageAdd01Icon,
-} from "@hugeicons/core-free-icons";
+import { Delete02Icon, HistoryIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
 import { useRef, useState } from "react";
@@ -41,7 +38,6 @@ export default function BookTile({
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const longPressed = useRef(false);
-	const coverInput = useRef<HTMLInputElement>(null);
 
 	function clearPressTimer() {
 		if (pressTimer.current) clearTimeout(pressTimer.current);
@@ -113,30 +109,13 @@ export default function BookTile({
 							{book.author || "Unknown author"}
 						</DrawerDescription>
 					</DrawerHeader>
-					<input
-						ref={coverInput}
-						type="file"
-						accept="image/*"
-						className="sr-only"
-						aria-label="Choose book cover image"
-						onChange={(event) => {
-							const file = event.target.files?.[0];
-							if (file)
-								void onChangeCover(file).then((saved) => {
-									if (saved) setSettingsOpen(false);
-								});
-							event.target.value = "";
-						}}
-					/>
 					<div className={cn("mt-3 grid gap-2", progress && "grid-cols-2")}>
-						<Button
-							variant="outline"
-							className="col-span-full min-h-11 rounded-lg"
-							onPress={() => coverInput.current?.click()}
-						>
-							<HugeiconsIcon icon={ImageAdd01Icon} className="size-4" />
-							{book.cover ? "Change cover image" : "Add cover image"}
-						</Button>
+						<ChangeCoverButton
+							hasCover={Boolean(book.cover)}
+							onChangeCover={onChangeCover}
+							onSaved={() => setSettingsOpen(false)}
+							className="col-span-full"
+						/>
 						{onClearProgress && (
 							<Button
 								variant="destructive"
