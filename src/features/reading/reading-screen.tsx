@@ -1,7 +1,7 @@
 "use client";
 
-import Reader from "@/components/reader";
-import PdfReader from "@/components/pdf-reader";
+import Reader from "./reader";
+import PdfReader from "./pdf-reader";
 import { BookLoader } from "@/components/book-loader";
 import { Button } from "@/components/ui/button";
 import { getBook, type StoredBook } from "@/lib/storage/books";
