@@ -1,9 +1,11 @@
 "use client";
 
+import { BookLoader } from "@/components/book-loader";
 import type { StoredAudiobook } from "@/lib/storage/audiobooks";
 import { usePathname, useRouter } from "next/navigation";
 import {
 	createContext,
+	lazy,
 	Suspense,
 	useRef,
 	useState,
@@ -13,7 +15,10 @@ import {
 	type SetStateAction,
 } from "react";
 import type { StopPlayback } from "@/hooks/use-playback-session";
-import AudiobookPlayer from "@/features/audiobooks/player/player";
+
+const AudiobookPlayer = lazy(
+	() => import("@/features/audiobooks/player/player"),
+);
 
 export const PlaybackContext = createContext<{
 	activeBook: StoredAudiobook | null;
@@ -54,15 +59,26 @@ function PlaybackHost({
 }) {
 	const pathname = usePathname();
 	const router = useRouter();
+	const expanded = pathname === `/listen/${book.id}`;
 
 	return (
-		<AudiobookPlayer
-			key={book.id}
-			book={book}
-			stopPlaybackRef={stopPlaybackRef}
-			expanded={pathname === `/listen/${book.id}`}
-			showMiniPlayer={pathname === "/" || pathname === "/read"}
-			onClose={() => router.replace("/")}
-		/>
+		<Suspense
+			fallback={
+				expanded ? (
+					<main className="grid min-h-svh place-items-center bg-background text-muted-foreground">
+						<BookLoader label="Opening audiobook…" />
+					</main>
+				) : null
+			}
+		>
+			<AudiobookPlayer
+				key={book.id}
+				book={book}
+				stopPlaybackRef={stopPlaybackRef}
+				expanded={expanded}
+				showMiniPlayer={pathname === "/" || pathname === "/read"}
+				onClose={() => router.replace("/")}
+			/>
+		</Suspense>
 	);
 }
