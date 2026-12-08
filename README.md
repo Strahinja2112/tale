@@ -57,3 +57,5 @@ pnpm start
 ```
 
 For development, run `pnpm dev` and open the same address. To enable the repository’s pre-commit hook, run `pnpm hooks:install` once per clone.
+
+To run the browser regression tests, run `pnpm exec playwright install chromium` once, then `pnpm test:e2e`. If a Tale development server is already running, set `TALE_TEST_BASE_URL=http://localhost:3000` to use it.
