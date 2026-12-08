@@ -443,14 +443,22 @@ export default function AudiobookPlayer({
 		/>
 	);
 
+	function changeRate(speed: number) {
+		setRate(speed);
+		if (audio.current) audio.current.playbackRate = speed;
+	}
+
+	function persistPosition() {
+		const element = audio.current;
+		if (ready.current && element) return save(currentPosition(element));
+	}
+
 	function collapse() {
 		setChaptersOpen(false);
 		setTimerOpen(false);
-		if (ready.current && audio.current) {
-			void save(currentPosition(audio.current)).then(() => {
-				window.dispatchEvent(new Event("tale:library-updated"));
-			});
-		}
+		void persistPosition()?.then(() => {
+			window.dispatchEvent(new Event("tale:library-updated"));
+		});
 		onClose();
 	}
 
@@ -647,8 +655,7 @@ export default function AudiobookPlayer({
 								className="w-full"
 								onChange={(values) => {
 									const speed = Array.isArray(values) ? values[0] : values;
-									setRate(speed);
-									if (audio.current) audio.current.playbackRate = speed;
+									changeRate(speed);
 									if (tickRate.current !== speed) {
 										tickRate.current = speed;
 										const context = new AudioContext();
