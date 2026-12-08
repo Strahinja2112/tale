@@ -1,6 +1,6 @@
 "use client";
 
-import type { StoredBook } from "@/lib/storage/books";
+import type { BookSummary } from "@/lib/storage/books";
 import { cn } from "@/lib/utils";
 import { useEffect, useRef } from "react";
 
@@ -23,7 +23,7 @@ export default function BookCover({
 	square = false,
 	className,
 }: {
-	book: StoredBook;
+	book: Pick<BookSummary, "title" | "cover">;
 	compact?: boolean;
 	square?: boolean;
 	className?: string;

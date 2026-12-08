@@ -4,6 +4,7 @@ type DatabaseConfig = {
   stores: readonly {
     name: string;
     options?: IDBObjectStoreParameters;
+    onCreate?: (store: IDBObjectStore) => void;
   }[];
 };
 
@@ -20,15 +21,28 @@ export function database({
 
   return new Promise((resolve, reject) => {
     const open = indexedDB.open(name, version);
+    let blocked = false;
     open.onupgradeneeded = () => {
       for (const store of stores) {
-        if (!open.result.objectStoreNames.contains(store.name))
-          open.result.createObjectStore(store.name, store.options);
+        if (!open.result.objectStoreNames.contains(store.name)) {
+          const created = open.result.createObjectStore(
+            store.name,
+            store.options,
+          );
+          store.onCreate?.(created);
+        }
       }
     };
-    open.onsuccess = () => resolve(open.result);
+    open.onsuccess = () => {
+      const db = open.result;
+      db.onversionchange = () => db.close();
+      if (blocked) db.close();
+      else resolve(db);
+    };
     open.onerror = () => reject(open.error);
-    open.onblocked = () =>
+    open.onblocked = () => {
+      blocked = true;
       reject(new Error("Close other Tale tabs and try again."));
+    };
   });
 }

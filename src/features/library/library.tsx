@@ -6,7 +6,7 @@ import AddBookButton from "@/features/library/components/add-book-button";
 import BookTile from "@/features/library/components/book-tile";
 import Reveal from "@/features/library/components/reveal";
 import { useLibrary } from "@/hooks/use-library";
-import type { StoredBook } from "@/lib/storage/books";
+import type { BookSummary } from "@/lib/storage/books";
 import { cn } from "@/lib/utils";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -54,7 +54,7 @@ export default function Home() {
 		return () => clearTimeout(timeout);
 	}, [query]);
 
-	async function deleteBook(book: StoredBook) {
+	async function deleteBook(book: BookSummary) {
 		if (
 			!window.confirm(
 				`Remove “${book.title}” and its reading progress from this device?`,
@@ -64,7 +64,7 @@ export default function Home() {
 		await removeBook(book.id);
 	}
 
-	async function clearReadingProgress(book: StoredBook) {
+	async function clearReadingProgress(book: BookSummary) {
 		if (!window.confirm(`Delete reading progress for “${book.title}”?`)) return;
 		await deleteProgress(book.id);
 	}

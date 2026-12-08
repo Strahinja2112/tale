@@ -5,6 +5,7 @@ import { useShelf } from "@/hooks/use-shelf";
 import { readEpubMetadata } from "@/lib/epub-metadata";
 import {
   deleteProgress as deleteStoredProgress,
+  getBook,
   listBooks,
   listProgress,
   removeBook as removeStoredBook,
@@ -16,6 +17,7 @@ import { toast } from "sonner";
 export function useLibrary() {
   const { books, setBooks, progress, loading } = useShelf(
     "read",
+
     listBooks,
     listProgress,
   );
@@ -26,8 +28,11 @@ export function useLibrary() {
     for (const book of books) {
       if (book.cover !== undefined || coverJobs.current.has(book.id)) continue;
       coverJobs.current.add(book.id);
-      void readEpubMetadata(book.file)
-        .then(async ({ cover }) => {
+      void getBook(book.id)
+        .then(async (stored) =>
+          stored ? (await readEpubMetadata(stored.file)).cover : null,
+        )
+        .then(async (cover) => {
           if (manualCovers.current.has(book.id)) return;
           await saveCover(book.id, cover);
           setBooks((current) =>

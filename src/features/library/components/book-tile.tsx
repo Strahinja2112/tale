@@ -10,14 +10,14 @@ import {
 } from "@/components/ui/drawer";
 import BookCover from "@/features/library/components/book-cover";
 import ChangeCoverButton from "@/features/library/components/change-cover-button";
-import type { StoredBook } from "@/lib/storage/books";
+import type { BookSummary } from "@/lib/storage/books";
 import { Delete02Icon, HistoryIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
 import { useRef, useState } from "react";
 
 type Props = {
-	book: StoredBook;
+	book: BookSummary;
 	onRead: () => void;
 	onRemove: () => void;
 	onClearProgress?: () => void;

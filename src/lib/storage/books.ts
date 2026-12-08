@@ -1,29 +1,57 @@
-import { database } from "@/lib/storage/database";
+import { database } from "./database";
+import { backfillShelf } from "./shelf-records";
 
-export type StoredBook = {
+export type BookSummary = {
   id: string;
   title: string;
   author?: string;
   cover?: Blob | null;
   format?: "epub" | "pdf";
-  file: File;
   addedAt: number;
 };
 
+export type StoredBook = BookSummary & {
+  file: File;
+};
+
+type ShelfRecord = BookSummary & { sourceKey: string };
+
+function summarize({
+  id,
+  title,
+  author,
+  cover,
+  format,
+  addedAt,
+  file,
+}: StoredBook): ShelfRecord {
+  return {
+    id,
+    title,
+    author,
+    cover,
+    format,
+    addedAt,
+    sourceKey: JSON.stringify([file.name, file.size]),
+  };
+}
+
 const BOOKS = "books";
 const PROGRESS = "progress";
+const SHELF = "shelf";
 const BOOK_DATABASE = {
   name: "tale-books",
-  version: 2,
+  version: 3,
   stores: [
+    { name: BOOKS, options: { keyPath: "id" } },
+    { name: PROGRESS },
     {
-      name: BOOKS,
-      options: {
-        keyPath: "id",
+      name: SHELF,
+      options: { keyPath: "id" },
+      onCreate: (store: IDBObjectStore) => {
+        store.createIndex("sourceKey", "sourceKey", { unique: false });
+        backfillShelf(store, BOOKS, summarize);
       },
-    },
-    {
-      name: PROGRESS,
     },
   ],
 };
@@ -41,11 +69,11 @@ function request<T>(operation: IDBRequest<T>): Promise<T> {
   });
 }
 
-export async function listBooks(): Promise<StoredBook[]> {
+export async function listBooks(): Promise<BookSummary[]> {
   const db = await database(BOOK_DATABASE);
   try {
-    const books = await request<StoredBook[]>(
-      db.transaction(BOOKS).objectStore(BOOKS).getAll(),
+    const books = await request<BookSummary[]>(
+      db.transaction(SHELF).objectStore(SHELF).getAll(),
     );
     return books.sort((a, b) => b.addedAt - a.addedAt);
   } finally {
@@ -73,16 +101,6 @@ export async function addBook(
 ): Promise<string> {
   const db = await database(BOOK_DATABASE);
   try {
-    const existing = await request<StoredBook[]>(
-      db.transaction(BOOKS).objectStore(BOOKS).getAll(),
-    );
-    if (
-      existing.some(
-        (book) => book.file.name === file.name && book.file.size === file.size,
-      )
-    ) {
-      throw new Error("This book is already in your library.");
-    }
     const book: StoredBook = {
       id: crypto.randomUUID(),
       title,
@@ -93,8 +111,18 @@ export async function addBook(
       addedAt: Date.now(),
     };
     await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction(BOOKS, "readwrite");
-      transaction.objectStore(BOOKS).add(book);
+      const transaction = db.transaction([BOOKS, SHELF], "readwrite");
+      const shelf = transaction.objectStore(SHELF);
+      const summary = summarize(book);
+      const lookup = shelf.index("sourceKey").getKey(summary.sourceKey);
+      lookup.onsuccess = () => {
+        if (lookup.result !== undefined) {
+          reject(new Error("This book is already in your library."));
+          return;
+        }
+        transaction.objectStore(BOOKS).add(book);
+        shelf.add(summary);
+      };
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error);
@@ -109,11 +137,14 @@ export async function saveCover(id: string, cover: Blob | null): Promise<void> {
   const db = await database(BOOK_DATABASE);
   try {
     await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction(BOOKS, "readwrite");
+      const transaction = db.transaction([BOOKS, SHELF], "readwrite");
       const store = transaction.objectStore(BOOKS);
       const lookup = store.get(id);
       lookup.onsuccess = () => {
-        if (lookup.result) store.put({ ...lookup.result, cover });
+        if (!lookup.result) return;
+        const updated: StoredBook = { ...lookup.result, cover };
+        store.put(updated);
+        transaction.objectStore(SHELF).put(summarize(updated));
       };
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
@@ -199,8 +230,9 @@ export async function removeBook(id: string): Promise<void> {
   const db = await database(BOOK_DATABASE);
   try {
     await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction([BOOKS, PROGRESS], "readwrite");
+      const transaction = db.transaction([BOOKS, PROGRESS, SHELF], "readwrite");
       transaction.objectStore(BOOKS).delete(id);
+      transaction.objectStore(SHELF).delete(id);
       transaction.objectStore(PROGRESS).delete(id);
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);

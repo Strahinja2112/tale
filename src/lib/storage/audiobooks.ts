@@ -1,4 +1,5 @@
-import { database } from "@/lib/storage/database";
+import { database } from "./database";
+import { backfillShelf } from "./shelf-records";
 
 export type AudiobookTrack = {
   file: File;
@@ -6,22 +7,62 @@ export type AudiobookTrack = {
   duration: number;
 };
 
-export type StoredAudiobook = {
+export type AudiobookSummary = {
   id: string;
   title: string;
   author?: string;
   cover?: Blob | null;
-  file: File;
-  tracks?: [AudiobookTrack, ...AudiobookTrack[]];
   addedAt: number;
 };
 
+export type StoredAudiobook = AudiobookSummary & {
+  file: File;
+  tracks?: [AudiobookTrack, ...AudiobookTrack[]];
+};
+
+type ShelfRecord = AudiobookSummary & { sourceKey: string };
+
+function summarize({
+  id,
+  title,
+  author,
+  cover,
+  addedAt,
+  file,
+  tracks,
+}: StoredAudiobook): ShelfRecord {
+  return {
+    id,
+    title,
+    author,
+    cover,
+    addedAt,
+    sourceKey: JSON.stringify(
+      tracks
+        ? tracks.map(({ path, file }) => [path, file.size])
+        : [file.name, file.size],
+    ),
+  };
+}
+
 const BOOKS = "audiobooks";
 const PROGRESS = "progress";
+const SHELF = "shelf";
 const AUDIO_DATABASE = {
   name: "tale-audiobooks",
-  version: 1,
-  stores: [{ name: BOOKS, options: { keyPath: "id" } }, { name: PROGRESS }],
+  version: 2,
+  stores: [
+    { name: BOOKS, options: { keyPath: "id" } },
+    { name: PROGRESS },
+    {
+      name: SHELF,
+      options: { keyPath: "id" },
+      onCreate: (store: IDBObjectStore) => {
+        store.createIndex("sourceKey", "sourceKey", { unique: false });
+        backfillShelf(store, BOOKS, summarize);
+      },
+    },
+  ],
 };
 
 type AudioProgress = {
@@ -37,11 +78,11 @@ function request<T>(operation: IDBRequest<T>): Promise<T> {
   });
 }
 
-export async function listAudiobooks(): Promise<StoredAudiobook[]> {
+export async function listAudiobooks(): Promise<AudiobookSummary[]> {
   const db = await database(AUDIO_DATABASE);
   try {
-    const books = await request<StoredAudiobook[]>(
-      db.transaction(BOOKS).objectStore(BOOKS).getAll(),
+    const books = await request<AudiobookSummary[]>(
+      db.transaction(SHELF).objectStore(SHELF).getAll(),
     );
     return books.sort((a, b) => b.addedAt - a.addedAt);
   } finally {
@@ -69,11 +110,14 @@ export async function saveAudiobookCover(
   const db = await database(AUDIO_DATABASE);
   try {
     await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction(BOOKS, "readwrite");
+      const transaction = db.transaction([BOOKS, SHELF], "readwrite");
       const store = transaction.objectStore(BOOKS);
       const lookup = store.get(id);
       lookup.onsuccess = () => {
-        if (lookup.result) store.put({ ...lookup.result, cover });
+        if (!lookup.result) return;
+        const updated: StoredAudiobook = { ...lookup.result, cover };
+        store.put(updated);
+        transaction.objectStore(SHELF).put(summarize(updated));
       };
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
@@ -116,33 +160,17 @@ export async function addAudiobook(
   const db = await database(AUDIO_DATABASE);
   try {
     await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction(BOOKS, "readwrite");
-      const store = transaction.objectStore(BOOKS);
-      const lookup = store.getAll();
+      const transaction = db.transaction([BOOKS, SHELF], "readwrite");
+      const shelf = transaction.objectStore(SHELF);
+      const summary = summarize(book);
+      const lookup = shelf.index("sourceKey").getKey(summary.sourceKey);
       lookup.onsuccess = () => {
-        const duplicate = (lookup.result as StoredAudiobook[]).some(
-          (existing) => {
-            if (!tracks)
-              return (
-                !existing.tracks &&
-                existing.file.name === file.name &&
-                existing.file.size === file.size
-              );
-            return (
-              existing.tracks?.length === tracks.length &&
-              existing.tracks.every(
-                (track, index) =>
-                  track.path === tracks[index].path &&
-                  track.file.size === tracks[index].file.size,
-              )
-            );
-          },
-        );
-        if (duplicate) {
+        if (lookup.result !== undefined) {
           reject(new Error("This audiobook is already in your library."));
           return;
         }
-        store.add(book);
+        transaction.objectStore(BOOKS).add(book);
+        shelf.add(summary);
       };
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);
@@ -223,8 +251,9 @@ export async function removeAudiobook(id: string): Promise<void> {
   const db = await database(AUDIO_DATABASE);
   try {
     await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction([BOOKS, PROGRESS], "readwrite");
+      const transaction = db.transaction([BOOKS, PROGRESS, SHELF], "readwrite");
       transaction.objectStore(BOOKS).delete(id);
+      transaction.objectStore(SHELF).delete(id);
       transaction.objectStore(PROGRESS).delete(id);
       transaction.oncomplete = () => resolve();
       transaction.onerror = () => reject(transaction.error);

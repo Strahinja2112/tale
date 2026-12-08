@@ -9,7 +9,7 @@ const initialRevision = () => 0;
 export function useShelf<Book, Progress>(
   shelf: keyof typeof shelfUpdates,
   listBooks: () => Promise<Book[]>,
-  listProgress: () => Promise<Map<string, Progress>>,
+  listProgress: () => Promise<Map<IDBValidKey, Progress>>,
 ) {
   const updates = shelfUpdates[shelf];
   const revision = useSyncExternalStore(
@@ -18,7 +18,7 @@ export function useShelf<Book, Progress>(
     initialRevision,
   );
   const [books, setBooks] = useState<Book[]>([]);
-  const [progress, setProgress] = useState(new Map<string, Progress>());
+  const [progress, setProgress] = useState(new Map<IDBValidKey, Progress>());
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/drawer";
 import BookCover from "@/features/library/components/book-cover";
 import ChangeCoverButton from "@/features/library/components/change-cover-button";
-import type { StoredAudiobook } from "@/lib/storage/audiobooks";
+import type { AudiobookSummary } from "@/lib/storage/audiobooks";
 import { Delete02Icon, HistoryIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { cn } from "cn";
@@ -25,7 +25,7 @@ export default function AudiobookTile({
 	onClearProgress,
 	onChangeCover,
 }: {
-	book: StoredAudiobook;
+	book: AudiobookSummary;
 	continued?: boolean;
 	progress?: number;
 	onListen: () => void;

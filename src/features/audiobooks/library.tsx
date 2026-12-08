@@ -10,11 +10,12 @@ import Reveal from "@/features/library/components/reveal";
 import { readAudioMetadata } from "@/lib/audio-metadata";
 import {
 	deleteAudioProgress,
+	getAudiobook,
 	listAudiobooks,
 	listAudioProgress,
 	removeAudiobook,
 	saveAudiobookCover,
-	type StoredAudiobook,
+	type AudiobookSummary,
 } from "@/lib/storage/audiobooks";
 import { cn } from "@/lib/utils";
 import { Search01Icon } from "@hugeicons/core-free-icons";
@@ -41,6 +42,7 @@ export default function AudiobookLibrary() {
 	const manualCovers = useRef(new Set<string>());
 	const { books, setBooks, progress, loading } = useShelf(
 		"listen",
+
 		listAudiobooks,
 		listAudioProgress,
 	);
@@ -53,8 +55,11 @@ export default function AudiobookLibrary() {
 		for (const book of books) {
 			if (book.cover !== undefined || coverJobs.current.has(book.id)) continue;
 			coverJobs.current.add(book.id);
-			void readAudioMetadata(book.file)
-				.then(async ({ cover }) => {
+			void getAudiobook(book.id)
+				.then(async (stored) =>
+					stored ? (await readAudioMetadata(stored.file)).cover : null,
+				)
+				.then(async (cover) => {
 					if (manualCovers.current.has(book.id)) return;
 					await saveAudiobookCover(book.id, cover);
 					setBooks((current) =>
@@ -87,7 +92,7 @@ export default function AudiobookLibrary() {
 		return () => clearTimeout(timeout);
 	}, [query]);
 
-	async function remove(book: StoredAudiobook) {
+	async function remove(book: AudiobookSummary) {
 		if (
 			!window.confirm(
 				`Remove “${book.title}” and its listening progress from this device?`,
@@ -104,7 +109,7 @@ export default function AudiobookLibrary() {
 		}
 	}
 
-	async function clearProgress(book: StoredAudiobook) {
+	async function clearProgress(book: AudiobookSummary) {
 		if (!window.confirm(`Delete listening progress for “${book.title}”?`))
 			return;
 		try {
