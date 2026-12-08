@@ -13,8 +13,8 @@ import {
 	type RefObject,
 	type SetStateAction,
 } from "react";
+import type { StopPlayback } from "../../../lib/hooks/use-playback-session";
 import AudiobookPlayer from "./player";
-import type { StopPlayback } from "./use-playback-session";
 
 const PlaybackContext = createContext<{
 	activeBook: StoredAudiobook | null;
