@@ -95,14 +95,13 @@ export default function Reader({ book: stored, onClose }: Props) {
 	const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const lastCfi = useRef<string | null>(null);
 	const lastPercentage = useRef<number | undefined>(undefined);
-	const tocRef = useRef<NavItem[]>([]);
 	const [ready, setReady] = useState(false);
 	const [controlsVisible, setControlsVisible] = useState(true);
 	const reducedMotion = useReducedMotion();
 	const [error, setError] = useState("");
 	const [progress, setProgress] = useState(0);
 	const [totalPages, setTotalPages] = useState(0);
-	const [chapter, setChapter] = useState("");
+	const [chapterIndex, setChapterIndex] = useState(-1);
 	const [chapters, setChapters] = useState<NavItem[]>([]);
 	const [chapterPages, setChapterPages] = useState<(number | null)[]>([]);
 	const [chaptersOpen, setChaptersOpen] = useState(false);
@@ -110,6 +109,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 	const [size, setSize] = useState(100);
 	const [dark, setDark] = useState(readPageDark);
 	const { resolvedTheme } = useTheme();
+	const chapter = chapters[chapterIndex]?.label.trim();
 	const visibleChapters = chapters
 		.map((item, index) => ({ item, index }))
 		.filter(({ item }) =>
@@ -130,12 +130,31 @@ export default function Reader({ book: stored, onClose }: Props) {
 		let locationsReady = false;
 		async function open() {
 			try {
-				const { default: ePub } = await import("epubjs");
+				const { default: ePub, EpubCFI } = await import("epubjs");
 				if (cancelled || !viewer.current) return;
 				const source = ePub(await stored.file.arrayBuffer());
 				epub.current = source;
 				await source.ready;
+				const navigation = await source.loaded.navigation;
 				if (cancelled || !viewer.current) return;
+				const toc = flattenChapters(navigation.toc);
+				const comparator = new EpubCFI();
+				let chapterStarts: { cfi: string; index: number }[] = [];
+				let currentLocation: Location["start"] | undefined;
+
+				function updateChapter() {
+					if (!currentLocation) return;
+					const { cfi, href } = currentLocation;
+					const index = chapterStarts.length
+						? (chapterStarts.findLast(
+								(item) => comparator.compare(item.cfi, cfi) <= 0,
+							)?.index ?? -1)
+						: toc.findIndex(
+								(item) => item.href.split("#")[0] === href.split("#")[0],
+							);
+					setChapterIndex(index);
+				}
+
 				const rendered = source.renderTo(viewer.current, {
 					width: "100%",
 					height: "100%",
@@ -154,16 +173,8 @@ export default function Reader({ book: stored, onClose }: Props) {
 							source.locations.percentageFromCfi(cfi) * 100;
 						setProgress(lastPercentage.current);
 					}
-					const href = location.start.href.split("#")[0];
-					const findChapter = (items: NavItem[]): string => {
-						for (const item of items) {
-							if (item.href.split("#")[0] === href) return item.label.trim();
-							const nested = findChapter(item.subitems || []);
-							if (nested) return nested;
-						}
-						return "";
-					};
-					setChapter(findChapter(tocRef.current));
+					currentLocation = location.start;
+					updateChapter();
 					if (saveTimer.current) clearTimeout(saveTimer.current);
 					saveTimer.current = setTimeout(() => {
 						void saveProgress(stored.id, cfi, lastPercentage.current).catch(
@@ -186,9 +197,6 @@ export default function Reader({ book: stored, onClose }: Props) {
 					await displayStyled();
 				}
 				if (cancelled) return;
-				const navigation = await source.loaded.navigation;
-				tocRef.current = navigation.toc;
-				const toc = flattenChapters(navigation.toc);
 				setChapters(toc);
 				setReady(true);
 				// Keep epub.js yielding between sections without its default 100 ms delay.
@@ -210,7 +218,8 @@ export default function Reader({ book: stored, onClose }: Props) {
 							).catch(() => setError("Could not save reading progress."));
 						}
 						const pages: (number | null)[] = [];
-						for (const item of toc) {
+						const starts: typeof chapterStarts = [];
+						for (const [index, item] of toc.entries()) {
 							if (cancelled) return;
 							const section = source.spine.get(item.href);
 							if (!section) {
@@ -232,10 +241,16 @@ export default function Reader({ book: stored, onClose }: Props) {
 									section.unload();
 								}
 							}
+							starts.push({ cfi, index });
 							const page = Number(source.locations.locationFromCfi(cfi));
 							pages.push(page >= 0 ? page + 1 : null);
 						}
-						if (!cancelled) setChapterPages(pages);
+						if (cancelled) return;
+						chapterStarts = starts.sort((a, b) =>
+							comparator.compare(a.cfi, b.cfi),
+						);
+						setChapterPages(pages);
+						updateChapter();
 					})
 					.catch(() => {
 						// Keep the book readable if page indexing fails.
@@ -545,7 +560,8 @@ export default function Reader({ book: stored, onClose }: Props) {
 								setChaptersOpen(false);
 								void navigate(() => rendition.current!.display(item.href));
 							}}
-							className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+							aria-current={index === chapterIndex ? true : undefined}
+							className="flex min-h-11 w-full items-center gap-3 rounded-lg border-l-2 border-transparent px-2 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-[current=true]:border-primary aria-[current=true]:bg-accent"
 						>
 							<span
 								className="min-w-0 flex-1 truncate text-base font-medium"
