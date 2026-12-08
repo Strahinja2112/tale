@@ -86,7 +86,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
 			</div>
 			<nav
 				aria-label="App navigation"
-				className="fixed inset-x-0 bottom-0 z-40 rounded-t-2xl bg-linear-to-b from-transparent via-background/80 to-background px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-[2px] sm:hidden"
+				className="fixed inset-x-0 bottom-0 z-40 rounded-t-2xl bg-linear-to-b from-background/50 via-background to-background px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-[2px] sm:hidden"
 			>
 				<div className="mx-auto flex max-w-sm items-center justify-around">
 					<Link
