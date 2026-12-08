@@ -1,5 +1,6 @@
 "use client";
 
+import { BookLoader } from "@/components/book-loader";
 import { Button } from "@/components/ui/button";
 import { useAudiobookPlayback } from "@/hooks/use-audiobook-playback";
 import { getAudiobook } from "@/lib/storage/audiobooks";
@@ -8,7 +9,7 @@ import { Suspense, useEffect, useState } from "react";
 
 export default function Page() {
 	return (
-		<Suspense fallback={<></>}>
+		<Suspense fallback={<ListeningLoadingScreen />}>
 			<ListenPage />
 		</Suspense>
 	);
@@ -44,9 +45,7 @@ function ListenPage() {
 	}, [active, id, setActiveBook]);
 
 	if (active) return null;
-	if (failure?.id !== id) {
-		return null;
-	}
+	if (failure?.id !== id) return <ListeningLoadingScreen />;
 
 	return (
 		<main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
@@ -54,6 +53,14 @@ function ListenPage() {
 			<Button className="mt-4" onPress={() => router.push("/")}>
 				Back to audiobooks
 			</Button>
+		</main>
+	);
+}
+
+function ListeningLoadingScreen() {
+	return (
+		<main className="grid min-h-svh place-items-center bg-background text-muted-foreground">
+			<BookLoader label="Opening audiobook…" />
 		</main>
 	);
 }
