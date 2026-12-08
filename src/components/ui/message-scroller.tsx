@@ -13,12 +13,6 @@ import { Button } from "@/components/ui/button";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowDown02Icon } from "@hugeicons/core-free-icons";
 
-function MessageScrollerProvider(
-  props: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>,
-) {
-  return <MessageScrollerPrimitive.Provider {...props} />;
-}
-
 function MessageScroller({
   className,
   ...props
@@ -119,7 +113,6 @@ function MessageScrollerButton({
 }
 
 export {
-  MessageScrollerProvider,
   MessageScroller,
   MessageScrollerViewport,
   MessageScrollerContent,
@@ -129,3 +122,5 @@ export {
   useMessageScrollerScrollable,
   useMessageScrollerVisibility,
 };
+
+export { MessageScrollerProvider } from "@/providers/message-scroller-provider";

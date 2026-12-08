@@ -372,10 +372,6 @@ function ComboboxChipsInput({ className, ...props }: InputProps) {
   );
 }
 
-function useComboboxAnchor() {
-  return React.useRef<HTMLDivElement | null>(null);
-}
-
 export {
   ComboBoxPrimitive as Combobox,
   ComboboxInput,
@@ -393,5 +389,6 @@ export {
   ComboboxChipsInput,
   ComboboxTrigger,
   ComboboxValue,
-  useComboboxAnchor,
 };
+
+export { useComboboxAnchor } from "@/hooks/use-combobox-anchor";

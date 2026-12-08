@@ -1,5 +1,11 @@
 "use client";
 
+import { useProgress } from "@/hooks/use-progress";
+import {
+  ProgressContext,
+  type ProgressContextValue,
+} from "@/providers/progress-context";
+
 import * as React from "react";
 import { cn } from "cn";
 import {
@@ -8,23 +14,6 @@ import {
   type LabelProps,
   type ProgressBarProps as ProgressPrimitiveProps,
 } from "react-aria-components";
-
-type ProgressContextValue = {
-  percentage?: number;
-  isIndeterminate: boolean;
-  valueText?: string;
-};
-
-const ProgressContext = React.createContext<ProgressContextValue | null>(null);
-
-function useProgress() {
-  const context = React.useContext(ProgressContext);
-  if (!context) {
-    throw new Error("useProgress must be used within a Progress.");
-  }
-
-  return context;
-}
 
 function ProgressContent({
   children,

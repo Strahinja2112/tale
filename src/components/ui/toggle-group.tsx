@@ -1,5 +1,7 @@
 "use client";
 
+import { ToggleGroupContext } from "@/providers/toggle-group-context";
+
 import * as React from "react";
 import { type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
@@ -11,18 +13,6 @@ import {
 } from "react-aria-components";
 
 import { toggleVariants } from "@/components/ui/toggle";
-
-const ToggleGroupContext = React.createContext<
-  VariantProps<typeof toggleVariants> & {
-    spacing?: number;
-    orientation?: "horizontal" | "vertical";
-  }
->({
-  size: "default",
-  variant: "default",
-  spacing: 2,
-  orientation: "horizontal",
-});
 
 function ToggleGroup({
   className,
