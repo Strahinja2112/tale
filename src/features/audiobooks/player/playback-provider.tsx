@@ -14,8 +14,7 @@ import {
 	type SetStateAction,
 } from "react";
 import AudiobookPlayer from "./player";
-
-export type StopPlayback = (id: string) => Promise<void> | undefined;
+import type { StopPlayback } from "./use-playback-session";
 
 const PlaybackContext = createContext<{
 	activeBook: StoredAudiobook | null;
