@@ -46,7 +46,7 @@ export function audioChapterTimeline(
 	);
 	const start = chapters[index]?.start ?? 0;
 	const end = Math.min(duration, chapters[index + 1]?.start ?? duration);
-	return { title: chapters[index]?.title, start, end };
+	return { index, title: chapters[index]?.title, start, end };
 }
 
 function readTrackDuration(file: File): Promise<number> {

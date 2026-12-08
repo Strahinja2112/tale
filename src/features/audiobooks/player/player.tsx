@@ -823,7 +823,8 @@ export default function AudiobookPlayer({
 								setChaptersOpen(false);
 								seek(item.start);
 							}}
-							className="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+							aria-current={index === timeline.index ? true : undefined}
+							className="flex min-h-11 w-full items-center gap-3 rounded border-l-2 border-transparent px-2 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-[current=true]:bg-accent"
 						>
 							<span
 								className="min-w-0 flex-1 truncate text-base font-medium"
