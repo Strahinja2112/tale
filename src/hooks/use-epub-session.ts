@@ -1,3 +1,4 @@
+import { refreshShelf } from "@/features/library/shelf-updates";
 import {
 	getProgress,
 	saveProgress,
@@ -234,11 +235,9 @@ export function useEpubSession(stored: StoredBook) {
 			cancelled = true;
 			if (saveTimer.current) clearTimeout(saveTimer.current);
 			if (lastCfi.current)
-				void saveProgress(
-					stored.id,
-					lastCfi.current,
-					lastPercentage.current,
-				).catch(console.error);
+				void saveProgress(stored.id, lastCfi.current, lastPercentage.current)
+					.then(() => refreshShelf("read"))
+					.catch(console.error);
 			rendition.current?.destroy();
 			epub.current?.destroy();
 			rendition.current = null;

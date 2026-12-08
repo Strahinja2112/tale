@@ -3,6 +3,7 @@
 import { ChapterSidebar } from "@/components/chapter-sidebar";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { refreshShelf } from "@/features/library/shelf-updates";
 import BookCover from "@/features/library/components/book-cover";
 import { audioChapterTimeline } from "@/lib/audio-metadata";
 import type { StoredAudiobook } from "@/lib/storage/audiobooks";
@@ -88,7 +89,7 @@ export default function AudiobookPlayer({
 	function collapse() {
 		setChaptersOpen(false);
 		void persistPosition()?.then(() => {
-			window.dispatchEvent(new Event("tale:library-updated"));
+			refreshShelf("listen");
 		});
 		onClose();
 	}

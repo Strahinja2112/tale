@@ -6,6 +6,7 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { refreshShelf } from "@/features/library/shelf-updates";
 import { useAppShell } from "@/hooks/use-app-shell";
 import { readAudioMetadata, readAudiobookFolder } from "@/lib/audio-metadata";
 import { readEpubMetadata } from "@/lib/epub-metadata";
@@ -61,7 +62,7 @@ export default function AddBookButton({
 		route: string,
 	) {
 		toast.success(message, { id: toastId });
-		window.dispatchEvent(new Event("tale:library-updated"));
+		refreshShelf(shelf);
 		void navigator.storage?.persist?.().catch(() => {});
 		router.push(route);
 	}

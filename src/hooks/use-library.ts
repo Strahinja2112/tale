@@ -1,5 +1,7 @@
 "use client";
 
+import { refreshShelf } from "@/features/library/shelf-updates";
+import { useShelf } from "@/hooks/use-shelf";
 import { readEpubMetadata } from "@/lib/epub-metadata";
 import {
   deleteProgress as deleteStoredProgress,
@@ -7,50 +9,18 @@ import {
   listProgress,
   removeBook as removeStoredBook,
   saveCover,
-  type StoredBook,
 } from "@/lib/storage/books";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
 export function useLibrary() {
-  const [books, setBooks] = useState<StoredBook[]>([]);
-  const [progress, setProgress] = useState<
-    Awaited<ReturnType<typeof listProgress>>
-  >(new Map());
-  const [loading, setLoading] = useState(true);
+  const { books, setBooks, progress, loading } = useShelf(
+    "read",
+    listBooks,
+    listProgress,
+  );
   const coverJobs = useRef(new Set<string>());
   const manualCovers = useRef(new Set<string>());
-
-  async function refresh() {
-    try {
-      const [storedBooks, savedIds] = await Promise.all([
-        listBooks(),
-        listProgress(),
-      ]);
-      setBooks(storedBooks);
-      setProgress(savedIds);
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not open your library.",
-        { description: "Refresh the page and try again." },
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    // IndexedDB reads finish before refresh updates React state.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void refresh();
-  }, []);
-
-  useEffect(() => {
-    const onLibraryUpdated = () => void refresh();
-    window.addEventListener("tale:library-updated", onLibraryUpdated);
-    return () =>
-      window.removeEventListener("tale:library-updated", onLibraryUpdated);
-  }, []);
 
   useEffect(() => {
     for (const book of books) {
@@ -76,7 +46,7 @@ export function useLibrary() {
         })
         .finally(() => coverJobs.current.delete(book.id));
     }
-  }, [books]);
+  }, [books, setBooks]);
 
   async function changeCover(id: string, file: File) {
     try {
@@ -93,6 +63,7 @@ export function useLibrary() {
           book.id === id ? { ...book, cover: file } : book,
         ),
       );
+      refreshShelf("read");
       toast.success("Book cover updated.");
       return true;
     } catch (error) {
@@ -107,7 +78,7 @@ export function useLibrary() {
   async function removeBook(id: string) {
     try {
       await removeStoredBook(id);
-      await refresh();
+      refreshShelf("read");
       toast.success("Book removed.", {
         description: "It has been removed from your library.",
       });
@@ -122,7 +93,7 @@ export function useLibrary() {
   async function deleteProgress(id: string) {
     try {
       await deleteStoredProgress(id);
-      await refresh();
+      refreshShelf("read");
       toast.success("Reading progress deleted.");
     } catch (error) {
       toast.error(
@@ -137,7 +108,6 @@ export function useLibrary() {
     books,
     progress,
     loading,
-    refresh,
     removeBook,
     deleteProgress,
     changeCover,

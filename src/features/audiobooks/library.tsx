@@ -1,6 +1,8 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
+import { refreshShelf } from "@/features/library/shelf-updates";
+import { useShelf } from "@/hooks/use-shelf";
 import { useAudiobookPlayback } from "@/hooks/use-audiobook-playback";
 import AudiobookTile from "@/features/audiobooks/tile";
 import AddBookButton from "@/features/library/components/add-book-button";
@@ -37,41 +39,15 @@ export default function AudiobookLibrary() {
 	const reducedMotion = useReducedMotion();
 	const coverJobs = useRef(new Set<string>());
 	const manualCovers = useRef(new Set<string>());
-	const [books, setBooks] = useState<StoredAudiobook[]>([]);
-	const [progress, setProgress] = useState<
-		Awaited<ReturnType<typeof listAudioProgress>>
-	>(new Map());
-	const [loading, setLoading] = useState(true);
+	const { books, setBooks, progress, loading } = useShelf(
+		"listen",
+		listAudiobooks,
+		listAudioProgress,
+	);
 	const [headline, setHeadline] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
 	const [debouncedQuery, setDebouncedQuery] = useState("");
 	const [, startOpeningBook] = useTransition();
-
-	async function refresh() {
-		const [storedBooks, savedProgress] = await Promise.all([
-			listAudiobooks(),
-			listAudioProgress(),
-		]);
-		setBooks(storedBooks);
-		setProgress(savedProgress);
-	}
-
-	useEffect(() => {
-		void Promise.all([listAudiobooks(), listAudioProgress()])
-			.then(([storedBooks, savedProgress]) => {
-				setBooks(storedBooks);
-				setProgress(savedProgress);
-			})
-			.catch(() => toast.error("Could not open your audiobooks."))
-			.finally(() => setLoading(false));
-	}, []);
-
-	useEffect(() => {
-		const onLibraryUpdated = () => void refresh();
-		window.addEventListener("tale:library-updated", onLibraryUpdated);
-		return () =>
-			window.removeEventListener("tale:library-updated", onLibraryUpdated);
-	}, []);
 
 	useEffect(() => {
 		for (const book of books) {
@@ -97,7 +73,7 @@ export default function AudiobookLibrary() {
 				})
 				.finally(() => coverJobs.current.delete(book.id));
 		}
-	}, [books]);
+	}, [books, setBooks]);
 
 	useEffect(() => {
 		const frame = requestAnimationFrame(() => {
@@ -121,7 +97,7 @@ export default function AudiobookLibrary() {
 		try {
 			await stopActiveBook(book.id);
 			await removeAudiobook(book.id);
-			await refresh();
+			refreshShelf("listen");
 			toast.success("Audiobook removed.");
 		} catch {
 			toast.error("Could not remove this audiobook.");
@@ -134,7 +110,7 @@ export default function AudiobookLibrary() {
 		try {
 			await stopActiveBook(book.id);
 			await deleteAudioProgress(book.id);
-			await refresh();
+			refreshShelf("listen");
 			toast.success("Listening progress deleted.");
 		} catch {
 			toast.error("Could not delete listening progress.");
@@ -159,6 +135,7 @@ export default function AudiobookLibrary() {
 					book.id === id ? { ...book, cover: file } : book,
 				),
 			);
+			refreshShelf("listen");
 			toast.success("Audiobook cover updated.");
 			return true;
 		} catch (error) {
