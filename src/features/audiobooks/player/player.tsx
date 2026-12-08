@@ -1,5 +1,6 @@
 "use client";
 
+import { ChapterList } from "@/components/chapter-list";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
@@ -784,7 +785,10 @@ export default function AudiobookPlayer({
 						className="h-14 flex-col gap-1 px-1"
 						aria-label="Chapters"
 						isDisabled={!duration || chapterList.length === 0}
-						onPress={() => setChaptersOpen(true)}
+						onPress={() => {
+							setChapterQuery("");
+							setChaptersOpen(true);
+						}}
 					>
 						<HugeiconsIcon icon={BookOpen01Icon} className="size-5" />
 						<span className="text-xs">Chapters</span>
@@ -814,7 +818,7 @@ export default function AudiobookPlayer({
 						/>
 					</div>
 				</SheetHeader>
-				<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-1">
+				<ChapterList open={chaptersOpen}>
 					{visibleChapters.map(({ item, index, label }) => (
 						<button
 							key={`${item.start}-${index}`}
@@ -842,7 +846,7 @@ export default function AudiobookPlayer({
 							No chapters found.
 						</p>
 					)}
-				</div>
+				</ChapterList>
 			</SheetContent>
 		</motion.section>
 	);

@@ -1,6 +1,7 @@
 "use client";
 
 import { BookLoader } from "@/components/book-loader";
+import { ChapterList } from "@/components/chapter-list";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -507,7 +508,10 @@ export default function Reader({ book: stored, onClose }: Props) {
 							className="h-14 flex-col gap-1 px-1"
 							isDisabled={!ready || chapters.length === 0}
 							aria-label="Chapters"
-							onPress={() => setChaptersOpen(true)}
+							onPress={() => {
+								setChapterQuery("");
+								setChaptersOpen(true);
+							}}
 						>
 							<HugeiconsIcon icon={BookOpen01Icon} className="size-5" />
 							<span className="text-xs">Chapters</span>
@@ -551,7 +555,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 						/>
 					</div>
 				</SheetHeader>
-				<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-1">
+				<ChapterList open={chaptersOpen}>
 					{visibleChapters.map(({ item, index }) => (
 						<button
 							key={`${item.href}-${index}`}
@@ -579,7 +583,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 							No chapters found.
 						</p>
 					)}
-				</div>
+				</ChapterList>
 			</SheetContent>
 		</section>
 	);
