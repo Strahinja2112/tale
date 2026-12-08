@@ -55,7 +55,7 @@ export default function MiniPlayer({
 					</div>
 					<div className="min-w-0 flex flex-col">
 						<div className="truncate text-sm font-medium">
-							{book.title} - {chapter}
+							{book.title} {chapter && " - " + chapter}
 						</div>
 						<div className="flex items-center gap-1.5 text-xs text-muted-foreground shrink-0 tabular-nums">
 							{elapsed} / {timeLabel(duration)}
