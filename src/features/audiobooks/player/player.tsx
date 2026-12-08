@@ -1,10 +1,8 @@
 "use client";
 
-import { ChapterList } from "@/components/chapter-list";
+import { ChapterSidebar } from "@/components/chapter-sidebar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
-import { SheetContent, SheetHeader } from "@/components/ui/sheet";
 import { Slider } from "@/components/ui/slider";
 import BookCover from "@/features/library/components/book-cover";
 import { audioChapterTimeline } from "@/lib/audio-metadata";
@@ -15,14 +13,16 @@ import {
 	GoBackward15SecIcon,
 	GoForward15SecIcon,
 	Moon02Icon,
-	Search01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useDragControls, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import {
+	usePlaybackSession,
+	type StopPlayback,
+} from "../../../lib/hooks/use-playback-session";
 import MiniPlayer from "./mini-player";
 import PlaybackIcon from "./playback-icon";
-import { usePlaybackSession, type StopPlayback } from "./use-playback-session";
 
 export default function AudiobookPlayer({
 	book,
@@ -58,7 +58,6 @@ export default function AudiobookPlayer({
 	const [sleepMinutes, setSleepMinutes] = useState(30);
 	const [timerOpen, setTimerOpen] = useState(false);
 	const [chaptersOpen, setChaptersOpen] = useState(false);
-	const [chapterQuery, setChapterQuery] = useState("");
 	const [coverGlow, setCoverGlow] = useState("");
 	const reducedMotion = useReducedMotion();
 	const dragControls = useDragControls();
@@ -69,16 +68,6 @@ export default function AudiobookPlayer({
 		0,
 		Math.min(position - timeline.start, chapterDuration),
 	);
-	const visibleChapters = chapterList
-		.map((item, index) => ({
-			item,
-			index,
-			label: item.title || `Chapter ${index + 1}`,
-		}))
-		.filter(({ label }) =>
-			label.toLowerCase().includes(chapterQuery.trim().toLowerCase()),
-		);
-
 	useEffect(() => {
 		if (!book.cover) return;
 		const url = URL.createObjectURL(book.cover);
@@ -430,69 +419,24 @@ export default function AudiobookPlayer({
 						className="h-14 flex-col gap-1 px-1"
 						aria-label="Chapters"
 						isDisabled={!duration || chapterList.length === 0}
-						onPress={() => {
-							setChapterQuery("");
-							setChaptersOpen(true);
-						}}
+						onPress={() => setChaptersOpen(true)}
 					>
 						<HugeiconsIcon icon={BookOpen01Icon} className="size-5" />
 						<span className="text-xs">Chapters</span>
 					</Button>
 				</motion.div>
 			</motion.footer>
-			<SheetContent
-				isOpen={chaptersOpen}
+			<ChapterSidebar
+				open={chaptersOpen}
 				onOpenChange={setChaptersOpen}
-				showCloseButton={false}
-				className="w-full max-w-lg! bg-card/80 backdrop-blur-xs rounded-l-lg border-border/50"
-			>
-				<SheetHeader className="shrink-0 px-4 py-4">
-					<div className="relative">
-						<HugeiconsIcon
-							icon={Search01Icon}
-							aria-hidden="true"
-							className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-						/>
-						<Input
-							type="search"
-							aria-label="Search chapters"
-							placeholder="Search chapters"
-							value={chapterQuery}
-							onChange={(event) => setChapterQuery(event.target.value)}
-							className="h-9 pl-9"
-						/>
-					</div>
-				</SheetHeader>
-				<ChapterList open={chaptersOpen}>
-					{visibleChapters.map(({ item, index, label }) => (
-						<button
-							key={`${item.start}-${index}`}
-							type="button"
-							onClick={() => {
-								setChaptersOpen(false);
-								seek(item.start);
-							}}
-							aria-current={index === timeline.index ? true : undefined}
-							className="flex min-h-11 w-full items-center gap-3 rounded border-l-2 border-transparent px-2 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-[current=true]:bg-accent"
-						>
-							<span
-								className="min-w-0 flex-1 truncate text-base font-medium"
-								title={label}
-							>
-								{label}
-							</span>
-							<span className="shrink-0 tabular-nums text-muted-foreground">
-								{timeLabel(item.start)}
-							</span>
-						</button>
-					))}
-					{visibleChapters.length === 0 && (
-						<p className="px-3 py-6 text-sm text-muted-foreground">
-							No chapters found.
-						</p>
-					)}
-				</ChapterList>
-			</SheetContent>
+				chapters={chapterList.map(({ title, start }, index) => ({
+					id: `${start}-${index}`,
+					label: title || `Chapter ${index + 1}`,
+					detail: timeLabel(start),
+				}))}
+				activeIndex={timeline.index}
+				onSelect={(index) => seek(chapterList[index].start)}
+			/>
 		</motion.section>
 	);
 

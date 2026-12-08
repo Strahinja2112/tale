@@ -1,15 +1,8 @@
 "use client";
 
 import { BookLoader } from "@/components/book-loader";
-import { ChapterList } from "@/components/chapter-list";
+import { ChapterSidebar } from "@/components/chapter-sidebar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-	SheetContent,
-	SheetDescription,
-	SheetHeader,
-	SheetTitle,
-} from "@/components/ui/sheet";
 import { Slider } from "@/components/ui/slider";
 import {
 	getProgress,
@@ -106,16 +99,10 @@ export default function Reader({ book: stored, onClose }: Props) {
 	const [chapters, setChapters] = useState<NavItem[]>([]);
 	const [chapterPages, setChapterPages] = useState<(number | null)[]>([]);
 	const [chaptersOpen, setChaptersOpen] = useState(false);
-	const [chapterQuery, setChapterQuery] = useState("");
 	const [size, setSize] = useState(100);
 	const [dark, setDark] = useState(readPageDark);
 	const { resolvedTheme } = useTheme();
 	const chapter = chapters[chapterIndex]?.label.trim();
-	const visibleChapters = chapters
-		.map((item, index) => ({ item, index }))
-		.filter(({ item }) =>
-			item.label.toLowerCase().includes(chapterQuery.trim().toLowerCase()),
-		);
 	useEffect(() => {
 		try {
 			const saved = JSON.parse(localStorage.getItem("tale-reader") || "{}");
@@ -508,10 +495,7 @@ export default function Reader({ book: stored, onClose }: Props) {
 							className="h-14 flex-col gap-1 px-1"
 							isDisabled={!ready || chapters.length === 0}
 							aria-label="Chapters"
-							onPress={() => {
-								setChapterQuery("");
-								setChaptersOpen(true);
-							}}
+							onPress={() => setChaptersOpen(true)}
 						>
 							<HugeiconsIcon icon={BookOpen01Icon} className="size-5" />
 							<span className="text-xs">Chapters</span>
@@ -532,59 +516,19 @@ export default function Reader({ book: stored, onClose }: Props) {
 					</div>
 				</motion.div>
 			</footer>
-			<SheetContent
-				isOpen={chaptersOpen}
+			<ChapterSidebar
+				open={chaptersOpen}
 				onOpenChange={setChaptersOpen}
-				showCloseButton={false}
-				className="w-full max-w-lg! bg-card/80 backdrop-blur-xs rounded-l-lg border-border/50"
-			>
-				<SheetHeader className="shrink-0 px-4 py-4">
-					<div className="relative">
-						<HugeiconsIcon
-							icon={Search01Icon}
-							aria-hidden="true"
-							className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-						/>
-						<Input
-							type="search"
-							aria-label="Search chapters"
-							placeholder="Search chapters"
-							value={chapterQuery}
-							onChange={(event) => setChapterQuery(event.target.value)}
-							className="h-9 pl-9"
-						/>
-					</div>
-				</SheetHeader>
-				<ChapterList open={chaptersOpen}>
-					{visibleChapters.map(({ item, index }) => (
-						<button
-							key={`${item.href}-${index}`}
-							type="button"
-							onClick={() => {
-								setChaptersOpen(false);
-								void navigate(() => rendition.current!.display(item.href));
-							}}
-							aria-current={index === chapterIndex ? true : undefined}
-							className="flex min-h-11 w-full items-center gap-3 rounded-lg border-l-2 border-transparent px-2 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-[current=true]:border-primary aria-[current=true]:bg-accent"
-						>
-							<span
-								className="min-w-0 flex-1 truncate text-base font-medium"
-								title={item.label.trim()}
-							>
-								{item.label.trim()}
-							</span>
-							<span className="shrink-0 tabular-nums text-muted-foreground">
-								{chapterPages[index] ? `p. ${chapterPages[index]}` : "—"}
-							</span>
-						</button>
-					))}
-					{visibleChapters.length === 0 && (
-						<p className="px-3 py-6 text-sm text-muted-foreground">
-							No chapters found.
-						</p>
-					)}
-				</ChapterList>
-			</SheetContent>
+				chapters={chapters.map(({ href, label }, index) => ({
+					id: `${href}-${index}`,
+					label: label.trim(),
+					detail: chapterPages[index] ? `p. ${chapterPages[index]}` : "—",
+				}))}
+				activeIndex={chapterIndex}
+				onSelect={(index) => {
+					void navigate(() => rendition.current!.display(chapters[index].href));
+				}}
+			/>
 		</section>
 	);
 }
