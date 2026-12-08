@@ -1,6 +1,6 @@
 "use client";
 
-import PlaybackProvider from "@/features/audiobooks/player/playback-provider";
+import PlaybackProvider from "@/providers/playback-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider, useTheme } from "next-themes";
 import { PropsWithChildren, useEffect } from "react";

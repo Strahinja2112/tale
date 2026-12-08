@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import AddBookButton from "@/features/library/components/add-book-button";
 import BookTile from "@/features/library/components/book-tile";
 import Reveal from "@/features/library/components/reveal";
-import { useLibrary } from "@/lib/hooks/use-library";
+import { useLibrary } from "@/hooks/use-library";
 import type { StoredBook } from "@/lib/storage/books";
 import { cn } from "@/lib/utils";
 import { Search01Icon } from "@hugeicons/core-free-icons";

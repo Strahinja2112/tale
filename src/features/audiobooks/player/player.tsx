@@ -18,7 +18,7 @@ import { useEffect, useState, type RefObject } from "react";
 import {
 	usePlaybackSession,
 	type StopPlayback,
-} from "../../../lib/hooks/use-playback-session";
+} from "@/hooks/use-playback-session";
 import MiniPlayer from "./mini-player";
 import NightTimerButton from "./night-timer-button";
 import PlaybackIcon from "./playback-icon";

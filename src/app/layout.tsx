@@ -1,4 +1,4 @@
-import Providers from "@/components/providers/providers";
+import Providers from "@/providers/providers";
 import ServiceWorker from "@/components/service-worker";
 import type { Metadata } from "next";
 import { Figtree, Fraunces } from "next/font/google";

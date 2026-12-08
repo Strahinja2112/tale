@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useAudiobookPlayback } from "@/features/audiobooks/player/playback-provider";
+import { useAudiobookPlayback } from "@/hooks/use-audiobook-playback";
 import { getAudiobook } from "@/lib/storage/audiobooks";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";

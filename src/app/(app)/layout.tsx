@@ -1,7 +1,7 @@
 "use client";
 
-import { useAudiobookPlayback } from "@/features/audiobooks/player/playback-provider";
-import { AppShellContext } from "@/features/library/app-shell-context";
+import { useAudiobookPlayback } from "@/hooks/use-audiobook-playback";
+import { AppShellContext } from "@/providers/app-shell-context";
 import AddBookButton from "@/features/library/components/add-book-button";
 import SettingsDrawer from "@/features/settings/settings-drawer";
 import {

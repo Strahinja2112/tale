@@ -1,7 +1,7 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import { useAudiobookPlayback } from "@/features/audiobooks/player/playback-provider";
+import { useAudiobookPlayback } from "@/hooks/use-audiobook-playback";
 import AudiobookTile from "@/features/audiobooks/tile";
 import AddBookButton from "@/features/library/components/add-book-button";
 import Reveal from "@/features/library/components/reveal";

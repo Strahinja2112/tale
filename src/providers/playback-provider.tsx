@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import {
 	createContext,
 	Suspense,
-	useContext,
 	useRef,
 	useState,
 	type Dispatch,
@@ -13,20 +12,14 @@ import {
 	type RefObject,
 	type SetStateAction,
 } from "react";
-import type { StopPlayback } from "../../../lib/hooks/use-playback-session";
-import AudiobookPlayer from "./player";
+import type { StopPlayback } from "@/hooks/use-playback-session";
+import AudiobookPlayer from "@/features/audiobooks/player/player";
 
-const PlaybackContext = createContext<{
+export const PlaybackContext = createContext<{
 	activeBook: StoredAudiobook | null;
 	setActiveBook: Dispatch<SetStateAction<StoredAudiobook | null>>;
 	stopActiveBook: (id: string) => Promise<void>;
 } | null>(null);
-
-export function useAudiobookPlayback() {
-	const playback = useContext(PlaybackContext);
-	if (!playback) throw new Error("Audiobook playback requires a provider.");
-	return playback;
-}
 
 export default function PlaybackProvider({ children }: PropsWithChildren) {
 	const [activeBook, setActiveBook] = useState<StoredAudiobook | null>(null);

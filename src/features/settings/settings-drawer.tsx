@@ -9,7 +9,7 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { RadioGroup } from "@/components/ui/radio-group";
-import { useAppShell } from "@/features/library/app-shell-context";
+import { useAppShell } from "@/hooks/use-app-shell";
 import { Settings02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTheme } from "next-themes";
