@@ -8,11 +8,8 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
 import { RadioGroup } from "@/components/ui/radio-group";
+import { Slider } from "@/components/ui/slider";
 import { useAppShell } from "@/hooks/use-app-shell";
 import {
   audiobookSkipOptions,
@@ -22,7 +19,7 @@ import {
 import { Settings02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTheme } from "next-themes";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { Radio } from "react-aria-components";
 import { toast } from "sonner";
 
@@ -68,7 +65,6 @@ export default function SettingsDrawer() {
   const { resolvedTheme, setTheme } = useTheme();
   const { defaultFolder, setDefaultFolder } = useAppShell();
   const skipSeconds = useAudiobookSkipSeconds();
-  const skipIntervalId = useId();
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -163,24 +159,37 @@ export default function SettingsDrawer() {
               ))}
             </RadioGroup>
           </div>
-          <div className="flex items-center justify-between gap-3 py-3">
-            <label htmlFor={skipIntervalId} className="text-sm font-medium">
-              Audiobook skip interval
-            </label>
-            <NativeSelect
-              id={skipIntervalId}
-              size="sm"
-              value={skipSeconds}
-              onChange={(event) =>
-                setAudiobookSkipSeconds(event.currentTarget.value)
-              }
-            >
-              {audiobookSkipOptions.map((seconds) => (
-                <NativeSelectOption key={seconds} value={seconds}>
-                  {seconds} seconds
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+          <div className="py-3">
+            <div className="flex items-center justify-between gap-3 text-sm font-medium">
+              <span>Audiobook skip interval</span>
+              <span className="tabular-nums">{skipSeconds}s</span>
+            </div>
+            <div className="mt-3 flex flex-col gap-3 px-2">
+              <Slider
+                minValue={0}
+                maxValue={audiobookSkipOptions.length - 1}
+                step={1}
+                value={audiobookSkipOptions.indexOf(skipSeconds)}
+                aria-label={`Audiobook skip interval, ${skipSeconds} seconds`}
+                onChange={(index) =>
+                  setAudiobookSkipSeconds(String(audiobookSkipOptions[index]))
+                }
+              />
+              <div className="relative h-7 w-full" aria-hidden="true">
+                {audiobookSkipOptions.map((seconds, index) => (
+                  <div
+                    key={seconds}
+                    className="absolute flex -translate-x-1/2 flex-col items-center gap-1 text-[10px] tabular-nums text-muted-foreground"
+                    style={{
+                      left: `${(index / (audiobookSkipOptions.length - 1)) * 100}%`,
+                    }}
+                  >
+                    <span className="h-2 w-px bg-border" />
+                    <span>{seconds}s</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
           <div className="py-3">
             <h3 className="text-sm font-medium">Default book folder</h3>
