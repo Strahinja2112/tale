@@ -13,6 +13,46 @@ export default function ReadingScreen({ id }: { id: string }) {
   const [result, setResult] = useState<
     { book: StoredBook } | { error: string }
   >();
+  const isReading = Boolean(
+    result && "book" in result && result.book.id === id,
+  );
+
+  useEffect(() => {
+    const wakeLock = navigator.wakeLock;
+    if (!isReading || !wakeLock) return;
+
+    let cancelled = false;
+    let requesting = false;
+    let lock: WakeLockSentinel | undefined;
+
+    async function keepScreenAwake() {
+      if (
+        document.visibilityState !== "visible" ||
+        requesting ||
+        (lock && !lock.released)
+      )
+        return;
+
+      requesting = true;
+      try {
+        const acquired = await wakeLock.request("screen");
+        if (cancelled) await acquired.release();
+        else lock = acquired;
+      } catch {
+        // The browser may deny the lock when hidden or in power-saving mode.
+      } finally {
+        requesting = false;
+      }
+    }
+
+    document.addEventListener("visibilitychange", keepScreenAwake);
+    void keepScreenAwake();
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", keepScreenAwake);
+      if (lock && !lock.released) void lock.release().catch(() => {});
+    };
+  }, [isReading]);
 
   useEffect(() => {
     let cancelled = false;
