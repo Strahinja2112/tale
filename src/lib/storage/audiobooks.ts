@@ -132,6 +132,21 @@ export async function saveAudiobookCover(
   id: string,
   cover: Blob | null,
 ): Promise<void> {
+  await updateAudiobookDetails(id, { cover });
+}
+
+export async function fillAudiobookDetails(
+  id: string,
+  { author, cover }: Pick<AudiobookSummary, "author" | "cover">,
+): Promise<void> {
+  await updateAudiobookDetails(id, { author, cover }, true);
+}
+
+async function updateAudiobookDetails(
+  id: string,
+  details: Pick<AudiobookSummary, "author" | "cover">,
+  fillMissing = false,
+): Promise<void> {
   const db = await database(AUDIO_DATABASE);
   try {
     await new Promise<void>((resolve, reject) => {
@@ -140,7 +155,12 @@ export async function saveAudiobookCover(
       const lookup = store.get(id);
       lookup.onsuccess = () => {
         if (!lookup.result) return;
-        const updated: AudiobookRecord = { ...lookup.result, cover };
+        const book = lookup.result as AudiobookRecord;
+        const updated: AudiobookRecord = {
+          ...book,
+          author: book.author || details.author,
+          cover: fillMissing ? (book.cover ?? details.cover) : details.cover,
+        };
         store.put(updated);
         transaction.objectStore(SHELF).put(summarize(updated));
       };

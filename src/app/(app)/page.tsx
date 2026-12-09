@@ -10,6 +10,7 @@ import { useShelf } from "@/hooks/use-shelf";
 import { readAudioMetadata } from "@/lib/audio-metadata";
 import {
 	deleteAudioProgress,
+	fillAudiobookDetails,
 	getAudiobook,
 	listAudiobooks,
 	listAudioProgress,
@@ -154,6 +155,41 @@ export default function AudiobookLibrary() {
 		}
 	}
 
+	async function retryDetails(id: string) {
+		const toastId = toast.loading("Reading audiobook details…");
+		try {
+			const book = await getAudiobook(id, true);
+			if (!book)
+				throw new Error("This audiobook is no longer in your library.");
+			const { author, cover } = await readAudioMetadata(book.file);
+			if (!(author && !book.author) && !(cover && !book.cover)) {
+				toast.info("No additional author or cover found in the audio file.", {
+					id: toastId,
+				});
+				return;
+			}
+			await fillAudiobookDetails(id, { author, cover });
+			setActiveBook((active) =>
+				active?.id === id
+					? {
+							...active,
+							author: active.author || author,
+							cover: active.cover ?? cover,
+						}
+					: active,
+			);
+			refreshShelf("listen");
+			toast.success("Audiobook details updated.", { id: toastId });
+		} catch (error) {
+			toast.error(
+				error instanceof Error
+					? error.message
+					: "Could not read audiobook details.",
+				{ id: toastId },
+			);
+		}
+	}
+
 	function openBook(id: string) {
 		startOpeningBook(() => router.push(`/listen/${id}`));
 	}
@@ -254,6 +290,7 @@ export default function AudiobookLibrary() {
 													onRemove={() => void remove(book)}
 													onClearProgress={() => void clearProgress(book)}
 													onChangeCover={(file) => changeCover(book.id, file)}
+													onRetryDetails={() => void retryDetails(book.id)}
 												/>
 											);
 										})}
@@ -279,6 +316,7 @@ export default function AudiobookLibrary() {
 											onListen={() => openBook(book.id)}
 											onRemove={() => void remove(book)}
 											onChangeCover={(file) => changeCover(book.id, file)}
+											onRetryDetails={() => void retryDetails(book.id)}
 										/>
 									))}
 								</ul>
