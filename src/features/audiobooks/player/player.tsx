@@ -3,8 +3,12 @@
 import { ChapterSidebar } from "@/components/chapter-sidebar";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { refreshShelf } from "@/features/library/shelf-updates";
 import BookCover from "@/features/library/components/book-cover";
+import { refreshShelf } from "@/features/library/shelf-updates";
+import {
+	usePlaybackSession,
+	type StopPlayback,
+} from "@/hooks/use-playback-session";
 import { audioChapterTimeline } from "@/lib/audio-metadata";
 import type { StoredAudiobook } from "@/lib/storage/audiobooks";
 import { timeLabel } from "@/lib/utils";
@@ -16,10 +20,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useDragControls, useReducedMotion } from "motion/react";
 import { useEffect, useState, type RefObject } from "react";
-import {
-	usePlaybackSession,
-	type StopPlayback,
-} from "@/hooks/use-playback-session";
+import PlayerHeader from "./header";
 import MiniPlayer from "./mini-player";
 import NightTimerButton from "./night-timer-button";
 import PlaybackIcon from "./playback-icon";
@@ -199,7 +200,7 @@ export default function AudiobookPlayer({
 					</h2>
 					<p className="mt-5 tabular-nums text-muted-foreground">
 						{chapter
-							? `${chapter} (${timeLabel(chapterPosition)} / ${timeLabel(chapterDuration)})`
+							? `${chapter} ${progressView === "book" ? timeLabel(chapterPosition) + "/" + timeLabel(chapterDuration) : ""}`
 							: book.author}
 					</p>
 				</motion.div>
