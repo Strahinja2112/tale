@@ -24,7 +24,6 @@ export default function AudiobookTile({
 	onRemove,
 	onClearProgress,
 	onChangeCover,
-	onRetryDetails,
 }: {
 	book: AudiobookSummary;
 	continued?: boolean;
@@ -33,7 +32,6 @@ export default function AudiobookTile({
 	onRemove: () => void;
 	onClearProgress?: () => void;
 	onChangeCover: (file: File) => Promise<boolean>;
-	onRetryDetails: () => void;
 }) {
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -116,18 +114,6 @@ export default function AudiobookTile({
 							onChangeCover={onChangeCover}
 							onSaved={() => setSettingsOpen(false)}
 						/>
-						{(!book.author || !book.cover) && (
-							<Button
-								variant="outline"
-								className="min-h-11 rounded-lg"
-								onPress={() => {
-									setSettingsOpen(false);
-									onRetryDetails();
-								}}
-							>
-								Retry audiobook details
-							</Button>
-						)}
 						{onClearProgress && (
 							<Button
 								variant="destructive"
