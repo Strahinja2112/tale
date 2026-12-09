@@ -4,6 +4,7 @@ import { BookLoader } from "@/components/book-loader";
 import { Input } from "@/components/ui/input";
 import AddBookButton from "@/features/library/components/add-book-button";
 import BookTile from "@/features/library/components/book-tile";
+import ContinueShelf from "@/features/library/components/continue-shelf";
 import Reveal from "@/features/library/components/reveal";
 import { useLibrary } from "@/hooks/use-library";
 import type { BookSummary } from "@/lib/storage/books";
@@ -141,35 +142,20 @@ export default function Home() {
 			{loading ? null : books.length ? (
 				<>
 					{continuing.length > 0 && (
-						<Reveal delay={0.28}>
-							<section
-								className="relative left-1/2 mt-8 w-screen -translate-x-1/2 bg-card"
-								aria-labelledby="continue-heading"
-							>
-								<div className="mx-auto max-w-6xl px-5 py-5 sm:px-8 sm:py-6">
-									<h2
-										id="continue-heading"
-										className="mb-4 text-lg font-semibold"
-									>
-										Continue reading
-									</h2>
-									<ul className="flex gap-2 overflow-x-auto pb-2">
-										{continuing.map((book) => (
-											<BookTile
-												key={book.id}
-												book={book}
-												continued
-												progress={progress.get(book.id)?.percentage}
-												onRead={() => openBook(book.id)}
-												onRemove={() => void deleteBook(book)}
-												onClearProgress={() => void clearReadingProgress(book)}
-												onChangeCover={(file) => changeCover(book.id, file)}
-											/>
-										))}
-									</ul>
-								</div>
-							</section>
-						</Reveal>
+						<ContinueShelf title="Continue reading">
+							{continuing.map((book) => (
+								<BookTile
+									key={book.id}
+									book={book}
+									continued
+									progress={progress.get(book.id)?.percentage}
+									onRead={() => openBook(book.id)}
+									onRemove={() => void deleteBook(book)}
+									onClearProgress={() => void clearReadingProgress(book)}
+									onChangeCover={(file) => changeCover(book.id, file)}
+								/>
+							))}
+						</ContinueShelf>
 					)}
 					{remaining.length > 0 && (
 						<Reveal delay={continuing.length ? 0.36 : 0.28}>

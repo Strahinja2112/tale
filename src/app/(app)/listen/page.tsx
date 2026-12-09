@@ -3,6 +3,7 @@
 import { Input } from "@/components/ui/input";
 import AudiobookTile from "@/features/audiobooks/tile";
 import AddBookButton from "@/features/library/components/add-book-button";
+import ContinueShelf from "@/features/library/components/continue-shelf";
 import Reveal from "@/features/library/components/reveal";
 import { refreshShelf } from "@/features/library/shelf-updates";
 import { useAudiobookPlayback } from "@/hooks/use-audiobook-playback";
@@ -222,45 +223,27 @@ export default function AudiobookLibrary() {
 			{loading ? null : books.length ? (
 				<>
 					{continuing.length > 0 && (
-						<Reveal delay={0.28}>
-							<section
-								className="relative left-1/2 mt-8 w-screen -translate-x-1/2 bg-card"
-								aria-labelledby="continue-listening-heading"
-							>
-								<div className="mx-auto max-w-6xl px-5 py-5 sm:px-8 sm:py-6">
-									<h2
-										id="continue-listening-heading"
-										className="mb-4 text-lg font-semibold"
-									>
-										Continue listening
-									</h2>
-									<ul className="flex gap-2 overflow-x-auto pb-2">
-										{continuing.map((book) => {
-											const saved = progress.get(book.id);
-											return (
-												<AudiobookTile
-													key={book.id}
-													book={book}
-													continued
-													progress={
-														saved?.duration
-															? Math.min(
-																	100,
-																	(saved.seconds / saved.duration) * 100,
-																)
-															: undefined
-													}
-													onListen={() => openBook(book.id)}
-													onRemove={() => void remove(book)}
-													onClearProgress={() => void clearProgress(book)}
-													onChangeCover={(file) => changeCover(book.id, file)}
-												/>
-											);
-										})}
-									</ul>
-								</div>
-							</section>
-						</Reveal>
+						<ContinueShelf title="Continue listening">
+							{continuing.map((book) => {
+								const saved = progress.get(book.id);
+								return (
+									<AudiobookTile
+										key={book.id}
+										book={book}
+										continued
+										progress={
+											saved?.duration
+												? Math.min(100, (saved.seconds / saved.duration) * 100)
+												: undefined
+										}
+										onListen={() => openBook(book.id)}
+										onRemove={() => void remove(book)}
+										onClearProgress={() => void clearProgress(book)}
+										onChangeCover={(file) => changeCover(book.id, file)}
+									/>
+								);
+							})}
+						</ContinueShelf>
 					)}
 					{remaining.length > 0 && (
 						<Reveal delay={continuing.length ? 0.36 : 0.28}>
