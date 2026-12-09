@@ -41,7 +41,7 @@ export function SettingsGroup({
 		<section aria-labelledby={titleId}>
 			<h3
 				id={titleId}
-				className="mb-2 px-3 text-xs font-medium text-muted-foreground"
+				className="mb-2 text-sm font-medium text-muted-foreground"
 			>
 				{title}
 			</h3>
