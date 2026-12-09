@@ -6,19 +6,26 @@ import { getAudiobook } from "@/lib/storage/audiobooks";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
+import AudiobookLoadingScreen from "../loading";
+
 export default function Page() {
 	return (
-		<Suspense fallback={null}>
+		<Suspense fallback={<AudiobookLoadingScreen />}>
 			<ListenPage />
 		</Suspense>
 	);
 }
 
 function ListenPage() {
-	const { id } = useParams<{ id: string }>();
+	const { id } = useParams<{
+		id: string;
+	}>();
 	const router = useRouter();
 	const { activeBook, setActiveBook } = useAudiobookPlayback();
-	const [failure, setFailure] = useState<{ id: string; message: string }>();
+	const [failure, setFailure] = useState<{
+		id: string;
+		message: string;
+	}>();
 	const active = activeBook?.id === id;
 
 	useEffect(() => {
