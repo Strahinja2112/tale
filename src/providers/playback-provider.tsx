@@ -34,8 +34,41 @@ export const PlaybackContext = createContext<{
 export default function PlaybackProvider({ children }: PropsWithChildren) {
 	const [activeBook, setActiveBook] = useState<StoredAudiobook | null>(null);
 	const stopPlaybackRef = useRef<StopPlayback>(null);
+	async function stopActiveBook(id: string) {
+		const pendingSave = stopPlaybackRef.current?.(id);
+		if (readPlaybackSession()?.id === id) writePlaybackSession(null);
+		setActiveBook((book) => (book?.id === id ? null : book));
+		await pendingSave;
+	}
+
+	return (
+		<PlaybackContext.Provider
+			value={{ activeBook, setActiveBook, stopActiveBook }}
+		>
+			{children}
+			<Suspense fallback={null}>
+				<PlaybackHost
+					book={activeBook}
+					setActiveBook={setActiveBook}
+					stopPlaybackRef={stopPlaybackRef}
+				/>
+			</Suspense>
+		</PlaybackContext.Provider>
+	);
+}
+
+function PlaybackHost({
+	book,
+	setActiveBook,
+	stopPlaybackRef,
+}: {
+	book: StoredAudiobook | null;
+	setActiveBook: Dispatch<SetStateAction<StoredAudiobook | null>>;
+	stopPlaybackRef: RefObject<StopPlayback | null>;
+}) {
+	const router = useRouter();
 	const pathname = usePathname();
-	const activeId = activeBook?.id;
+	const activeId = book?.id;
 
 	useEffect(() => {
 		if (activeId) {
@@ -61,38 +94,9 @@ export default function PlaybackProvider({ children }: PropsWithChildren) {
 		return () => {
 			cancelled = true;
 		};
-	}, [activeId, pathname]);
+	}, [activeId, pathname, setActiveBook]);
 
-	async function stopActiveBook(id: string) {
-		const pendingSave = stopPlaybackRef.current?.(id);
-		if (readPlaybackSession()?.id === id) writePlaybackSession(null);
-		setActiveBook((book) => (book?.id === id ? null : book));
-		await pendingSave;
-	}
-
-	return (
-		<PlaybackContext.Provider
-			value={{ activeBook, setActiveBook, stopActiveBook }}
-		>
-			{children}
-			{activeBook && (
-				<Suspense fallback={null}>
-					<PlaybackHost book={activeBook} stopPlaybackRef={stopPlaybackRef} />
-				</Suspense>
-			)}
-		</PlaybackContext.Provider>
-	);
-}
-
-function PlaybackHost({
-	book,
-	stopPlaybackRef,
-}: {
-	book: StoredAudiobook;
-	stopPlaybackRef: RefObject<StopPlayback | null>;
-}) {
-	const pathname = usePathname();
-	const router = useRouter();
+	if (!book) return null;
 	const expanded = pathname === `/listen/${book.id}`;
 
 	return (
