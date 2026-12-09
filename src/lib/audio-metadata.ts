@@ -1,4 +1,4 @@
-import type { AudiobookTrack } from "@/lib/storage/audiobooks";
+import { linkFile } from "./storage/linked-file";
 
 export async function readAudioMetadata(file: File) {
 	const { parseBlob, selectCover } = await import("music-metadata");
@@ -73,24 +73,45 @@ function readTrackDuration(file: File): Promise<number> {
 	});
 }
 
-export async function readAudiobookFolder(files: File[]) {
+export async function readAudiobookFolder(
+	directory: FileSystemDirectoryHandle,
+) {
+	const entries: { handle: FileSystemFileHandle; path: string }[] = [];
+	async function collect(folder: FileSystemDirectoryHandle, path: string) {
+		const children = folder as FileSystemDirectoryHandle & {
+			values(): AsyncIterable<FileSystemHandle>;
+		};
+		for await (const child of children.values()) {
+			const childPath = `${path}/${child.name}`;
+			if (child.kind === "directory") {
+				await collect(child as FileSystemDirectoryHandle, childPath);
+			} else if (/\.(mp3|m4a|m4b)$/i.test(child.name)) {
+				entries.push({
+					handle: child as FileSystemFileHandle,
+					path: childPath,
+				});
+			}
+		}
+	}
+	await collect(directory, directory.name);
 	const order = new Intl.Collator(undefined, { numeric: true });
-	const [first, ...remaining] = files
-		.filter((file) => /\.(mp3|m4a|m4b)$/i.test(file.name))
-		.sort((a, b) => order.compare(a.webkitRelativePath, b.webkitRelativePath));
-	if (!first) throw new Error("Choose a folder containing MP3, M4A, or M4B files.");
+	const [first, ...remaining] = entries.sort((a, b) =>
+		order.compare(a.path, b.path),
+	);
+	if (!first)
+		throw new Error("Choose a folder containing MP3, M4A, or M4B files.");
 
-	async function readTrack(file: File): Promise<AudiobookTrack> {
+	async function readTrack({ handle, path }: (typeof entries)[number]) {
+		const file = await handle.getFile();
 		return {
-			file,
-			path: file.webkitRelativePath,
+			file: linkFile(handle, file),
+			path,
 			duration: await readTrackDuration(file),
 		};
 	}
 
-	const tracks: [AudiobookTrack, ...AudiobookTrack[]] = [
-		await readTrack(first),
-	];
-	for (const file of remaining) tracks.push(await readTrack(file));
-	return { title: first.webkitRelativePath.split("/")[0], tracks };
+	const firstTrack = await readTrack(first);
+	const tracks: [typeof firstTrack, ...(typeof firstTrack)[]] = [firstTrack];
+	for (const entry of remaining) tracks.push(await readTrack(entry));
+	return { title: directory.name, tracks };
 }

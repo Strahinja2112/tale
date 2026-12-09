@@ -1,14 +1,38 @@
 import { expect, test } from "@playwright/test";
-import { resolve } from "node:path";
+import { readFile } from "node:fs/promises";
+import { basename, resolve } from "node:path";
+import type { Page } from "@playwright/test";
 
 const epub = resolve("tests/fixtures/Two Chapters.epub");
 const audiobook = resolve("tests/fixtures/Silent Audiobook.mp3");
+
+async function useLinkedFilePicker(page: Page, path: string) {
+  const bytes = Array.from(await readFile(path));
+  await page.evaluate(
+    async ({ bytes, name }) => {
+      const directory = await navigator.storage.getDirectory();
+      const handle = await directory.getFileHandle(name, { create: true });
+      const writer = await handle.createWritable();
+      await writer.write(Uint8Array.from(bytes));
+      await writer.close();
+      Object.defineProperty(window, "showOpenFilePicker", {
+        configurable: true,
+        value: async () => [handle],
+      });
+    },
+    { bytes, name: basename(path) },
+  );
+}
 
 test("imports an EPUB and resumes at the selected chapter after reload", async ({
   page,
 }) => {
   await page.goto("/read");
-  await page.getByLabel("Choose ebook file").first().setInputFiles(epub);
+  await useLinkedFilePicker(page, epub);
+  await page
+    .getByRole("button", { name: "Add ebook" })
+    .filter({ visible: true })
+    .click();
   await page.getByRole("button", { name: "Read Two Chapters" }).click();
   await expect(
     page.getByRole("region", { name: "Reading Two Chapters" }),
@@ -26,16 +50,32 @@ test("imports an EPUB and resumes at the selected chapter after reload", async (
   await page.reload();
   await page.getByRole("button", { name: "Continue Two Chapters" }).click();
   await expect(chapter).toBeVisible();
+
+  await page.evaluate(async (name) => {
+    const directory = await navigator.storage.getDirectory();
+    await directory.removeEntry(name);
+  }, basename(epub));
+  await page.reload();
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "The original file is missing." }),
+  ).toBeVisible();
 });
 
 test("keeps one audio session while browsing and restores position after reload", async ({
   page,
 }) => {
   await page.goto("/");
+  await useLinkedFilePicker(page, audiobook);
   await page
-    .getByLabel("Choose audiobook file")
-    .first()
-    .setInputFiles(audiobook);
+    .getByRole("button", { name: "Add audiobook" })
+    .filter({ visible: true })
+    .click();
+  await page
+    .getByRole("menuitem")
+    .filter({ hasText: /^File$/ })
+    .click();
   await page
     .getByRole("button", { name: "Listen to Silent Audiobook" })
     .click();

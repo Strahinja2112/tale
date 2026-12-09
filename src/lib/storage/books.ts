@@ -1,4 +1,5 @@
 import { database } from "./database";
+import { openFile, type LinkedFile } from "./linked-file";
 import { backfillShelf } from "./shelf-records";
 
 export type BookSummary = {
@@ -14,6 +15,8 @@ export type StoredBook = BookSummary & {
   file: File;
 };
 
+type BookRecord = BookSummary & { file: File | LinkedFile };
+
 type ShelfRecord = BookSummary & { sourceKey: string };
 
 function summarize({
@@ -24,7 +27,7 @@ function summarize({
   format,
   addedAt,
   file,
-}: StoredBook): ShelfRecord {
+}: BookRecord): ShelfRecord {
   return {
     id,
     title,
@@ -81,19 +84,24 @@ export async function listBooks(): Promise<BookSummary[]> {
   }
 }
 
-export async function getBook(id: string): Promise<StoredBook | undefined> {
+export async function getBook(
+  id: string,
+  requestAccess = false,
+): Promise<StoredBook | undefined> {
   const db = await database(BOOK_DATABASE);
   try {
-    return await request<StoredBook | undefined>(
+    const book = await request<BookRecord | undefined>(
       db.transaction(BOOKS).objectStore(BOOKS).get(id),
     );
+    if (book)
+      return { ...book, file: await openFile(book.file, requestAccess) };
   } finally {
     db.close();
   }
 }
 
 export async function addBook(
-  file: File,
+  file: LinkedFile,
   title: string,
   author?: string,
   cover?: Blob | null,
@@ -101,7 +109,7 @@ export async function addBook(
 ): Promise<string> {
   const db = await database(BOOK_DATABASE);
   try {
-    const book: StoredBook = {
+    const book: BookRecord = {
       id: crypto.randomUUID(),
       title,
       author,
@@ -142,7 +150,7 @@ export async function saveCover(id: string, cover: Blob | null): Promise<void> {
       const lookup = store.get(id);
       lookup.onsuccess = () => {
         if (!lookup.result) return;
-        const updated: StoredBook = { ...lookup.result, cover };
+        const updated: BookRecord = { ...lookup.result, cover };
         store.put(updated);
         transaction.objectStore(SHELF).put(summarize(updated));
       };

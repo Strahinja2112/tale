@@ -19,7 +19,11 @@ function ListenPage() {
 	const { id } = useParams<{ id: string }>();
 	const router = useRouter();
 	const { activeBook, setActiveBook } = useAudiobookPlayback();
-	const [failure, setFailure] = useState<{ id: string; message: string }>();
+	const [failure, setFailure] = useState<{
+		id: string;
+		message: string;
+		retry?: boolean;
+	}>();
 	const active = activeBook?.id === id;
 
 	useEffect(() => {
@@ -35,9 +39,16 @@ function ListenPage() {
 						message: "This audiobook is no longer in your library.",
 					});
 			})
-			.catch(() => {
+			.catch((error: unknown) => {
 				if (!cancelled)
-					setFailure({ id, message: "Could not open this audiobook." });
+					setFailure({
+						id,
+						message:
+							error instanceof Error
+								? error.message
+								: "Could not open this audiobook.",
+						retry: true,
+					});
 			});
 		return () => {
 			cancelled = true;
@@ -50,6 +61,34 @@ function ListenPage() {
 	return (
 		<main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
 			<p role="alert">{failure.message}</p>
+			{failure.retry && (
+				<Button
+					className="mt-4 mr-2"
+					onPress={async () => {
+						setFailure(undefined);
+						try {
+							const book = await getAudiobook(id, true);
+							if (book) setActiveBook(book);
+							else
+								setFailure({
+									id,
+									message: "This audiobook is no longer in your library.",
+								});
+						} catch (error) {
+							setFailure({
+								id,
+								message:
+									error instanceof Error
+										? error.message
+										: "Could not open this audiobook.",
+								retry: true,
+							});
+						}
+					}}
+				>
+					Retry file access
+				</Button>
+			)}
 			<Button className="mt-4" onPress={() => router.push("/")}>
 				Back to audiobooks
 			</Button>

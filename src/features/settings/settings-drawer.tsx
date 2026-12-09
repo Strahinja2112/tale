@@ -194,8 +194,7 @@ export default function SettingsDrawer() {
               </div>
             ) : canPickFolder === false ? (
               <p className="mt-2 text-sm text-muted-foreground">
-                This browser cannot set a default folder. Add book still opens
-                its file picker.
+                This browser cannot set a default folder.
               </p>
             ) : null}
           </div>
