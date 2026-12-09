@@ -1,12 +1,17 @@
 "use client";
 
 import { BookLoader } from "@/components/book-loader";
-import type { StoredAudiobook } from "@/lib/storage/audiobooks";
+import { getAudiobook, type StoredAudiobook } from "@/lib/storage/audiobooks";
+import {
+	readPlaybackSession,
+	writePlaybackSession,
+} from "@/lib/storage/playback-session";
 import { usePathname, useRouter } from "next/navigation";
 import {
 	createContext,
 	lazy,
 	Suspense,
+	useEffect,
 	useRef,
 	useState,
 	type Dispatch,
@@ -29,9 +34,38 @@ export const PlaybackContext = createContext<{
 export default function PlaybackProvider({ children }: PropsWithChildren) {
 	const [activeBook, setActiveBook] = useState<StoredAudiobook | null>(null);
 	const stopPlaybackRef = useRef<StopPlayback>(null);
+	const pathname = usePathname();
+	const activeId = activeBook?.id;
+
+	useEffect(() => {
+		if (activeId) {
+			if (readPlaybackSession()?.id !== activeId)
+				writePlaybackSession({ id: activeId });
+			return;
+		}
+		// The expanded player route opens the book named in its URL.
+		if (pathname?.startsWith("/listen/")) return;
+		const session = readPlaybackSession();
+		if (!session) return;
+
+		let cancelled = false;
+		void getAudiobook(session.id)
+			.then((book) => {
+				if (cancelled || readPlaybackSession()?.id !== session.id) return;
+				if (book) setActiveBook((current) => current ?? book);
+				else writePlaybackSession(null);
+			})
+			.catch(() => {
+				// A temporary storage error can be retried on the next refresh.
+			});
+		return () => {
+			cancelled = true;
+		};
+	}, [activeId, pathname]);
 
 	async function stopActiveBook(id: string) {
 		const pendingSave = stopPlaybackRef.current?.(id);
+		if (readPlaybackSession()?.id === id) writePlaybackSession(null);
 		setActiveBook((book) => (book?.id === id ? null : book));
 		await pendingSave;
 	}
@@ -76,7 +110,9 @@ function PlaybackHost({
 				book={book}
 				stopPlaybackRef={stopPlaybackRef}
 				expanded={expanded}
-				showMiniPlayer={pathname === "/" || pathname === "/read"}
+				showMiniPlayer={
+					pathname === "/" || pathname === "/listen" || pathname === "/read"
+				}
 				onClose={() => router.replace("/")}
 			/>
 		</Suspense>

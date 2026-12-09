@@ -6,6 +6,10 @@ import {
 	type StoredAudiobook,
 } from "@/lib/storage/audiobooks";
 import {
+	readPlaybackSession,
+	writePlaybackSession,
+} from "@/lib/storage/playback-session";
+import {
 	useCallback,
 	useEffect,
 	useEffectEvent,
@@ -61,6 +65,8 @@ export function usePlaybackSession(
 
 	const save = useCallback(
 		(seconds: number) => {
+			if (readPlaybackSession()?.id === book.id)
+				writePlaybackSession({ id: book.id, seconds });
 			saveQueue.current = saveQueue.current
 				.catch(() => {})
 				.then(() => saveAudioProgress(book.id, seconds, durationRef.current))
@@ -152,7 +158,11 @@ export function usePlaybackSession(
 				return null;
 			})
 			.then((seconds) => {
-				if (cancelled || seconds === null) return;
+				if (cancelled) return;
+				const session = readPlaybackSession();
+				if (session?.id === book.id && session.seconds !== undefined)
+					seconds = session.seconds;
+				if (seconds === null) return;
 				const index = Math.max(
 					0,
 					tracks?.findLastIndex(({ start }) => start <= seconds) ?? 0,
@@ -172,18 +182,30 @@ export function usePlaybackSession(
 	}, [book.id, currentPosition, loadTrack, save, tracks]);
 
 	useEffect(() => {
-		const persist = () => {
-			if (document.visibilityState === "visible") return;
+		function persist() {
 			const element = audio.current;
 			if (ready.current && element) save(currentPosition(element));
-		};
-		window.addEventListener("pagehide", persist);
-		document.addEventListener("visibilitychange", persist);
+		}
+		function onVisibilityChange() {
+			if (document.visibilityState === "hidden") persist();
+		}
+		function onPageHide() {
+			const element = audio.current;
+			if (!element || !objectUrl.current) return;
+			const seconds = ready.current
+				? currentPosition(element)
+				: (tracks?.[trackIndex.current]?.start ?? 0) + resumeAt.current;
+			if (ready.current) save(seconds);
+			else if (readPlaybackSession()?.id === book.id)
+				writePlaybackSession({ id: book.id, seconds });
+		}
+		window.addEventListener("pagehide", onPageHide);
+		document.addEventListener("visibilitychange", onVisibilityChange);
 		return () => {
-			window.removeEventListener("pagehide", persist);
-			document.removeEventListener("visibilitychange", persist);
+			window.removeEventListener("pagehide", onPageHide);
+			document.removeEventListener("visibilitychange", onVisibilityChange);
 		};
-	}, [currentPosition, save]);
+	}, [book.id, currentPosition, save, tracks]);
 
 	useEffect(() => {
 		if (!navigator.mediaSession || typeof MediaMetadata === "undefined") return;

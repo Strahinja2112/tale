@@ -76,7 +76,10 @@ test("keeps one audio session while browsing and restores position after reload"
     page.getByRole("button", { name: "Continue Silent Audiobook" }),
   ).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Continue Silent Audiobook" }).click();
+  await expect(miniPlayer).toBeVisible();
+  await expect(
+    miniPlayer.getByRole("button", { name: "Play audiobook" }),
+  ).toBeVisible();
   await expect
     .poll(() =>
       audio.evaluate((element) => (element as HTMLAudioElement).currentTime),
