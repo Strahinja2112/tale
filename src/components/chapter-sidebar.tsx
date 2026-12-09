@@ -54,7 +54,7 @@ export function ChapterSidebar({
 			isOpen={open}
 			onOpenChange={changeOpen}
 			showCloseButton={false}
-			className="w-full max-w-lg! bg-card/80 backdrop-blur-xs rounded-l-lg border-border/50"
+			className="w-full max-w-lg! dark:bg-card/80 backdrop-blur-xs rounded-l-lg border-border/50"
 		>
 			<SheetHeader className="shrink-0 px-4 py-4">
 				<SheetTitle className="sr-only">Chapters</SheetTitle>
