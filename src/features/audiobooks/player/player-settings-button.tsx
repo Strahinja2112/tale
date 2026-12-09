@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RadioGroup } from "@/components/ui/radio-group";
 import {
 	SettingsContent,
 	SettingsGroup,
@@ -9,11 +9,18 @@ import {
 	BookOpen01Icon,
 	ListViewIcon,
 	Settings02Icon,
+	Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
+import { Radio } from "react-aria-components";
 
 export type ProgressView = "book" | "chapter";
+
+const progressViews = [
+	{ value: "book", label: "Full book", icon: BookOpen01Icon },
+	{ value: "chapter", label: "Chapter", icon: ListViewIcon },
+] as const;
 
 export default function PlayerSettingsButton({
 	progressView,
@@ -42,25 +49,37 @@ export default function PlayerSettingsButton({
 			</Button>
 			<SettingsContent title="Player settings">
 				<SettingsGroup title="Progress view">
-					<Tabs
-						selectedKey={progressView}
-						onSelectionChange={(value) => {
+					<RadioGroup
+						aria-label="Progress view"
+						value={progressView}
+						onChange={(value) => {
 							if (value === "book" || value === "chapter")
 								onProgressViewChange(value);
 						}}
-						className="p-2"
+						className="gap-0 divide-y divide-border/70"
 					>
-						<TabsList aria-label="Progress view" className="w-full">
-							<TabsTrigger id="book">
-								<HugeiconsIcon icon={BookOpen01Icon} aria-hidden="true" />
-								Full book
-							</TabsTrigger>
-							<TabsTrigger id="chapter">
-								<HugeiconsIcon icon={ListViewIcon} aria-hidden="true" />
-								Chapter
-							</TabsTrigger>
-						</TabsList>
-					</Tabs>
+						{progressViews.map(({ value, label, icon }) => (
+							<Radio
+								key={value}
+								value={value}
+								className="group/radio flex min-h-10 cursor-pointer items-center gap-3 px-3 py-1.5 text-sm outline-none hover:bg-muted/50 data-focus-visible:bg-muted"
+							>
+								<span className="grid size-6 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
+									<HugeiconsIcon
+										icon={icon}
+										className="size-4"
+										aria-hidden="true"
+									/>
+								</span>
+								<span className="flex-1">{label}</span>
+								<HugeiconsIcon
+									icon={Tick02Icon}
+									className="size-4 text-primary opacity-0 group-data-selected/radio:opacity-100"
+									aria-hidden="true"
+								/>
+							</Radio>
+						))}
+					</RadioGroup>
 				</SettingsGroup>
 			</SettingsContent>
 		</Drawer>
