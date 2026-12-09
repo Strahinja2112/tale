@@ -6,7 +6,11 @@ import {
 	DrawerTitle,
 } from "@/components/ui/drawer";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Settings02Icon } from "@hugeicons/core-free-icons";
+import {
+	BookOpen01Icon,
+	ListViewIcon,
+	Settings02Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
 
@@ -52,8 +56,14 @@ export default function PlayerSettingsButton({
 						className="mt-3"
 					>
 						<TabsList aria-label="Progress view" className="w-full">
-							<TabsTrigger id="book">Full book</TabsTrigger>
-							<TabsTrigger id="chapter">Chapter</TabsTrigger>
+							<TabsTrigger id="book">
+								<HugeiconsIcon icon={BookOpen01Icon} aria-hidden="true" />
+								Full book
+							</TabsTrigger>
+							<TabsTrigger id="chapter">
+								<HugeiconsIcon icon={ListViewIcon} aria-hidden="true" />
+								Chapter
+							</TabsTrigger>
 						</TabsList>
 					</Tabs>
 				</div>
