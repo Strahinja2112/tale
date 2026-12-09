@@ -1,10 +1,13 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
 import AddBookButton from "@/features/library/components/add-book-button";
 import BookTile from "@/features/library/components/book-tile";
 import ContinueShelf from "@/features/library/components/continue-shelf";
 import Reveal from "@/features/library/components/reveal";
+import {
+	ShelfSearch,
+	useShelfSearch,
+} from "@/features/library/components/shelf-search";
 import { refreshShelf } from "@/features/library/shelf-updates";
 import { useAudiobookPlayback } from "@/hooks/use-audiobook-playback";
 import { useShelf } from "@/hooks/use-shelf";
@@ -19,8 +22,6 @@ import {
 	type AudiobookSummary,
 } from "@/lib/storage/audiobooks";
 import { cn } from "@/lib/utils";
-import { Search01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -48,8 +49,7 @@ export default function AudiobookLibrary() {
 		listAudioProgress,
 	);
 	const [headline, setHeadline] = useState<string | null>(null);
-	const [query, setQuery] = useState("");
-	const [debouncedQuery, setDebouncedQuery] = useState("");
+	const { query, setQuery, matches } = useShelfSearch(books);
 	const [, startOpeningBook] = useTransition();
 
 	useEffect(() => {
@@ -87,11 +87,6 @@ export default function AudiobookLibrary() {
 		});
 		return () => cancelAnimationFrame(frame);
 	}, []);
-
-	useEffect(() => {
-		const timeout = setTimeout(() => setDebouncedQuery(query), 250);
-		return () => clearTimeout(timeout);
-	}, [query]);
 
 	async function remove(book: AudiobookSummary) {
 		if (
@@ -159,11 +154,6 @@ export default function AudiobookLibrary() {
 		startOpeningBook(() => router.push(`/listen/${id}`));
 	}
 
-	const matches = books.filter((book) =>
-		`${book.title} ${book.author ?? ""}`
-			.toLowerCase()
-			.includes(debouncedQuery.trim().toLowerCase()),
-	);
 	const continuing = matches
 		.filter((book) => (progress.get(book.id)?.seconds ?? 0) > 0)
 		.sort(
@@ -200,25 +190,12 @@ export default function AudiobookLibrary() {
 				</motion.h1>
 			</header>
 			{!loading && books.length > 0 && (
-				<div className="sticky top-0 z-30 -mx-5 mt-5 bg-background/80 px-5 py-3 backdrop-blur-xs sm:-mx-8 sm:px-8">
-					<Reveal delay={0.22}>
-						<div className="relative">
-							<HugeiconsIcon
-								icon={Search01Icon}
-								aria-hidden="true"
-								className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
-							/>
-							<Input
-								type="search"
-								aria-label="Search audiobooks"
-								placeholder="Search audiobooks by title"
-								value={query}
-								onChange={(event) => setQuery(event.target.value)}
-								className="h-12 pl-12"
-							/>
-						</div>
-					</Reveal>
-				</div>
+				<ShelfSearch
+					label="Search audiobooks"
+					placeholder="Search audiobooks by title"
+					query={query}
+					onQueryChange={setQuery}
+				/>
 			)}
 			{loading ? null : books.length ? (
 				<>
