@@ -147,9 +147,10 @@ export default function Home() {
 								<BookTile
 									key={book.id}
 									book={book}
+									shelf="read"
 									continued
 									progress={progress.get(book.id)?.percentage}
-									onRead={() => openBook(book.id)}
+									onOpen={() => openBook(book.id)}
 									onRemove={() => void deleteBook(book)}
 									onClearProgress={() => void clearReadingProgress(book)}
 									onChangeCover={(file) => changeCover(book.id, file)}
@@ -168,7 +169,8 @@ export default function Home() {
 										<BookTile
 											key={book.id}
 											book={book}
-											onRead={() => openBook(book.id)}
+											shelf="read"
+											onOpen={() => openBook(book.id)}
 											onRemove={() => void deleteBook(book)}
 											onChangeCover={(file) => changeCover(book.id, file)}
 										/>

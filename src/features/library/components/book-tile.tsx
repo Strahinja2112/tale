@@ -17,8 +17,9 @@ import { cn } from "cn";
 import { useRef, useState } from "react";
 
 type Props = {
-	book: BookSummary;
-	onRead: () => void;
+	book: Pick<BookSummary, "title" | "author" | "cover">;
+	shelf: "read" | "listen";
+	onOpen: () => void;
 	onRemove: () => void;
 	onClearProgress?: () => void;
 	onChangeCover: (file: File) => Promise<boolean>;
@@ -28,7 +29,8 @@ type Props = {
 
 export default function BookTile({
 	book,
-	onRead,
+	shelf,
+	onOpen,
 	onRemove,
 	onClearProgress,
 	onChangeCover,
@@ -38,6 +40,9 @@ export default function BookTile({
 	const [settingsOpen, setSettingsOpen] = useState(false);
 	const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const longPressed = useRef(false);
+	const audiobook = shelf === "listen";
+	const openLabel = continued ? "Continue" : audiobook ? "Listen to" : "Read";
+	const progressLabel = audiobook ? "listened" : "read";
 
 	function clearPressTimer() {
 		if (pressTimer.current) clearTimeout(pressTimer.current);
@@ -72,22 +77,23 @@ export default function BookTile({
 							longPressed.current = false;
 							return;
 						}
-						onRead();
+						onOpen();
 					}}
-					aria-label={`${continued ? "Continue" : "Read"} ${book.title}`}
+					aria-label={`${openLabel} ${book.title}`}
 					className="group cursor-pointer block w-full touch-manipulation rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 				>
-					<BookCover book={book} compact={false} />
+					<BookCover book={book} square={audiobook} />
 					<span className="mt-3 block truncate font-serif text-lg leading-snug">
 						{book.title}
 					</span>
-					<span
-						className={cn("mt-1 block truncate text-sm text-muted-foreground")}
-					>
+					<span className="mt-1 block truncate text-sm text-muted-foreground">
 						{book.author || "Unknown author"}
 					</span>
 					{continued && progress !== undefined && (
-						<div className="mt-2" aria-label={`${Math.round(progress)}% read`}>
+						<div
+							className="mt-2"
+							aria-label={`${Math.round(progress)}% ${progressLabel}`}
+						>
 							<div className="h-1 overflow-hidden rounded-full bg-muted">
 								<div
 									className="h-full bg-primary"
@@ -95,7 +101,7 @@ export default function BookTile({
 								/>
 							</div>
 							<span className="mt-1 block text-xs tabular-nums text-muted-foreground">
-								{Math.round(progress)}% read
+								{Math.round(progress)}% {progressLabel}
 							</span>
 						</div>
 					)}
@@ -109,12 +115,17 @@ export default function BookTile({
 							{book.author || "Unknown author"}
 						</DrawerDescription>
 					</DrawerHeader>
-					<div className={cn("mt-3 grid gap-2", progress && "grid-cols-2")}>
+					<div
+						className={cn(
+							"mt-3 grid gap-2",
+							!audiobook && progress && "grid-cols-2",
+						)}
+					>
 						<ChangeCoverButton
 							hasCover={Boolean(book.cover)}
 							onChangeCover={onChangeCover}
 							onSaved={() => setSettingsOpen(false)}
-							className="col-span-full"
+							className={audiobook ? undefined : "col-span-full"}
 						/>
 						{onClearProgress && (
 							<Button
@@ -138,7 +149,7 @@ export default function BookTile({
 							}}
 						>
 							<HugeiconsIcon icon={Delete02Icon} className="size-4" />
-							Remove book
+							{audiobook ? "Remove audiobook" : "Remove book"}
 						</Button>
 					</div>
 				</DrawerContent>

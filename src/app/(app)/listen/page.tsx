@@ -1,8 +1,8 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import AudiobookTile from "@/features/audiobooks/tile";
 import AddBookButton from "@/features/library/components/add-book-button";
+import BookTile from "@/features/library/components/book-tile";
 import ContinueShelf from "@/features/library/components/continue-shelf";
 import Reveal from "@/features/library/components/reveal";
 import { refreshShelf } from "@/features/library/shelf-updates";
@@ -227,16 +227,17 @@ export default function AudiobookLibrary() {
 							{continuing.map((book) => {
 								const saved = progress.get(book.id);
 								return (
-									<AudiobookTile
+									<BookTile
 										key={book.id}
 										book={book}
+										shelf="listen"
 										continued
 										progress={
 											saved?.duration
 												? Math.min(100, (saved.seconds / saved.duration) * 100)
 												: undefined
 										}
-										onListen={() => openBook(book.id)}
+										onOpen={() => openBook(book.id)}
 										onRemove={() => void remove(book)}
 										onClearProgress={() => void clearProgress(book)}
 										onChangeCover={(file) => changeCover(book.id, file)}
@@ -256,10 +257,11 @@ export default function AudiobookLibrary() {
 								</h2>
 								<ul className="grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
 									{remaining.map((book) => (
-										<AudiobookTile
+										<BookTile
 											key={book.id}
 											book={book}
-											onListen={() => openBook(book.id)}
+											shelf="listen"
+											onOpen={() => openBook(book.id)}
 											onRemove={() => void remove(book)}
 											onChangeCover={(file) => changeCover(book.id, file)}
 										/>
