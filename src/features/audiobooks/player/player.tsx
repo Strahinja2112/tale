@@ -24,6 +24,11 @@ import MiniPlayer from "./mini-player";
 import NightTimerButton from "./night-timer-button";
 import PlaybackIcon from "./playback-icon";
 import PlaybackSpeedButton from "./playback-speed-button";
+import PlayerSettingsButton, {
+	type ProgressView,
+} from "./player-settings-button";
+
+const progressViewKey = "tale-player-progress-view";
 
 export default function AudiobookPlayer({
 	book,
@@ -57,6 +62,15 @@ export default function AudiobookPlayer({
 	} = usePlaybackSession(book, stopPlaybackRef);
 	const [sleepMinutes, setSleepMinutes] = useState(30);
 	const [chaptersOpen, setChaptersOpen] = useState(false);
+	const [progressView, setProgressView] = useState<ProgressView>(() => {
+		try {
+			return localStorage.getItem(progressViewKey) === "chapter"
+				? "chapter"
+				: "book";
+		} catch {
+			return "book";
+		}
+	});
 	const [coverGlow, setCoverGlow] = useState("");
 	const reducedMotion = useReducedMotion();
 	const dragControls = useDragControls();
@@ -67,6 +81,34 @@ export default function AudiobookPlayer({
 		0,
 		Math.min(position - timeline.start, chapterDuration),
 	);
+	const showChapterProgress =
+		progressView === "chapter" && chapterList.length > 0;
+	const progressDuration = showChapterProgress ? chapterDuration : duration;
+	const progressPosition = showChapterProgress ? chapterPosition : position;
+
+	function changeProgressView(view: ProgressView) {
+		setProgressView(view);
+		try {
+			localStorage.setItem(progressViewKey, view);
+		} catch {
+			// Keep the setting for this session when storage is unavailable.
+		}
+	}
+
+	function seekProgress(value: number) {
+		if (!showChapterProgress) {
+			seek(value);
+			return;
+		}
+
+		// Keep a drag to the end from switching the slider to the next chapter.
+		const end =
+			timeline.end < duration
+				? Math.max(timeline.start, timeline.end - 0.001)
+				: timeline.end;
+		seek(Math.min(timeline.start + value, end));
+	}
+
 	useEffect(() => {
 		if (!book.cover) return;
 		const url = URL.createObjectURL(book.cover);
@@ -177,24 +219,31 @@ export default function AudiobookPlayer({
 					<div>
 						<Slider
 							minValue={0}
-							maxValue={duration || 1}
-							step={1}
-							value={[position]}
-							isDisabled={!duration}
-							aria-label="Playback position"
-							onChange={(values) =>
-								seek(Array.isArray(values) ? values[0] : values)
+							maxValue={progressDuration || 1}
+							step={
+								showChapterProgress ? Math.min(1, progressDuration || 1) : 1
 							}
+							value={progressPosition}
+							isDisabled={!progressDuration}
+							aria-label={
+								showChapterProgress
+									? "Chapter playback position"
+									: "Playback position"
+							}
+							onChange={seekProgress}
 						/>
 						<div
 							className="mt-2 flex justify-between text-xs tabular-nums text-muted-foreground"
 							aria-live="polite"
 						>
-							<span>{timeLabel(position)}</span>
+							<span>{timeLabel(progressPosition)}</span>
 							<span>
-								{timeLabel(Math.max(0, duration - position) / rate)} left
+								{timeLabel(
+									Math.max(0, progressDuration - progressPosition) / rate,
+								)}{" "}
+								left
 							</span>
-							<span>{timeLabel(duration)}</span>
+							<span>{timeLabel(progressDuration)}</span>
 						</div>
 					</div>
 					<div className="flex items-center justify-center gap-5 py-4 pt-12">
@@ -262,7 +311,7 @@ export default function AudiobookPlayer({
 						delay: reducedMotion ? 0 : 0.36,
 						ease: [0.23, 1, 0.32, 1],
 					}}
-					className="grid grid-cols-3"
+					className="grid grid-cols-4"
 				>
 					<PlaybackSpeedButton rate={rate} onRateChange={changeRate} />
 					<NightTimerButton
@@ -284,6 +333,10 @@ export default function AudiobookPlayer({
 						<HugeiconsIcon icon={BookOpen01Icon} className="size-5" />
 						<span className="text-xs">Chapters</span>
 					</Button>
+					<PlayerSettingsButton
+						progressView={progressView}
+						onProgressViewChange={changeProgressView}
+					/>
 				</motion.div>
 			</motion.footer>
 			<ChapterSidebar
