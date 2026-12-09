@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 export default function ReadingScreen({ id }: { id: string }) {
   const router = useRouter();
   const [result, setResult] = useState<
-    { book: StoredBook } | { error: string; retry?: boolean }
+    { book: StoredBook } | { error: string }
   >();
 
   useEffect(() => {
@@ -25,15 +25,8 @@ export default function ReadingScreen({ id }: { id: string }) {
             : { error: "This book is no longer in your library." },
         );
       })
-      .catch((error: unknown) => {
-        if (!cancelled)
-          setResult({
-            error:
-              error instanceof Error
-                ? error.message
-                : "Could not open this book.",
-            retry: true,
-          });
+      .catch(() => {
+        if (!cancelled) setResult({ error: "Could not open this book." });
       });
     return () => {
       cancelled = true;
@@ -53,32 +46,6 @@ export default function ReadingScreen({ id }: { id: string }) {
   return (
     <main className="p-5">
       <p role="alert">{result.error}</p>
-      {result.retry && (
-        <Button
-          className="mt-4 mr-2"
-          onPress={async () => {
-            setResult(undefined);
-            try {
-              const book = await getBook(id, true);
-              setResult(
-                book
-                  ? { book }
-                  : { error: "This book is no longer in your library." },
-              );
-            } catch (error) {
-              setResult({
-                error:
-                  error instanceof Error
-                    ? error.message
-                    : "Could not open this book.",
-                retry: true,
-              });
-            }
-          }}
-        >
-          Retry file access
-        </Button>
-      )}
       <Button onPress={() => router.push("/read")} className="mt-4">
         Back to library
       </Button>

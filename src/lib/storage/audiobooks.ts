@@ -1,9 +1,8 @@
 import { database } from "./database";
-import { openFile, requestFileAccess, type LinkedFile } from "./linked-file";
 import { backfillShelf } from "./shelf-records";
 
-export type AudiobookTrack<Source = File> = {
-  file: Source;
+export type AudiobookTrack = {
+  file: File;
   path: string;
   duration: number;
 };
@@ -16,14 +15,9 @@ export type AudiobookSummary = {
   addedAt: number;
 };
 
-type Audiobook<Source> = AudiobookSummary & {
-  file: Source;
-  tracks?: [AudiobookTrack<Source>, ...AudiobookTrack<Source>[]];
-};
-
-export type StoredAudiobook = Audiobook<File>;
-type AudiobookRecord = Audiobook<File | LinkedFile> & {
-  directory?: FileSystemDirectoryHandle;
+export type StoredAudiobook = AudiobookSummary & {
+  file: File;
+  tracks?: [AudiobookTrack, ...AudiobookTrack[]];
 };
 
 type ShelfRecord = AudiobookSummary & { sourceKey: string };
@@ -36,7 +30,7 @@ function summarize({
   addedAt,
   file,
   tracks,
-}: AudiobookRecord): ShelfRecord {
+}: StoredAudiobook): ShelfRecord {
   return {
     id,
     title,
@@ -98,31 +92,12 @@ export async function listAudiobooks(): Promise<AudiobookSummary[]> {
 
 export async function getAudiobook(
   id: string,
-  requestAccess = false,
 ): Promise<StoredAudiobook | undefined> {
   const db = await database(AUDIO_DATABASE);
   try {
-    const book = await request<AudiobookRecord | undefined>(
+    return await request<StoredAudiobook | undefined>(
       db.transaction(BOOKS).objectStore(BOOKS).get(id),
     );
-    if (!book) return;
-    if (!book.tracks) {
-      return {
-        ...book,
-        file: await openFile(book.file, requestAccess),
-        tracks: undefined,
-      };
-    }
-    if (requestAccess && book.directory)
-      await requestFileAccess(book.directory);
-    const [first, ...remaining] = book.tracks;
-    const openTrack = async (track: AudiobookTrack<File | LinkedFile>) => ({
-      ...track,
-      file: await openFile(track.file, requestAccess && !book.directory),
-    });
-    const firstTrack = await openTrack(first);
-    const tracks = await Promise.all(remaining.map(openTrack));
-    return { ...book, file: firstTrack.file, tracks: [firstTrack, ...tracks] };
   } finally {
     db.close();
   }
@@ -140,7 +115,7 @@ export async function saveAudiobookCover(
       const lookup = store.get(id);
       lookup.onsuccess = () => {
         if (!lookup.result) return;
-        const updated: AudiobookRecord = { ...lookup.result, cover };
+        const updated: StoredAudiobook = { ...lookup.result, cover };
         store.put(updated);
         transaction.objectStore(SHELF).put(summarize(updated));
       };
@@ -154,10 +129,8 @@ export async function saveAudiobookCover(
 }
 
 export async function addAudiobook(
-  source:
-    LinkedFile | [AudiobookTrack<LinkedFile>, ...AudiobookTrack<LinkedFile>[]],
+  source: File | [AudiobookTrack, ...AudiobookTrack[]],
   metadata?: { title?: string; author?: string; cover?: Blob | null },
-  directory?: FileSystemDirectoryHandle,
 ): Promise<string> {
   const tracks = Array.isArray(source) ? source : undefined;
   const file = Array.isArray(source) ? source[0].file : source;
@@ -172,7 +145,7 @@ export async function addAudiobook(
   )
     throw new Error("Could not determine the length of every audiobook track.");
 
-  const book: AudiobookRecord = {
+  const book: StoredAudiobook = {
     id: crypto.randomUUID(),
     title:
       metadata?.title ||
@@ -182,7 +155,6 @@ export async function addAudiobook(
     cover: metadata?.cover ?? null,
     file,
     tracks,
-    directory,
     addedAt: Date.now(),
   };
   const db = await database(AUDIO_DATABASE);

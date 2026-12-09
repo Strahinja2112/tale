@@ -1,6 +1,6 @@
 # Tale
 
-Tale is a browser app for reading your own ebooks and listening to audiobooks. Import a file from your device and pick up where you left off in the same browser. Tale needs no account and keeps your shelf and progress in browser storage. New imports link to files on your device.
+Tale is a browser app for reading your own ebooks and listening to audiobooks. Import a file from your device and pick up where you left off in the same browser. Tale needs no account and keeps your library in browser storage.
 
 ## Get started
 
@@ -8,11 +8,11 @@ Tale is a browser app for reading your own ebooks and listening to audiobooks. I
 2. On **Read**, select **Add** to choose an EPUB or PDF.
 3. Select the book on the shelf to start reading or listening.
 
-| File format                                 | Shelf      | What to expect                                                                                       |
-| ------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
-| EPUB (`.epub`)                              | **Read**   | Tale’s ebook reader saves your reading position.                                                     |
-| PDF (`.pdf`)                                | **Read**   | Your browser’s built-in PDF viewer handles the document. Tale saves reading position for EPUBs only. |
-| MP3 (`.mp3`), M4A (`.m4a`), or M4B (`.m4b`) | **Listen** | Import a single file or a folder of tracks. Tale saves your playback position.                       |
+| File format                  | Shelf      | What to expect                                                                                       |
+| ---------------------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
+| EPUB (`.epub`)               | **Read**   | Tale’s ebook reader saves your reading position.                                                     |
+| PDF (`.pdf`)                 | **Read**   | Your browser’s built-in PDF viewer handles the document. Tale saves reading position for EPUBs only. |
+| MP3 (`.mp3`), M4A (`.m4a`), or M4B (`.m4b`) | **Listen** | Import a single file or a folder of tracks. Tale saves your playback position.                         |
 
 ## Read an ebook
 
@@ -38,13 +38,13 @@ Tap the down chevron or swipe down from the top of the player to keep listening 
 - Use the search field on either shelf to find a title or author.
 - Press and hold a book tile to open its options. You can add or change its cover image, remove saved progress to start over, or remove the imported book and its progress.
 - Open **Settings** to choose the **Light**, **Dark**, **Olive**, or **Midnight** appearance.
-- If your browser supports folder selection, use **Settings → Default book folder** to choose where **Add book** opens. New imports require a browser that supports linking local files. Folder imports also require directory picker support.
+- If your browser supports folder selection, use **Settings → Default book folder** to choose where **Add book** opens. The regular file picker is available in other browsers.
 
 ## Keep your books and progress
 
-Tale stores file links and progress in the browser profile you use to open the app. Older imports still use their saved copies. Use the same browser profile and app address to find your library again. Other browsers and devices have their own libraries.
+Tale stores imported files and progress in the browser profile you use to open the app. Use the same browser profile and app address to find your library again. Other browsers and devices have their own libraries.
 
-Keep linked files in place and connect their drive or SD card before opening them. If the browser asks for access again, use **Retry file access**. Clearing site data removes your shelf and progress.
+Keep your original files somewhere you back up. Clearing site data can erase your imported books and progress. You can import the original files again if that happens.
 
 ## Run Tale locally
 

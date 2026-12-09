@@ -12,7 +12,6 @@ import { readAudioMetadata, readAudiobookFolder } from "@/lib/audio-metadata";
 import { readEpubMetadata } from "@/lib/epub-metadata";
 import { addAudiobook } from "@/lib/storage/audiobooks";
 import { addBook } from "@/lib/storage/books";
-import { linkFile } from "@/lib/storage/linked-file";
 import {
 	Add01Icon,
 	FileAddIcon,
@@ -20,7 +19,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 const ebookTypes = {
@@ -34,11 +33,8 @@ const audiobookTypes = {
 };
 
 type FilePickerWindow = Window & {
-	showDirectoryPicker?: (options: {
-		startIn?: FileSystemDirectoryHandle;
-	}) => Promise<FileSystemDirectoryHandle>;
 	showOpenFilePicker?: (options: {
-		startIn?: FileSystemDirectoryHandle;
+		startIn: FileSystemDirectoryHandle;
 		excludeAcceptAllOption: boolean;
 		types: { accept: Record<string, string[]> }[];
 	}) => Promise<FileSystemFileHandle[]>;
@@ -53,6 +49,8 @@ export default function AddBookButton({
 }) {
 	const { defaultFolder } = useAppShell();
 	const router = useRouter();
+	const input = useRef<HTMLInputElement>(null);
+	const folderInput = useRef<HTMLInputElement>(null);
 	const [busy, setBusy] = useState(false);
 	const isListenShelf = shelf === "listen";
 	const accepted = isListenShelf ? audiobookTypes : ebookTypes;
@@ -69,17 +67,16 @@ export default function AddBookButton({
 		router.push(route);
 	}
 
-	async function importFolder(directory: FileSystemDirectoryHandle) {
+	async function importFolder(files: File[]) {
 		setBusy(true);
 		const toastId = toast.loading("Reading audiobook tracks…");
 		try {
-			const { title, tracks } = await readAudiobookFolder(directory);
-			const metadata = await tracks[0].file.handle
-				.getFile()
-				.then(readAudioMetadata)
-				.catch(() => undefined);
+			const { title, tracks } = await readAudiobookFolder(files);
+			const metadata = await readAudioMetadata(tracks[0].file).catch(
+				() => undefined,
+			);
 			toast.loading("Saving audiobook to your library…", { id: toastId });
-			await addAudiobook(tracks, { ...metadata, title }, directory);
+			await addAudiobook(tracks, { ...metadata, title });
 			finishImport(`Added ${title}.`, toastId, "/");
 		} catch (error) {
 			toast.error(
@@ -90,15 +87,14 @@ export default function AddBookButton({
 			);
 		} finally {
 			setBusy(false);
+			if (folderInput.current) folderInput.current.value = "";
 		}
 	}
 
-	async function importFile(handle: FileSystemFileHandle) {
+	async function importFile(file: File) {
 		setBusy(true);
-		const toastId = toast.loading(`Preparing ${handle.name}…`);
+		const toastId = toast.loading(`Preparing ${file.name}…`);
 		try {
-			const file = await handle.getFile();
-			const linked = linkFile(handle, file);
 			const format = file.name
 				.toLowerCase()
 				.match(/\.(epub|pdf|mp3|m4a|m4b)$/)?.[1];
@@ -124,7 +120,7 @@ export default function AddBookButton({
 				const metadata = await readEpubMetadata(file);
 				toast.loading("Saving book to your library…", { id: toastId });
 				await addBook(
-					linked,
+					file,
 					metadata.title || file.name.replace(/\.epub$/i, ""),
 					metadata.author,
 					metadata.cover,
@@ -138,7 +134,7 @@ export default function AddBookButton({
 					throw new Error("This file is not a valid PDF.");
 				toast.loading("Saving book to your library…", { id: toastId });
 				await addBook(
-					linked,
+					file,
 					file.name.replace(/\.pdf$/i, ""),
 					undefined,
 					null,
@@ -148,7 +144,7 @@ export default function AddBookButton({
 				toast.loading("Reading audiobook details and cover…", { id: toastId });
 				const metadata = await readAudioMetadata(file).catch(() => undefined);
 				toast.loading("Saving audiobook to your library…", { id: toastId });
-				await addAudiobook(linked, metadata);
+				await addAudiobook(file, metadata);
 			}
 			finishImport(
 				`Added ${file.name}.`,
@@ -162,44 +158,31 @@ export default function AddBookButton({
 			);
 		} finally {
 			setBusy(false);
+			if (input.current) input.current.value = "";
 		}
-	}
-
-	function pickerError(error: unknown) {
-		if (error instanceof DOMException && error.name === "AbortError") return;
-		toast.error("Could not open picker for linking.");
 	}
 
 	function openPicker() {
 		if (busy) return;
 		const picker = (window as FilePickerWindow).showOpenFilePicker;
-		if (!picker) {
-			toast.error("This browser cannot link local files.");
+		if (defaultFolder && picker) {
+			void picker
+				.call(window, {
+					startIn: defaultFolder,
+					excludeAcceptAllOption: true,
+					types: [{ accept: accepted }],
+				})
+				.then(async ([handle]) => {
+					if (handle) await importFile(await handle.getFile());
+				})
+				.catch((error: unknown) => {
+					if (error instanceof DOMException && error.name === "AbortError")
+						return;
+					toast.error("Could not open file picker.");
+				});
 			return;
 		}
-		void picker
-			.call(window, {
-				startIn: defaultFolder ?? undefined,
-				excludeAcceptAllOption: true,
-				types: [{ accept: accepted }],
-			})
-			.then(async ([handle]) => {
-				if (handle) await importFile(handle);
-			})
-			.catch(pickerError);
-	}
-
-	function openFolderPicker() {
-		if (busy) return;
-		const picker = (window as FilePickerWindow).showDirectoryPicker;
-		if (!picker) {
-			toast.error("This browser cannot link local folders.");
-			return;
-		}
-		void picker
-			.call(window, { startIn: defaultFolder ?? undefined })
-			.then(importFolder)
-			.catch(pickerError);
+		input.current?.click();
 	}
 
 	const addButton = (
@@ -222,43 +205,76 @@ export default function AddBookButton({
 		</Button>
 	);
 
-	return isListenShelf ? (
-		<DropdownMenuTrigger>
-			{addButton}
-			<DropdownMenu
-				aria-label="Add to library"
-				placement={"bottom"}
-				className={
-					"[&_[role=menu]]:grid [&_[role=menu]]:grid-cols-2 bg-background/80! backdrop-blur-xs"
+	return (
+		<>
+			<input
+				ref={input}
+				type="file"
+				accept={[...extensions, ...Object.keys(accepted)].join(",")}
+				className="sr-only"
+				aria-label={
+					isListenShelf ? "Choose audiobook file" : "Choose ebook file"
 				}
-			>
-				<DropdownMenuItem
-					className={"min-h-14 flex-col justify-center gap-2"}
-					textValue="Audiobook file"
-					onAction={openPicker}
-				>
-					<HugeiconsIcon
-						icon={FileAddIcon}
-						strokeWidth={1.7}
-						className="size-5"
+				disabled={busy}
+				onChange={(event) => {
+					const file = event.target.files?.[0];
+					if (file) void importFile(file);
+				}}
+			/>
+			{isListenShelf ? (
+				<>
+					<input
+						ref={(element) => {
+							folderInput.current = element;
+							element?.setAttribute("webkitdirectory", "");
+						}}
+						type="file"
+						hidden
+						disabled={busy}
+						onChange={(event) => {
+							const files = Array.from(event.target.files ?? []);
+							if (files.length) void importFolder(files);
+						}}
 					/>
-					File
-				</DropdownMenuItem>
-				<DropdownMenuItem
-					className={"min-h-14 flex-col justify-center gap-2"}
-					textValue="Audiobook folder"
-					onAction={openFolderPicker}
-				>
-					<HugeiconsIcon
-						icon={FolderAddIcon}
-						strokeWidth={1.7}
-						className="size-5"
-					/>
-					Folder
-				</DropdownMenuItem>
-			</DropdownMenu>
-		</DropdownMenuTrigger>
-	) : (
-		addButton
+					<DropdownMenuTrigger>
+						{addButton}
+						<DropdownMenu
+							aria-label="Add to library"
+							placement={"bottom"}
+							className={
+								"[&_[role=menu]]:grid [&_[role=menu]]:grid-cols-2 bg-background/80! backdrop-blur-xs"
+							}
+						>
+							<DropdownMenuItem
+								className={"min-h-14 flex-col justify-center gap-2"}
+								textValue="Audiobook file"
+								onAction={openPicker}
+							>
+								<HugeiconsIcon
+									icon={FileAddIcon}
+									strokeWidth={1.7}
+									className="size-5"
+								/>
+								File
+							</DropdownMenuItem>
+							<DropdownMenuItem
+								className={"min-h-14 flex-col justify-center gap-2"}
+								textValue="Audiobook folder"
+								onAction={() => folderInput.current?.click()}
+							>
+								<HugeiconsIcon
+									icon={FolderAddIcon}
+									strokeWidth={1.7}
+									className="size-5"
+								/>
+								Folder
+							</DropdownMenuItem>
+						</DropdownMenu>
+					</DropdownMenuTrigger>
+				</>
+			) : (
+				addButton
+			)}
+		</>
 	);
 }
