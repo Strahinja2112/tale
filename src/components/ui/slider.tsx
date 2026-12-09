@@ -38,7 +38,7 @@ function Slider<T extends SliderValue = SliderValue>({
           <>
             <SliderTrack
               data-slot="slider-track"
-              className="relative grow overflow-hidden rounded-4xl bg-muted select-none data-horizontal:h-3 data-horizontal:w-full data-vertical:h-full data-vertical:w-3"
+              className="relative grow overflow-hidden rounded-4xl bg-muted ring-1 ring-inset ring-border select-none dark:ring-0 data-horizontal:h-3 data-horizontal:w-full data-vertical:h-full data-vertical:w-3"
             >
               <SliderFill
                 data-slot="slider-range"
@@ -51,7 +51,7 @@ function Slider<T extends SliderValue = SliderValue>({
                 key={index}
                 index={index}
                 className={cn(
-                  "block size-4 shrink-0 rounded-4xl border border-primary bg-white shadow-sm ring-ring/50 transition-colors select-none group-data-horizontal:top-[50%] group-data-vertical:left-[50%] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50",
+                  "block size-4 shrink-0 rounded-4xl border border-primary bg-background dark:bg-white shadow-sm ring-ring/50 transition-colors select-none group-data-horizontal:top-[50%] group-data-vertical:left-[50%] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50",
                   valueTooltip && "group/thumb relative",
                 )}
               >

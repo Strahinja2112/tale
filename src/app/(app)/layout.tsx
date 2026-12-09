@@ -51,7 +51,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
 			>
 				<div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-5 sm:px-8 sm:py-8">
 					<span
-						className="flex size-10 items-center justify-center rounded-full bg-accent font-serif text-xl text-accent-foreground"
+						className="flex size-10 items-center justify-center rounded-full border border-border bg-accent font-serif dark:border-transparent text-xl text-accent-foreground"
 						aria-label="Tale"
 					>
 						SP
@@ -63,14 +63,14 @@ export default function AppLayout({ children }: PropsWithChildren) {
 						<Link
 							href="/"
 							aria-current={pathname === "/" ? "page" : undefined}
-							className="rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent aria-[current=page]:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+							className="rounded-lg border border-transparent px-4 py-2 text-sm font-medium hover:border-border aria-[current=page]:border-primary dark:hover:border-transparent dark:hover:bg-accent dark:aria-[current=page]:border-transparent dark:aria-[current=page]:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
 						>
 							Listen
 						</Link>
 						<Link
 							href="/read"
 							aria-current={pathname === "/read" ? "page" : undefined}
-							className="rounded-lg px-4 py-2 text-sm font-medium hover:bg-accent aria-[current=page]:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+							className="rounded-lg border border-transparent px-4 py-2 text-sm font-medium hover:border-border aria-[current=page]:border-primary dark:hover:border-transparent dark:hover:bg-accent dark:aria-[current=page]:border-transparent dark:aria-[current=page]:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
 						>
 							Read
 						</Link>

@@ -27,7 +27,7 @@ const themes = [
 		value: "light",
 		label: "Light",
 		background: "#f2faf6",
-		page: "#ffffff",
+		page: "#f2faf6",
 		ink: "#18352b",
 	},
 	{
@@ -119,7 +119,7 @@ export default function SettingsDrawer() {
 							<Radio
 								key={value}
 								value={value}
-								className="group/radio flex min-h-10 cursor-pointer items-center gap-3 px-3 py-1.5 text-sm outline-none hover:bg-muted/50 data-focus-visible:bg-muted"
+								className="group/radio flex min-h-10 cursor-pointer items-center gap-3 px-3 py-1.5 text-sm outline-none data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-ring dark:hover:bg-muted/50 dark:data-focus-visible:bg-muted"
 							>
 								<span
 									className="flex size-6 shrink-0 items-center justify-center rounded-md border border-border/60"

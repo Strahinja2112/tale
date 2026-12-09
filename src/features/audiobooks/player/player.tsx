@@ -15,7 +15,7 @@ import { timeLabel } from "@/lib/utils";
 import { BookOpen01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useDragControls, useReducedMotion } from "motion/react";
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState, type CSSProperties, type RefObject } from "react";
 import MiniPlayer from "./mini-player";
 import NightTimerButton from "./night-timer-button";
 import PlaybackIcon from "./playback-icon";
@@ -137,7 +137,7 @@ export default function AudiobookPlayer({
 	const fullPlayer = (
 		<motion.section
 			aria-label={`Listening to ${book.title}`}
-			className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-card text-card-foreground"
+			className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-card text-card-foreground dark:[background-image:var(--cover-glow)]"
 			drag="y"
 			dragControls={dragControls}
 			dragListener={false}
@@ -147,11 +147,13 @@ export default function AudiobookPlayer({
 			onDragEnd={(_, { offset, velocity }) => {
 				if (offset.y >= 80 || (offset.y >= 24 && velocity.y >= 600)) collapse();
 			}}
-			style={{
-				backgroundImage: coverGlow
-					? `radial-gradient(ellipse at 50% 28%, color-mix(in srgb, ${coverGlow} 42%, transparent), transparent 65%)`
-					: undefined,
-			}}
+			style={
+				{
+					"--cover-glow": coverGlow
+						? `radial-gradient(ellipse at 50% 28%, color-mix(in srgb, ${coverGlow} 42%, transparent), transparent 65%)`
+						: undefined,
+				} as CSSProperties
+			}
 		>
 			{/* <PlayerHeader
 				book={book}
@@ -262,7 +264,7 @@ export default function AudiobookPlayer({
 						<Button
 							variant="ghost"
 							size="sm"
-							className="size-20 rounded-2xl bg-muted text-foreground shadow-lg hover:bg-muted/80"
+							className="size-20 rounded-2xl border-border bg-muted text-foreground hover:border-primary dark:border-transparent dark:shadow-lg dark:hover:bg-muted/80"
 							aria-label={playing ? "Pause" : "Play"}
 							isDisabled={!duration}
 							onPress={() => void toggle()}

@@ -62,9 +62,9 @@ export default function PlayerSettingsButton({
 							<Radio
 								key={value}
 								value={value}
-								className="group/radio flex min-h-10 cursor-pointer items-center gap-3 px-3 py-1.5 text-sm outline-none hover:bg-muted/50 data-focus-visible:bg-muted"
+								className="group/radio flex min-h-10 cursor-pointer items-center gap-3 px-3 py-1.5 text-sm outline-none data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-ring dark:hover:bg-muted/50 dark:data-focus-visible:bg-muted"
 							>
-								<span className="grid size-6 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
+								<span className="grid size-6 shrink-0 place-items-center rounded-md border border-border bg-muted text-muted-foreground dark:border-transparent">
 									<HugeiconsIcon
 										icon={icon}
 										className="size-4"
