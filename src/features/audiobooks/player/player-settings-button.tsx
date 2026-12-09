@@ -5,7 +5,7 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from "@/components/ui/drawer";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Settings02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
@@ -55,12 +55,6 @@ export default function PlayerSettingsButton({
 							<TabsTrigger id="book">Full book</TabsTrigger>
 							<TabsTrigger id="chapter">Chapter</TabsTrigger>
 						</TabsList>
-						<TabsContent id="book" className="text-muted-foreground">
-							Scrub anywhere in the audiobook.
-						</TabsContent>
-						<TabsContent id="chapter" className="text-muted-foreground">
-							Scrub within the current chapter.
-						</TabsContent>
 					</Tabs>
 				</div>
 			</DrawerContent>
