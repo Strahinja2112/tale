@@ -26,9 +26,9 @@ const themes = [
 	{
 		value: "light",
 		label: "Light",
-		background: "#f7f4f9",
+		background: "#f2faf6",
 		page: "#ffffff",
-		ink: "#382e42",
+		ink: "#18352b",
 	},
 	{
 		value: "dark",

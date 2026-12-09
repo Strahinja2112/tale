@@ -53,38 +53,38 @@
 
 :root {
 	color-scheme: light;
-	--background: oklch(0.976088 0.006925 304.243);
-	--foreground: oklch(0.247023 0.047909 301.418);
+	--background: #f2faf6;
+	--foreground: #18352b;
 	--card: oklch(1 0 0);
-	--card-foreground: oklch(0.247023 0.047909 301.418);
+	--card-foreground: var(--foreground);
 	--popover: oklch(1 0 0);
-	--popover-foreground: oklch(0.247023 0.047909 301.418);
-	--primary: oklch(0.465739 0.127469 303.452);
+	--popover-foreground: var(--foreground);
+	--primary: #176548;
 	--primary-foreground: oklch(1 0 0);
-	--secondary: oklch(0.932317 0.016887 304.795);
-	--secondary-foreground: oklch(0.247023 0.047909 301.418);
-	--muted: oklch(0.948766 0.01269 306.026);
-	--muted-foreground: oklch(0.494507 0.034709 304.596);
-	--accent: oklch(0.91314 0.033036 307.156);
-	--accent-foreground: oklch(0.289982 0.072636 307.317);
+	--secondary: #e3f3eb;
+	--secondary-foreground: var(--foreground);
+	--muted: #e9f3ed;
+	--muted-foreground: #4e685d;
+	--accent: #d4f1e1;
+	--accent-foreground: #174b39;
 	--destructive: oklch(0.546462 0.157391 11.266);
-	--border: oklch(0.88946 0.0229 305.573);
-	--input: oklch(0.88946 0.0229 305.573);
-	--ring: oklch(0.55246 0.142378 305.036);
-	--chart-1: oklch(0.539109 0.140643 306.104);
+	--border: #ccdfd4;
+	--input: var(--border);
+	--ring: #23795b;
+	--chart-1: #23795b;
 	--chart-2: oklch(0.644583 0.125532 353.076);
 	--chart-3: oklch(0.697667 0.111007 54.266);
 	--chart-4: oklch(0.610469 0.090468 247.59);
 	--chart-5: oklch(0.617171 0.047734 186.983);
 	--radius: 1rem;
-	--sidebar: oklch(0.948766 0.01269 306.026);
-	--sidebar-foreground: oklch(0.247023 0.047909 301.418);
-	--sidebar-primary: oklch(0.465739 0.127469 303.452);
-	--sidebar-primary-foreground: oklch(1 0 0);
-	--sidebar-accent: oklch(0.91314 0.033036 307.156);
-	--sidebar-accent-foreground: oklch(0.289982 0.072636 307.317);
-	--sidebar-border: oklch(0.88946 0.0229 305.573);
-	--sidebar-ring: oklch(0.55246 0.142378 305.036);
+	--sidebar: var(--muted);
+	--sidebar-foreground: var(--foreground);
+	--sidebar-primary: var(--primary);
+	--sidebar-primary-foreground: var(--primary-foreground);
+	--sidebar-accent: var(--accent);
+	--sidebar-accent-foreground: var(--accent-foreground);
+	--sidebar-border: var(--border);
+	--sidebar-ring: var(--ring);
 }
 
 .dark,

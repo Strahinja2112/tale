@@ -24,7 +24,7 @@ function flattenChapters(items: NavItem[]): NavItem[] {
 export const pageColors = {
 	light: {
 		background: "oklch(1 0 0)",
-		foreground: "oklch(0.247023 0.047909 301.418)",
+		foreground: "#18352b",
 	},
 	dark: {
 		background: "oklch(0.225469 0.0328 291.638)",
