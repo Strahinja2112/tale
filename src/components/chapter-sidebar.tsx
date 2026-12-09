@@ -87,7 +87,7 @@ export function ChapterSidebar({
 							onSelect(index);
 						}}
 						aria-current={index === activeIndex ? true : undefined}
-						className="flex min-h-11 w-full items-center gap-3 rounded-lg border-l-2 border-transparent px-2 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-[current=true]:border-primary aria-[current=true]:bg-accent"
+						className="flex min-h-11 w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-current:bg-accent"
 					>
 						<span
 							className="min-w-0 flex-1 truncate text-base font-medium"
@@ -95,7 +95,7 @@ export function ChapterSidebar({
 						>
 							{chapter.label}
 						</span>
-						<span className="shrink-0 tabular-nums text-muted-foreground">
+						<span className="shrink-0 tabular-nums text-muted-foreground text-xs">
 							{chapter.detail}
 						</span>
 					</button>
