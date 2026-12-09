@@ -5,10 +5,10 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider, useTheme } from "next-themes";
 import { PropsWithChildren, useEffect } from "react";
 
-function MigratePaperTheme() {
+function MigrateSavedTheme() {
   const { theme, setTheme } = useTheme();
   useEffect(() => {
-    if (theme === "sepia") setTheme("olive");
+    if (theme && theme !== "light" && theme !== "dark") setTheme("dark");
   }, [theme, setTheme]);
   return null;
 }
@@ -18,12 +18,20 @@ export default function Providers({ children }: PropsWithChildren) {
     <ThemeProvider
       attribute="class"
       defaultTheme="dark"
-      themes={["light", "dark", "olive", "midnight"]}
-      enableSystem
+      themes={["light", "dark"]}
+      value={{
+        light: "light",
+        dark: "dark",
+        midnight: "dark",
+        olive: "dark",
+        sepia: "dark",
+        system: "dark",
+      }}
+      enableSystem={false}
       disableTransitionOnChange
     >
       <PlaybackProvider>{children}</PlaybackProvider>
-      <MigratePaperTheme />
+      <MigrateSavedTheme />
       <Toaster position="top-center" />
     </ThemeProvider>
   );

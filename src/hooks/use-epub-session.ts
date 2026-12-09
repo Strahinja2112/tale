@@ -27,8 +27,8 @@ export const pageColors = {
 		foreground: "#203b3a",
 	},
 	dark: {
-		background: "oklch(0.225469 0.0328 291.638)",
-		foreground: "oklch(0.949836 0.0143 308.293)",
+		background: "oklch(0.235 0.014 260)",
+		foreground: "oklch(0.92 0.012 250)",
 	},
 };
 

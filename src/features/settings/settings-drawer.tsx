@@ -33,20 +33,6 @@ const themes = [
 	{
 		value: "dark",
 		label: "Dark",
-		background: "#25202d",
-		page: "#302a38",
-		ink: "#eee8f3",
-	},
-	{
-		value: "olive",
-		label: "Olive",
-		background: "#22291e",
-		page: "#303a2c",
-		ink: "#e8ebdc",
-	},
-	{
-		value: "midnight",
-		label: "Midnight",
 		background: "#1d2028",
 		page: "#292d37",
 		ink: "#e4e8ed",
@@ -111,7 +97,7 @@ export default function SettingsDrawer() {
 				<SettingsGroup title="Appearance">
 					<RadioGroup
 						aria-label="Appearance"
-						value={resolvedTheme ?? "dark"}
+						value={resolvedTheme === "light" ? "light" : "dark"}
 						onChange={setTheme}
 						className="gap-0 divide-y divide-border/70"
 					>

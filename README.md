@@ -37,7 +37,7 @@ Tap the down chevron or swipe down from the top of the player to keep listening 
 
 - Use the search field on either shelf to find a title or author.
 - Press and hold a book tile to open its options. You can add or change its cover image, remove saved progress to start over, or remove the imported book and its progress.
-- Open **Settings** to choose the **Light**, **Dark**, **Olive**, or **Midnight** appearance.
+- Open **Settings** to choose **Light** or **Dark** appearance.
 - If your browser supports folder selection, use **Settings → Default book folder** to choose where **Add book** opens. The regular file picker is available in other browsers.
 
 ## Keep your books and progress
