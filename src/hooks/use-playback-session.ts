@@ -1,3 +1,4 @@
+import { useAudiobookSkipSeconds } from "@/hooks/use-audiobook-skip";
 import { readAudioChapters } from "@/lib/audio-metadata";
 import {
 	getAudioProgress,
@@ -21,6 +22,7 @@ export function usePlaybackSession(
 	book: StoredAudiobook,
 	stopPlaybackRef: RefObject<StopPlayback | null>,
 ) {
+	const skipSeconds = useAudiobookSkipSeconds();
 	const audio = useRef<HTMLAudioElement>(null);
 	const resumeAt = useRef(0);
 	const trackIndex = useRef(0);
@@ -261,11 +263,11 @@ export function usePlaybackSession(
 					break;
 				case "previoustrack":
 				case "seekbackward":
-					seek(seconds - 15);
+					seek(seconds - skipSeconds);
 					break;
 				case "nexttrack":
 				case "seekforward":
-					seek(seconds + 15);
+					seek(seconds + skipSeconds);
 					break;
 				case "seekto":
 					if (seekTime !== undefined && Number.isFinite(seekTime))
@@ -394,6 +396,7 @@ export function usePlaybackSession(
 		chapterList,
 		duration,
 		position,
+		skipSeconds,
 		playing,
 		rate,
 		sleepUntil,

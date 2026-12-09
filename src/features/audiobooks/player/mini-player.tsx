@@ -2,16 +2,14 @@
 
 import { Button } from "@/components/ui/button";
 import BookCover from "@/features/library/components/book-cover";
+import type { AudiobookSkipSeconds } from "@/hooks/use-audiobook-skip";
 import type { StoredAudiobook } from "@/lib/storage/audiobooks";
 import { timeLabel } from "@/lib/utils";
-import {
-	BookHeadphonesIcon,
-	GoBackward15SecIcon,
-	GoForward15SecIcon,
-} from "@hugeicons/core-free-icons";
+import { BookHeadphonesIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import PlaybackIcon from "./playback-icon";
+import SkipIcon from "./skip-icon";
 
 export default function MiniPlayer({
 	book,
@@ -20,6 +18,7 @@ export default function MiniPlayer({
 	playing,
 	position,
 	duration,
+	skipSeconds,
 	onToggle,
 	onSkip,
 }: {
@@ -29,6 +28,7 @@ export default function MiniPlayer({
 	playing: boolean;
 	position: number;
 	duration: number;
+	skipSeconds: AudiobookSkipSeconds;
 	onToggle: () => void;
 	onSkip: (seconds: number) => void;
 }) {
@@ -65,11 +65,11 @@ export default function MiniPlayer({
 				<Button
 					variant="ghost"
 					size="icon"
-					aria-label="Back 15 seconds"
+					aria-label={`Back ${skipSeconds} seconds`}
 					isDisabled={!duration}
-					onPress={() => onSkip(-15)}
+					onPress={() => onSkip(-skipSeconds)}
 				>
-					<HugeiconsIcon icon={GoBackward15SecIcon} className="size-5" />
+					<SkipIcon seconds={skipSeconds} direction="back" className="size-5" />
 				</Button>
 				<Button
 					variant="ghost"
@@ -83,11 +83,15 @@ export default function MiniPlayer({
 				<Button
 					variant="ghost"
 					size="icon"
-					aria-label="Forward 15 seconds"
+					aria-label={`Forward ${skipSeconds} seconds`}
 					isDisabled={!duration}
-					onPress={() => onSkip(15)}
+					onPress={() => onSkip(skipSeconds)}
 				>
-					<HugeiconsIcon icon={GoForward15SecIcon} className="size-5" />
+					<SkipIcon
+						seconds={skipSeconds}
+						direction="forward"
+						className="size-5"
+					/>
 				</Button>
 			</div>
 			<div

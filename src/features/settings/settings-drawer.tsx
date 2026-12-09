@@ -8,12 +8,21 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { useAppShell } from "@/hooks/use-app-shell";
+import {
+  audiobookSkipOptions,
+  setAudiobookSkipSeconds,
+  useAudiobookSkipSeconds,
+} from "@/hooks/use-audiobook-skip";
 import { Settings02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Radio } from "react-aria-components";
 import { toast } from "sonner";
 
@@ -58,6 +67,8 @@ export default function SettingsDrawer() {
   const [folderBusy, setFolderBusy] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
   const { defaultFolder, setDefaultFolder } = useAppShell();
+  const skipSeconds = useAudiobookSkipSeconds();
+  const skipIntervalId = useId();
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -151,6 +162,25 @@ export default function SettingsDrawer() {
                 </Radio>
               ))}
             </RadioGroup>
+          </div>
+          <div className="flex items-center justify-between gap-3 py-3">
+            <label htmlFor={skipIntervalId} className="text-sm font-medium">
+              Audiobook skip interval
+            </label>
+            <NativeSelect
+              id={skipIntervalId}
+              size="sm"
+              value={skipSeconds}
+              onChange={(event) =>
+                setAudiobookSkipSeconds(event.currentTarget.value)
+              }
+            >
+              {audiobookSkipOptions.map((seconds) => (
+                <NativeSelectOption key={seconds} value={seconds}>
+                  {seconds} seconds
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
           </div>
           <div className="py-3">
             <h3 className="text-sm font-medium">Default book folder</h3>

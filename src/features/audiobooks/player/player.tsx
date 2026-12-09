@@ -12,11 +12,7 @@ import {
 import { audioChapterTimeline } from "@/lib/audio-metadata";
 import type { StoredAudiobook } from "@/lib/storage/audiobooks";
 import { timeLabel } from "@/lib/utils";
-import {
-	BookOpen01Icon,
-	GoBackward15SecIcon,
-	GoForward15SecIcon,
-} from "@hugeicons/core-free-icons";
+import { BookOpen01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useDragControls, useReducedMotion } from "motion/react";
 import { useEffect, useState, type RefObject } from "react";
@@ -28,6 +24,7 @@ import PlaybackSpeedButton from "./playback-speed-button";
 import PlayerSettingsButton, {
 	type ProgressView,
 } from "./player-settings-button";
+import SkipIcon from "./skip-icon";
 
 const progressViewKey = "tale-player-progress-view";
 
@@ -49,6 +46,7 @@ export default function AudiobookPlayer({
 		chapterList,
 		duration,
 		position,
+		skipSeconds,
 		playing,
 		rate,
 		sleepUntil,
@@ -252,11 +250,15 @@ export default function AudiobookPlayer({
 							variant="ghost"
 							size="sm"
 							className="size-18 flex-col gap-1 px-1 text-muted-foreground"
-							aria-label="Back 15 seconds"
+							aria-label={`Back ${skipSeconds} seconds`}
 							isDisabled={!duration}
-							onPress={() => seek(position - 15)}
+							onPress={() => seek(position - skipSeconds)}
 						>
-							<HugeiconsIcon icon={GoBackward15SecIcon} className="size-9" />
+							<SkipIcon
+								seconds={skipSeconds}
+								direction="back"
+								className="size-9"
+							/>
 						</Button>
 						<Button
 							variant="ghost"
@@ -272,11 +274,15 @@ export default function AudiobookPlayer({
 							variant="ghost"
 							size="sm"
 							className="size-18 flex-col gap-1 px-1 text-muted-foreground"
-							aria-label="Forward 15 seconds"
+							aria-label={`Forward ${skipSeconds} seconds`}
 							isDisabled={!duration}
-							onPress={() => seek(position + 15)}
+							onPress={() => seek(position + skipSeconds)}
 						>
-							<HugeiconsIcon icon={GoForward15SecIcon} className="size-9" />
+							<SkipIcon
+								seconds={skipSeconds}
+								direction="forward"
+								className="size-9"
+							/>
 						</Button>
 					</div>
 				</motion.div>
@@ -366,6 +372,7 @@ export default function AudiobookPlayer({
 					playing={playing}
 					position={position}
 					duration={duration}
+					skipSeconds={skipSeconds}
 					onToggle={() => void toggle()}
 					onSkip={(seconds) => seek(position + seconds)}
 				/>
