@@ -4,7 +4,7 @@ Tale is a browser app for reading your own ebooks and listening to audiobooks. I
 
 ## Get started
 
-1. On **Listen**, select **Add** and choose **File** for an MP3 or M4B or **Folder** for an audiobook split across tracks.
+1. On **Listen**, select **Add** and choose **File** for a single MP3, M4A, or M4B. Choose **Folder** for an audiobook split across tracks.
 2. On **Read**, select **Add** to choose an EPUB or PDF.
 3. Select the book on the shelf to start reading or listening.
 
@@ -12,7 +12,7 @@ Tale is a browser app for reading your own ebooks and listening to audiobooks. I
 | ---------------------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
 | EPUB (`.epub`)               | **Read**   | Tale’s ebook reader saves your reading position.                                                     |
 | PDF (`.pdf`)                 | **Read**   | Your browser’s built-in PDF viewer handles the document. Tale saves reading position for EPUBs only. |
-| MP3 (`.mp3`) or M4B (`.m4b`) | **Listen** | Import a single file or a folder of tracks. Tale saves your playback position.                         |
+| MP3 (`.mp3`), M4A (`.m4a`), or M4B (`.m4b`) | **Listen** | Import a single file or a folder of tracks. Tale saves your playback position.                         |
 
 ## Read an ebook
 

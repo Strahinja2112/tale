@@ -301,7 +301,7 @@ export default function AudiobookLibrary() {
 					<section className="mt-8 rounded-xl border border-dashed border-border px-6 py-16 text-center">
 						<h2 className="font-serif text-2xl">Your shelf is ready.</h2>
 						<p className="mt-3 text-muted-foreground">
-							Import an MP3 or M4B to start listening.
+							Import an MP3, M4A, or M4B to start listening.
 						</p>
 						<div className="mt-6 flex justify-center">
 							<AddBookButton shelf="listen" />

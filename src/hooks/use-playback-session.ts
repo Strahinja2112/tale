@@ -52,7 +52,7 @@ export function usePlaybackSession(
 	const [error, setError] = useState("");
 	const chapterList = tracks
 		? tracks.map(({ file, start }) => ({
-				title: file.name.replace(/\.(mp3|m4b)$/i, ""),
+				title: file.name.replace(/\.(mp3|m4a|m4b)$/i, ""),
 				start,
 			}))
 		: chapters;

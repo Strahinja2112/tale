@@ -29,7 +29,7 @@ const ebookTypes = {
 
 const audiobookTypes = {
 	"audio/mpeg": [".mp3"],
-	"audio/mp4": [".m4b"],
+	"audio/mp4": [".m4a", ".m4b"],
 };
 
 type FilePickerWindow = Window & {
@@ -97,11 +97,11 @@ export default function AddBookButton({
 		try {
 			const format = file.name
 				.toLowerCase()
-				.match(/\.(epub|pdf|mp3|m4b)$/)?.[1];
+				.match(/\.(epub|pdf|mp3|m4a|m4b)$/)?.[1];
 			if (!format || !file.size || !extensions.includes(`.${format}`)) {
 				throw new Error(
 					isListenShelf
-						? "Choose a nonempty MP3 or M4B file."
+						? "Choose a nonempty MP3, M4A, or M4B file."
 						: "Choose a nonempty EPUB or PDF file.",
 				);
 			}

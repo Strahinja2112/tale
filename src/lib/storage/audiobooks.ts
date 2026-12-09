@@ -136,10 +136,10 @@ export async function addAudiobook(
   const file = Array.isArray(source) ? source[0].file : source;
   if (
     (tracks?.map((track) => track.file) ?? [file]).some(
-      (part) => !/\.(mp3|m4b)$/i.test(part.name) || !part.size,
+      (part) => !/\.(mp3|m4a|m4b)$/i.test(part.name) || !part.size,
     )
   )
-    throw new Error("Choose a nonempty MP3 or M4B file.");
+    throw new Error("Choose a nonempty MP3, M4A, or M4B file.");
   if (
     tracks?.some(({ duration }) => !Number.isFinite(duration) || duration <= 0)
   )
@@ -149,7 +149,7 @@ export async function addAudiobook(
     id: crypto.randomUUID(),
     title:
       metadata?.title ||
-      file.name.replace(/\.(mp3|m4b)$/i, "").trim() ||
+      file.name.replace(/\.(mp3|m4a|m4b)$/i, "").trim() ||
       "Untitled audiobook",
     author: metadata?.author,
     cover: metadata?.cover ?? null,

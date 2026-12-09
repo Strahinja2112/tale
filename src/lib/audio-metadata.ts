@@ -76,9 +76,9 @@ function readTrackDuration(file: File): Promise<number> {
 export async function readAudiobookFolder(files: File[]) {
 	const order = new Intl.Collator(undefined, { numeric: true });
 	const [first, ...remaining] = files
-		.filter((file) => /\.(mp3|m4b)$/i.test(file.name))
+		.filter((file) => /\.(mp3|m4a|m4b)$/i.test(file.name))
 		.sort((a, b) => order.compare(a.webkitRelativePath, b.webkitRelativePath));
-	if (!first) throw new Error("Choose a folder containing MP3 or M4B files.");
+	if (!first) throw new Error("Choose a folder containing MP3, M4A, or M4B files.");
 
 	async function readTrack(file: File): Promise<AudiobookTrack> {
 		return {
