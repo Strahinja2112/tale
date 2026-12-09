@@ -13,7 +13,7 @@ export default function ContinueShelf({
 	return (
 		<Reveal delay={0.28}>
 			<section
-				className="relative left-1/2 mt-8 w-screen -translate-x-1/2 bg-card"
+				className="relative left-1/2 mt-8 w-screen -translate-x-1/2 border-y bg-card dark:border-none"
 				aria-labelledby={headingId}
 			>
 				<div className="mx-auto max-w-6xl px-5 py-5 sm:px-8 sm:py-6">

@@ -130,11 +130,8 @@ export default function SettingsDrawer() {
 					</RadioGroup>
 				</SettingsGroup>
 				<SettingsGroup title="Audiobooks">
-					<div className="flex min-h-10 items-center justify-between gap-3 border-b border-border/70 px-3 py-2 text-sm">
+					<div className="flex min-h-10 items-center justify-between px-3 pt-2 text-sm">
 						<span>Skip interval</span>
-						<span className="tabular-nums text-muted-foreground">
-							{skipSeconds}s
-						</span>
 					</div>
 					<div className="flex flex-col gap-2 px-5 pt-3 pb-2">
 						<Slider
