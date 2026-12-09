@@ -5,18 +5,12 @@ import {
 	DrawerHeader,
 	DrawerTitle,
 } from "@/components/ui/drawer";
-import { RadioGroup } from "@/components/ui/radio-group";
-import { Settings02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Settings02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
-import { Radio } from "react-aria-components";
 
-const progressViews = [
-	{ value: "book", label: "Full book" },
-	{ value: "chapter", label: "Chapter" },
-] as const;
-
-export type ProgressView = (typeof progressViews)[number]["value"];
+export type ProgressView = "book" | "chapter";
 
 export default function PlayerSettingsButton({
 	progressView,
@@ -49,29 +43,25 @@ export default function PlayerSettingsButton({
 				</DrawerHeader>
 				<div className="py-3">
 					<span className="text-sm font-medium">Progress view</span>
-					<RadioGroup
-						aria-label="Progress view"
-						value={progressView}
-						onChange={(value) => {
+					<Tabs
+						selectedKey={progressView}
+						onSelectionChange={(value) => {
 							if (value === "book" || value === "chapter")
 								onProgressViewChange(value);
 						}}
-						className="mt-3 grid-cols-2 gap-2"
+						className="mt-3"
 					>
-						{progressViews.map(({ value, label }) => (
-							<Radio
-								key={value}
-								value={value}
-								className="group/radio flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-border bg-card p-3 text-sm font-medium outline-none transition-colors hover:border-primary/50 data-focus-visible:ring-2 data-focus-visible:ring-ring"
-							>
-								{label}
-								<HugeiconsIcon
-									icon={Tick02Icon}
-									className="size-4 text-primary opacity-0 group-data-selected/radio:opacity-100"
-								/>
-							</Radio>
-						))}
-					</RadioGroup>
+						<TabsList aria-label="Progress view" className="w-full">
+							<TabsTrigger id="book">Full book</TabsTrigger>
+							<TabsTrigger id="chapter">Chapter</TabsTrigger>
+						</TabsList>
+						<TabsContent id="book" className="text-muted-foreground">
+							Scrub anywhere in the audiobook.
+						</TabsContent>
+						<TabsContent id="chapter" className="text-muted-foreground">
+							Scrub within the current chapter.
+						</TabsContent>
+					</Tabs>
 				</div>
 			</DrawerContent>
 		</Drawer>
