@@ -53,7 +53,7 @@
 
 :root {
 	color-scheme: light;
-	--background: #eefaf8;
+	--background: #dffaf3;
 	--foreground: #203b3a;
 	--card: var(--background);
 	--card-foreground: var(--foreground);
@@ -68,7 +68,7 @@
 	--accent: var(--background);
 	--accent-foreground: #285150;
 	--destructive: oklch(0.546462 0.157391 11.266);
-	--border: #ddebea;
+	--border: #cfece4;
 	--input: var(--border);
 	--ring: #337976;
 	--chart-1: #337976;
