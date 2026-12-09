@@ -1,11 +1,10 @@
 import { Button } from "@/components/ui/button";
-import {
-	Drawer,
-	DrawerContent,
-	DrawerHeader,
-	DrawerTitle,
-} from "@/components/ui/drawer";
+import { Drawer } from "@/components/ui/drawer";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+	SettingsContent,
+	SettingsGroup,
+} from "@/features/settings/settings-layout";
 import {
 	BookOpen01Icon,
 	ListViewIcon,
@@ -41,19 +40,15 @@ export default function PlayerSettingsButton({
 				/>
 				<span className="text-xs">Settings</span>
 			</Button>
-			<DrawerContent className="px-4 pt-4 pb-5">
-				<DrawerHeader className="pb-2">
-					<DrawerTitle className="text-2xl">Player settings</DrawerTitle>
-				</DrawerHeader>
-				<div className="py-3">
-					<span className="text-sm font-medium">Progress view</span>
+			<SettingsContent title="Player settings">
+				<SettingsGroup title="Progress view">
 					<Tabs
 						selectedKey={progressView}
 						onSelectionChange={(value) => {
 							if (value === "book" || value === "chapter")
 								onProgressViewChange(value);
 						}}
-						className="mt-3"
+						className="p-2"
 					>
 						<TabsList aria-label="Progress view" className="w-full">
 							<TabsTrigger id="book">
@@ -66,8 +61,8 @@ export default function PlayerSettingsButton({
 							</TabsTrigger>
 						</TabsList>
 					</Tabs>
-				</div>
-			</DrawerContent>
+				</SettingsGroup>
+			</SettingsContent>
 		</Drawer>
 	);
 }
