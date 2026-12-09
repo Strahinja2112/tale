@@ -16,7 +16,6 @@ import { BookOpen01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useDragControls, useReducedMotion } from "motion/react";
 import { useEffect, useState, type RefObject } from "react";
-import PlayerHeader from "./header";
 import MiniPlayer from "./mini-player";
 import NightTimerButton from "./night-timer-button";
 import PlaybackIcon from "./playback-icon";
