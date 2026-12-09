@@ -23,7 +23,7 @@ function flattenChapters(items: NavItem[]): NavItem[] {
 
 export const pageColors = {
 	light: {
-		background: "#dffaf3",
+		background: "#eefaf8",
 		foreground: "#203b3a",
 	},
 	dark: {

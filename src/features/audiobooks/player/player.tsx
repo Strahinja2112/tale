@@ -12,7 +12,7 @@ import {
 import { audioChapterTimeline } from "@/lib/audio-metadata";
 import type { StoredAudiobook } from "@/lib/storage/audiobooks";
 import { timeLabel } from "@/lib/utils";
-import { BookOpen01Icon } from "@hugeicons/core-free-icons";
+import { BookOpen01Icon, MinusIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion, useDragControls, useReducedMotion } from "motion/react";
 import { useEffect, useState, type CSSProperties, type RefObject } from "react";

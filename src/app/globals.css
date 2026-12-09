@@ -53,13 +53,13 @@
 
 :root {
 	color-scheme: light;
-	--background: #dffaf3;
+	--background: #eefaf8;
 	--foreground: #203b3a;
 	--card: var(--background);
 	--card-foreground: var(--foreground);
 	--popover: var(--background);
 	--popover-foreground: var(--foreground);
-	--primary: #246663;
+	--primary: #087d68;
 	--primary-foreground: oklch(1 0 0);
 	--secondary: var(--background);
 	--secondary-foreground: var(--foreground);
@@ -68,7 +68,7 @@
 	--accent: var(--background);
 	--accent-foreground: #285150;
 	--destructive: oklch(0.546462 0.157391 11.266);
-	--border: #cfece4;
+	--border: #ddebea;
 	--input: var(--border);
 	--ring: #337976;
 	--chart-1: #337976;
